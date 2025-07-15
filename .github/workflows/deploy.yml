@@ -3,7 +3,7 @@ name: Deploy Symfony Backend
 on:
     push:
         branches:
-            - main # o la rama que uses para deploy
+            - main # o la rama que uses para el deploy
 
 jobs:
     deploy:
@@ -11,10 +11,8 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses:
-                  actions/checkout@v3
+              uses: actions/checkout@v3
 
-                  # Paso 2: Configurar la clave SSH con webfactory/ssh-agent
             - name: Set up SSH key
               uses: webfactory/ssh-agent@v0.5.0 # Usa la versión v0.5.0 que es estable
               with:
@@ -25,8 +23,14 @@ jobs:
                   ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
                     cd /home/epgylzqu/symfony_elliot_cat_backend
                     git pull origin main
-                    # Aquí puedes añadir comandos para instalar dependencias, cache, etc.
+                    
+                    # Limpiar caché de Symfony
                     php bin/console cache:clear --env=prod
+                    
+                    # Comando para migrar solo cambios de esquema, sin crear ni eliminar tablas
                     php bin/console doctrine:migrations:migrate --no-interaction
-                    # otros comandos que necesites para deploy
+                    
+                    # Otros comandos para deploy si es necesario (por ejemplo, instalar dependencias, etc.)
+                    # php bin/console assets:install --env=prod  # si tienes assets
+                    # composer install --no-dev --optimize-autoloader  # si necesitas actualizar dependencias
                   EOF
