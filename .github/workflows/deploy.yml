@@ -28,7 +28,7 @@ jobs:
                     php bin/console cache:clear --env=prod
                     
                     # Comando para migrar solo cambios de esquema, sin crear ni eliminar tablas
-                    php bin/console doctrine:migrations:migrate --no-interaction
+                    # php bin/console doctrine:migrations:migrate --no-interaction
                     
                     # Otros comandos para deploy si es necesario (por ejemplo, instalar dependencias, etc.)
                     # php bin/console assets:install --env=prod  # si tienes assets
