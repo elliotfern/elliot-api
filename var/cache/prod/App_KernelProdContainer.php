@@ -16,7 +16,7 @@ if (!\class_exists(App_KernelProdContainer::class, false)) {
 
 return new \ContainerJvIDAvC\App_KernelProdContainer([
     'container.build_hash' => 'JvIDAvC',
-    'container.build_id' => '7b223c94',
-    'container.build_time' => 1752590173,
+    'container.build_id' => '17109503',
+    'container.build_time' => 1752591531,
     'container.runtime_mode' => \in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true) ? 'web=0' : 'web=1',
 ], __DIR__.\DIRECTORY_SEPARATOR.'ContainerJvIDAvC');
