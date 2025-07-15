@@ -11,10 +11,12 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v3
+              uses:
+                  actions/checkout@v3
 
-            - name: Setup SSH agent
-              uses: webfactory/ssh-agent@v0.8.1
+                  # Paso 2: Configurar la clave SSH con webfactory/ssh-agent
+            - name: Set up SSH key
+              uses: webfactory/ssh-agent@v0.5.0 # Usa la versión v0.5.0 que es estable
               with:
                   ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
