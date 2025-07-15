@@ -11,15 +11,18 @@ doctrine:
 
         profiling_collect_backtrace: "%kernel.debug%"
         use_savepoints: true
+        server_version: "8.0.31" # Asegúrate de que esté bien configurada la versión del servidor.
+        charset: UTF8MB4
+        # Desactiva la actualización automática del esquema (que podría estar borrando tablas)
+        schema_filter: ~ # Esto asegura que no se hace actualización de esquema automáticamente
+
     orm:
         auto_generate_proxy_classes: false
-        enable_lazy_ghost_objects: true
-        report_fields_where_declared: true
-        validate_xml_mapping: true
-        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
-        identity_generation_preferences:
-            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+        # Asegúrate de que no se estén generando esquemas nuevos automáticamente
         auto_mapping: true
+        # No habilitar la actualización automática de esquema
+        auto_generate_schema: false
+
         mappings:
             App:
                 type: attribute
