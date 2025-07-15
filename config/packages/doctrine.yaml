@@ -15,6 +15,7 @@ doctrine:
         charset: UTF8MB4
         # Desactiva la actualización automática del esquema (que podría estar borrando tablas)
         schema_filter: ~ # Esto asegura que no se hace actualización de esquema automáticamente
+        auto_schema_update: false
 
     orm:
         auto_generate_proxy_classes: false
