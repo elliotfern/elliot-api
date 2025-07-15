@@ -21,7 +21,6 @@ doctrine:
         # Asegúrate de que no se estén generando esquemas nuevos automáticamente
         auto_mapping: true
         # No habilitar la actualización automática de esquema
-        auto_generate_schema: false
 
         mappings:
             App:
