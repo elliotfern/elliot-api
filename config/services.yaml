@@ -1,0 +1,53 @@
+# config/services.yaml
+
+parameters:
+    # aquí tus parámetros si tienes
+    allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    # 'Application\\':
+    #   resource: "../src/Application/*"
+    #   exclude: "../src/Application/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}"
+    #   autowire: true
+    #   autoconfigure: true
+
+    App\EventListener\ApiExceptionListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception }
+
+    Application\UseCase\:
+        resource: "../src/Application/UseCase/"
+        autowire: true
+        autoconfigure: true
+
+    Infrastructure\Persistence\DoctrineUserRepository:
+        arguments:
+            $em: "@doctrine.orm.entity_manager"
+        public: true
+        tags: ["doctrine.repository_service"]
+
+    Domain\Repository\UserRepositoryInterface:
+        alias: 'Infrastructure\Persistence\DoctrineUserRepository'
+        public: true
+
+    Interface\Http\Controller\:
+        resource: "../src/Interface/Http/Controller"
+        tags: ["controller.service_arguments"]
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    Infrastructure\Http\EventListener\DomainRestrictionListener:
+        arguments:
+            $allowedDomains: "%allowed_api_domains%"
+        tags:
+            - {
+                  name: kernel.event_listener,
+                  event: kernel.request,
+                  priority: 10,
+              }

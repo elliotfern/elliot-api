@@ -1,0 +1,13 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: API Pública de Elliot.cat
+            description: >
+                Aquesta API només es pot accedir des de dominis autoritzats com https://elliot.cat.
+                Els intents des de altres orígens seran rebutjats amb error 403 (Access Denied).
+            version: "1.0.0"
+
+    areas:
+        default:
+            path_patterns:
+                - ^/api(?!/doc)
