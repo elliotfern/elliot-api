@@ -22,6 +22,7 @@ jobs:
               run: |
                   ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
                     cd /home/epgylzqu/symfony_elliot_cat_backend
+                    git remote set-url origin git@github.com:elliotfern/elliot_cat_api.git
                     git pull origin main
                     
                     # Limpiar caché de Symfony
