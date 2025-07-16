@@ -26,8 +26,8 @@ doctrine:
             App:
                 type: attribute
                 is_bundle: false
-                dir: "%kernel.project_dir%/src/Entity"
-                prefix: 'App\Entity'
+                dir: "%kernel.project_dir%/src/Domain/Entity"
+                prefix: 'Domain\Entity'
                 alias: App
             InfrastructurePersistenceDoctrine:
                 is_bundle: false
