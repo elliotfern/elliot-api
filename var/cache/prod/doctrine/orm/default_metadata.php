@@ -97,7 +97,7 @@ return [[
                     'string',
                     'string',
                     'integer',
-                    'string',
+                    'integer',
                     'datetime_immutable',
                 ],
                 'fieldName' => [

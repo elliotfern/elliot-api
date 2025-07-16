@@ -6,7 +6,6 @@ return [
     'home' => [[], ['_controller' => 'Interface\\Http\\Controller\\HomeController'], [], [['text', '/']], [], [], []],
     'list_users' => [[], ['_controller' => 'Interface\\Http\\Controller\\ListUsersController'], [], [['text', '/api/users']], [], [], []],
     'api_login' => [[], ['_controller' => 'Interface\\Http\\Controller\\LoginController::login'], [], [['text', '/api/login']], [], [], []],
-    'test' => [[], ['_controller' => 'Interface\\Http\\Controller\\TestController'], [], [['text', '/test']], [], [], []],
     'nelmio_api_doc' => [[], ['_controller' => 'nelmio_api_doc.controller.swagger_ui'], [], [['text', '/api/doc']], [], [], []],
     'app_test' => [[], ['_controller' => 'App\\Controller\\TestController::index'], [], [['text', '/test']], [], [], []],
     'Interface\Http\Controller\HomeController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\HomeController'], [], [['text', '/']], [], [], []],
@@ -14,7 +13,5 @@ return [
     'Interface\Http\Controller\ListUsersController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\ListUsersController'], [], [['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\ListUsersController' => [[], ['_controller' => 'Interface\\Http\\Controller\\ListUsersController'], [], [['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\LoginController::login' => [[], ['_controller' => 'Interface\\Http\\Controller\\LoginController::login'], [], [['text', '/api/login']], [], [], []],
-    'Interface\Http\Controller\TestController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\TestController'], [], [['text', '/test']], [], [], []],
-    'Interface\Http\Controller\TestController' => [[], ['_controller' => 'Interface\\Http\\Controller\\TestController'], [], [['text', '/test']], [], [], []],
     'App\Controller\TestController::index' => [[], ['_controller' => 'App\\Controller\\TestController::index'], [], [['text', '/test']], [], [], []],
 ];
