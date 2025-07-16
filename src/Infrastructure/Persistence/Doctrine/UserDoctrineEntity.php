@@ -28,8 +28,8 @@ class UserDoctrineEntity
     #[ORM\Column(name: "userType", type: "integer", enumType: UserType::class)]
     private UserType $userType;
 
-    #[ORM\Column(type: "string", nullable: true)]
-    private ?string $avatar = null;
+    #[ORM\Column(type: "integer", nullable: true)]
+    private ?int $avatar = null;
 
     #[ORM\Column(name: "dateCreated", type: "datetime_immutable")]
     private \DateTimeImmutable $dateCreated;
@@ -39,37 +39,30 @@ class UserDoctrineEntity
     {
         return $this->id;
     }
-
     public function getEmail(): string
     {
         return $this->email;
     }
-
     public function getPassword(): string
     {
         return $this->password;
     }
-
     public function getNom(): string
     {
         return $this->nom;
     }
-
     public function getCognom(): string
     {
         return $this->cognom;
     }
-
     public function getUserType(): UserType
     {
         return $this->userType;
     }
-
-    public function getAvatar(): ?string
+    public function getAvatar(): ?int
     {
         return $this->avatar;
     }
-
     public function getDateCreated(): \DateTimeImmutable
     {
         return $this->dateCreated;
@@ -80,37 +73,30 @@ class UserDoctrineEntity
     {
         $this->id = $id;
     }
-
     public function setEmail(string $email): void
     {
         $this->email = $email;
     }
-
     public function setPassword(string $password): void
     {
         $this->password = $password;
     }
-
     public function setNom(string $nom): void
     {
         $this->nom = $nom;
     }
-
     public function setCognom(string $cognom): void
     {
         $this->cognom = $cognom;
     }
-
     public function setUserType(UserType $userType): void
     {
         $this->userType = $userType;
     }
-
-    public function setAvatar(?string $avatar): void
+    public function setAvatar(?int $avatar): void
     {
         $this->avatar = $avatar;
     }
-
     public function setDateCreated(\DateTimeImmutable $dateCreated): void
     {
         $this->dateCreated = $dateCreated;

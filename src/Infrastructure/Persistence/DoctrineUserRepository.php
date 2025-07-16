@@ -52,24 +52,30 @@ class DoctrineUserRepository implements UserRepositoryInterface
     private function mapToDomain(UserDoctrineEntity $e): User
     {
         return new User(
-            new UserId($e->getId()),          // Correcto: getter para obtener id
-            $e->getNom(),                     // Correcto: getter para obtener nombre
-            new Email($e->getEmail()),        // Correcto: getter para obtener email
-            $e->getPassword(),                // CORRECCIÓN: Usar getPassword() no getPasswordHash(), que debe coincidir con tu entidad Doctrine
-            $e->getDateCreated(),             // CORRECCIÓN: Usar getDateCreated() no getCreatedAt(), que debe coincidir con el campo
-            $e->getUserType()
+            new UserId($e->getId()),
+            $e->getNom(),                 // now maps to firstName
+            $e->getCognom(),              // maps to lastName
+            new Email($e->getEmail()),
+            $e->getPassword(),
+            $e->getDateCreated(),
+            $e->getUserType(),           // asume que devuelve instancia de UserType
+            $e->getAvatar()              // nuevo campo: avatar
         );
     }
 
     private function mapToDoctrine(User $u): UserDoctrineEntity
     {
         $e = new UserDoctrineEntity();
-        $e->setId((string)$u->getId());             // setter correcto para id
-        $e->setNom($u->getName());                   // setter correcto para nombre
-        $e->setEmail($u->getEmail()->value());       // setter correcto para email
-        $e->setPassword($u->getPasswordHash());      // setter correcto para password (ajustado a propiedad password)
-        $e->setDateCreated($u->getCreatedAt());      // setter correcto para fecha creada
-        $e->setUserType($u->getType());               // setter correcto para userType (según propiedad UserType)
+
+        $e->setId((string) $u->getId());
+        $e->setNom($u->getFirstName());
+        $e->setCognom($u->getLastName());
+        $e->setEmail($u->getEmail()->value());
+        $e->setPassword($u->getPasswordHash());
+        $e->setDateCreated($u->getCreatedAt());
+        $e->setUserType($u->getType());
+        $e->setAvatar($u->getAvatar());
+
         return $e;
     }
 }

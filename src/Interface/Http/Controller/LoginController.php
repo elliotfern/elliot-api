@@ -23,13 +23,29 @@ class LoginController
             return new JsonResponse(['error' => 'Email and password are required'], 400);
         }
 
-        $success = $this->loginUseCase->execute($email, $password);
+        $responseDto = $this->loginUseCase->execute($email, $password);
 
-        if (!$success) {
-            return new JsonResponse(['error' => 'Invalid credentials'], 401);
+        if (!$responseDto->success) {
+            return new JsonResponse(['error' => $responseDto->message], 401);
         }
 
-        // Aquí podrías generar JWT o sesión, etc.
-        return new JsonResponse(['message' => 'Login successful']);
+        // Establecer cookie del JWT
+        if ($responseDto->jwt) {
+            setcookie('token', $responseDto->jwt, [
+                'expires' => time() + (10 * 24 * 60 * 60),
+                'path' => '/',
+                'domain' => 'elliot.cat',
+                'secure' => true,
+                'httponly' => true,
+                'samesite' => 'Strict'
+            ]);
+        }
+
+        return new JsonResponse([
+            'success' => true,
+            'message' => $responseDto->message,
+            'user_type' => $responseDto->userType,
+            'full_name' => $responseDto->fullName,
+        ]);
     }
 }

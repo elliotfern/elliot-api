@@ -5,6 +5,8 @@ parameters:
     allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
 
 services:
+    Infrastructure\Service\JwtGenerator: ~
+
     _defaults:
         autowire: true
         autoconfigure: true
@@ -51,3 +53,6 @@ services:
                   event: kernel.request,
                   priority: 10,
               }
+
+    Interface\Http\Controller\LoginController:
+        tags: ["controller.service_arguments"]
