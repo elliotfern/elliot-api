@@ -6,6 +6,7 @@ parameters:
 
 services:
     Infrastructure\Service\JwtGenerator: ~
+    Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
 
     _defaults:
         autowire: true
