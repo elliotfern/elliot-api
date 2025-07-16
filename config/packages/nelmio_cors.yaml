@@ -3,10 +3,12 @@ nelmio_cors:
         allow_origin: ["https://elliot.cat"]
         allow_methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE"]
         allow_headers: ["Content-Type", "Authorization"]
+        allow_credentials: true
         max_age: 3600
     paths:
         "^/api/":
-            allow_origin: ["*"]
+            allow_origin: ["https://elliot.cat"]
             allow_methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE"]
             allow_headers: ["Content-Type", "Authorization"]
+            allow_credentials: true
             max_age: 3600

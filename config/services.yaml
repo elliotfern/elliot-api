@@ -8,6 +8,9 @@ services:
     Infrastructure\Service\JwtGenerator: ~
     Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
 
+    Infrastructure\Service\JwtVerifier: ~
+    Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
+
     _defaults:
         autowire: true
         autoconfigure: true
