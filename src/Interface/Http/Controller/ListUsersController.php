@@ -3,6 +3,8 @@
 namespace Interface\Http\Controller;
 
 use Application\UseCase\ListUsersUseCase;
+use Application\Dto\UserDTO;
+use Domain\Entity\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use OpenApi\Attributes as OA;
@@ -38,13 +40,7 @@ class ListUsersController
     {
         $users = $this->listUsersUseCase->execute();
 
-        $data = array_map(fn($user) => [
-            'id' => (string) $user->getId(),
-            'name' => $user->getName(),
-            'email' => $user->getEmail()->value(),
-            'createdAt' => $user->getCreatedAt()->format('Y-m-d H:i:s'),
-            'type' => $user->getType()->name,
-        ], $users);
+        $data = array_map(fn(User $user) => (new UserDTO($user))->toArray(), $users);
 
         return new JsonResponse(['data' => $data]);
     }
