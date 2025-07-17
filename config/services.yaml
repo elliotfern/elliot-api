@@ -60,3 +60,5 @@ services:
 
     Interface\Http\Controller\LoginController:
         tags: ["controller.service_arguments"]
+
+    Symfony\Component\Serializer\SerializerInterface: "@serializer"
