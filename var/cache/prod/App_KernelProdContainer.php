@@ -16,7 +16,7 @@ if (!\class_exists(App_KernelProdContainer::class, false)) {
 
 return new \ContainerDXSjjBE\App_KernelProdContainer([
     'container.build_hash' => 'DXSjjBE',
-    'container.build_id' => '6bf6267c',
-    'container.build_time' => 1752747573,
+    'container.build_id' => 'ffdf96d8',
+    'container.build_time' => 1752747785,
     'container.runtime_mode' => \in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true) ? 'web=0' : 'web=1',
 ], __DIR__.\DIRECTORY_SEPARATOR.'ContainerDXSjjBE');

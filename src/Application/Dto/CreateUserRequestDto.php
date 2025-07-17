@@ -7,23 +7,23 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class CreateUserRequest
 {
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: "El camp 'firstName' no pot estar buit")]
     public string $firstName;
 
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: "El camp 'lastName' no pot estar buit")]
     public string $lastName;
 
-    #[Assert\NotBlank]
-    #[Assert\Email]
+    #[Assert\NotBlank(message: "El camp 'email' no pot estar buit")]
+    #[Assert\Email(message: "Email no és vàlid")]
     public string $email;
 
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: "El camp 'password' no pot estar buit")]
     public string $password;
 
-    #[Assert\NotBlank]
-    #[Assert\Choice(choices: [1, 2, 3], message: 'Invalid user type')] // ajusta según tu UserType enum
+    #[Assert\NotBlank(message: "El camp 'userType' no pot estar buit")]
+    #[Assert\Choice(choices: [1, 2, 3], message: "Tipus d'usuari no vàlid")]
     public int $userType;
 
-    #[Assert\NotNull]
+    #[Assert\NotNull(message: "L'avatar no pot ser nul")]
     public int $avatar;
 }
