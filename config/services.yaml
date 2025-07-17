@@ -62,3 +62,4 @@ services:
         tags: ["controller.service_arguments"]
 
     Symfony\Component\Serializer\SerializerInterface: "@serializer"
+    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'

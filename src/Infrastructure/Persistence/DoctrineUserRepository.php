@@ -13,10 +13,15 @@ class DoctrineUserRepository implements UserRepositoryInterface
 {
     public function __construct(private EntityManagerInterface $em) {}
 
-    public function findById(UserId $id): ?User
+    public function findById(string $id): ?User
     {
-        $doctrineUser = $this->em->getRepository(UserDoctrineEntity::class)->find($id->value());
-        return $doctrineUser ? $this->mapToDomain($doctrineUser) : null;
+        return $this->em->getRepository(User::class)->find($id);
+    }
+
+    public function update(User $user): void
+    {
+        $this->em->persist($user);
+        $this->em->flush();
     }
 
     public function findAll(): array

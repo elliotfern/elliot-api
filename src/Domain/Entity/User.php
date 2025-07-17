@@ -88,4 +88,35 @@ class User
             $avatar
         );
     }
+
+    public function changeName(string $firstName, string $lastName): void
+    {
+        $this->firstName = $firstName;
+        $this->lastName = $lastName;
+    }
+
+    public function changeEmail(Email $email): void
+    {
+        $this->email = $email;
+    }
+
+    public function changePasswordHash(string $newHash): void
+    {
+        $this->passwordHash = $newHash;
+    }
+
+    public function changePassword(string $plainPassword): void
+    {
+        $this->passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
+    }
+
+    public function changeType(UserType $type): void
+    {
+        $this->type = $type;
+    }
+
+    public function changeAvatar(int $avatar): void
+    {
+        $this->avatar = $avatar;
+    }
 }

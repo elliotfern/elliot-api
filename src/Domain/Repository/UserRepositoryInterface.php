@@ -8,9 +8,9 @@ use Domain\ValueObject\UserId;
 
 interface UserRepositoryInterface
 {
-    public function findById(UserId $id): ?User;
+    public function findById(string $id): ?User;
 
-    public function findByEmail(Email $email): ?User;
+    public function update(User $user): void;
 
     public function save(User $user): void;
 
