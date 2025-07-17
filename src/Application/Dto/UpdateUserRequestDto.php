@@ -11,10 +11,10 @@ class UpdateUserRequestDto
     public string $id;
 
     #[Assert\NotBlank]
-    public string $nom;
+    public string $firstName;
 
     #[Assert\NotBlank]
-    public string $cognom;
+    public string $lastName;
 
     #[Assert\Email]
     public string $email;
