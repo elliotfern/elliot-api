@@ -3,7 +3,7 @@
 namespace Interface\Http\Controller;
 
 use Application\UseCase\ListUsersUseCase;
-use Application\Dto\UserDTO;
+use Application\Dto\UserDto;
 use Domain\Entity\User;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
