@@ -4,7 +4,7 @@ namespace Application\Dto;
 
 use Domain\Entity\User;
 
-class UserDTO
+class UserDto
 {
     public string $id;
     public string $name;
