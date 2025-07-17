@@ -1,6 +1,6 @@
 <?php
 
-namespace Utils;
+namespace Application\Utils;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 
