@@ -22,7 +22,8 @@ class UpdateUserRequestDto
     public ?string $password = null; // opcional
 
     #[Assert\NotBlank]
-    public string $userType;
+    #[Assert\Choice(choices: [1, 2], message: 'Invalid user type')]
+    public int $userType;
 
     public int $avatar = 0;
 }
