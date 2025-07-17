@@ -7,13 +7,13 @@ use Domain\Entity\User;
 use Domain\ValueObject\Email;
 use Domain\ValueObject\UserType;
 use Domain\Repository\UserRepositoryInterface;
-use Application\Dto\CreateUserRequest;
+use Application\Dto\CreateUserRequestDto;
 
 class CreateUserUseCase
 {
     public function __construct(private UserRepositoryInterface $userRepository) {}
 
-    public function execute(CreateUserRequest $request): User
+    public function execute(CreateUserRequestDto $request): User
     {
         $user = User::create(
             $request->firstName,

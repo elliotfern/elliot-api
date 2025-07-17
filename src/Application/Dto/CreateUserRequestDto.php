@@ -5,7 +5,7 @@ namespace Application\Dto;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class CreateUserRequest
+class CreateUserRequestDto
 {
     #[Assert\NotBlank(message: "El camp 'firstName' no pot estar buit")]
     public string $firstName;

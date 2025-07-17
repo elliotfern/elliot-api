@@ -6,7 +6,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Application\Dto\CreateUserRequest;
+use Application\Dto\CreateUserRequestDto;
 use Application\UseCase\CreateUserUseCase;
 use App\Utils\ApiResponse;
 
@@ -28,7 +28,7 @@ class CreateUserController
                 return ApiResponse::error('JSON no válido', [], 400);
             }
 
-            $dto = new CreateUserRequest();
+            $dto = new CreateUserRequestDto();
             $dto->firstName = $data['firstName'] ?? '';
             $dto->lastName = $data['lastName'] ?? '';
             $dto->email = $data['email'] ?? '';
