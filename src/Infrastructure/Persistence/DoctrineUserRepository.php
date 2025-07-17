@@ -15,12 +15,27 @@ class DoctrineUserRepository implements UserRepositoryInterface
 
     public function findById(string $id): ?User
     {
-        return $this->em->getRepository(User::class)->find($id);
+        $doctrineUser = $this->em->getRepository(UserDoctrineEntity::class)->find($id);
+
+        return $doctrineUser ? $this->mapToDomain($doctrineUser) : null;
     }
 
     public function update(User $user): void
     {
-        $this->em->persist($user);
+        $doctrineUser = $this->em->getRepository(UserDoctrineEntity::class)->find($user->getId()->value());
+
+        if (!$doctrineUser) {
+            throw new \RuntimeException("User not found in database");
+        }
+
+        $doctrineUser->setNom($user->getFirstName());
+        $doctrineUser->setCognom($user->getLastName());
+        $doctrineUser->setEmail($user->getEmail()->value());
+        $doctrineUser->setPassword($user->getPasswordHash());
+        $doctrineUser->setUserType($user->getType());
+        $doctrineUser->setAvatar($user->getAvatar());
+
+        $this->em->persist($doctrineUser);
         $this->em->flush();
     }
 
@@ -40,7 +55,17 @@ class DoctrineUserRepository implements UserRepositoryInterface
 
     public function save(User $user): void
     {
-        $doctrineUser = $this->mapToDoctrine($user);
+        $doctrineUser = new UserDoctrineEntity();
+
+        $doctrineUser->setId((string) $user->getId());
+        $doctrineUser->setNom($user->getFirstName());
+        $doctrineUser->setCognom($user->getLastName());
+        $doctrineUser->setEmail($user->getEmail()->value());
+        $doctrineUser->setPassword($user->getPasswordHash());
+        $doctrineUser->setDateCreated($user->getCreatedAt());
+        $doctrineUser->setUserType($user->getType());
+        $doctrineUser->setAvatar($user->getAvatar());
+
         $this->em->persist($doctrineUser);
         $this->em->flush();
     }
