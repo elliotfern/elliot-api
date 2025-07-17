@@ -45,7 +45,7 @@ class CreateUserController
                 'fullName' => $user->getFullName()
             ]);
         } catch (\Throwable $e) {
-            return ApiResponse::error("Error intern del servidor", [], 500);
+            return ApiResponse::error("Error intern del servidor: " . $e->getMessage(), [], 500);
         }
     }
 }
