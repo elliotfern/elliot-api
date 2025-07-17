@@ -43,7 +43,7 @@ class UpdateUserController
             return ApiResponse::success("Usuari actualitzat correctament");
         } catch (\Throwable $e) {
             // Para debugging, en desarrollo puedes loggear $e->getMessage()
-            return ApiResponse::error("Error intern del servidor", [], 500);
+            return ApiResponse::error("Error intern del servidor: " . $e->getMessage(), [], 500);
         }
     }
 }
