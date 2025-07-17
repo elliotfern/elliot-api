@@ -23,7 +23,7 @@ class GetUserController
 
             return ApiResponse::success("Usuari obtingut correctament", $userDto);
         } catch (\Throwable $e) {
-            return ApiResponse::error("Error intern del servidor", [], 500);
+            return ApiResponse::error("Error intern del servidor: " . $e->getMessage(), [], 500);
         }
     }
 }
