@@ -18,8 +18,18 @@ return [
         '/api/doc' => [[['_route' => 'nelmio_api_doc', '_controller' => 'nelmio_api_doc.controller.swagger_ui'], null, null, null, false, false, null]],
     ],
     [ // $regexpList
+        0 => '{^(?'
+                .'|/api/users/([^/]++)(?'
+                    .'|(*:29)'
+                .')'
+            .')/?$}sDu',
     ],
     [ // $dynamicRoutes
+        29 => [
+            [['_route' => 'get_user_by_id', '_controller' => 'Interface\\Http\\Controller\\GetUserController'], ['id'], ['GET' => 0], null, false, true, null],
+            [['_route' => 'update_user', '_controller' => 'Interface\\Http\\Controller\\UpdateUserController'], ['id'], ['PUT' => 0], null, false, true, null],
+            [null, null, null, null, false, false, 0],
+        ],
     ],
     null, // $checkCondition
 ];

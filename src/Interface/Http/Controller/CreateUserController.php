@@ -26,7 +26,7 @@ class CreateUserController
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 return ApiResponse::error('JSON no válido', [], 400);
-            }findById
+            }
 
             $dto = new CreateUserRequestDto();
             $dto->firstName = $data['firstName'] ?? '';
