@@ -5,6 +5,7 @@ namespace Interface\Http\Controller;
 use Application\UseCase\ListUsersUseCase;
 use Application\Dto\UserDto;
 use Domain\Entity\User;
+use Utils\ApiResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use OpenApi\Attributes as OA;
@@ -38,10 +39,13 @@ class ListUsersController
     )]
     public function __invoke(): JsonResponse
     {
-        $users = $this->listUsersUseCase->execute();
+        try {
+            $users = $this->listUsersUseCase->execute();
+            $data = array_map(fn(User $user) => (new UserDTO($user))->toArray(), $users);
 
-        $data = array_map(fn(User $user) => (new UserDTO($user))->toArray(), $users);
-
-        return new JsonResponse(['data' => $data]);
+            return ApiResponse::success('Obtenció de dades correctament.', $data);
+        } catch (\Throwable $e) {
+            return ApiResponse::error('No s\'ha pogut obtenir la llista d\'usuaris.', [$e->getMessage()], 500);
+        }
     }
 }
