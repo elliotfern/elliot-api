@@ -26,7 +26,7 @@ class UpdateUserUseCase
             throw new \RuntimeException("Usuari no trobat.");
         }
 
-        $user->changeName($dto->nom, $dto->cognom);
+        $user->changeName($dto->firstName, $dto->lastName);
         $user->changeEmail(new Email($dto->email));
         $user->changeType(UserType::from($dto->userType));
         $user->changeAvatar($dto->avatar);
