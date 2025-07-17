@@ -44,7 +44,7 @@ class CreateUserController
             ]);
         } catch (\Throwable $e) {
             // Si quieres, guarda el log de la excepción $e->getMessage()
-            return ApiResponse::error("Error intern del servidor", [], 500);
+            return ApiResponse::error("Error intern del servidor: " . $e->getMessage(), [], 500);
         }
     }
 }
