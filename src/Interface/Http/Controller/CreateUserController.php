@@ -1,7 +1,5 @@
 <?php
 
-
-// src/Interface/Http/Controller/CreateUserController.php
 namespace Interface\Http\Controller;
 
 use Symfony\Component\HttpFoundation\Request;
@@ -45,7 +43,8 @@ class CreateUserController
                 'fullName' => $user->getFullName()
             ]);
         } catch (\Throwable $e) {
-            return ApiResponse::error("Error intern del servidor: " . $e->getMessage(), [], 500);
+            // Si quieres, guarda el log de la excepción $e->getMessage()
+            return ApiResponse::error("Error intern del servidor", [], 500);
         }
     }
 }
