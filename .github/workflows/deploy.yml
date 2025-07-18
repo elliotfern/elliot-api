@@ -8,6 +8,8 @@ on:
 jobs:
     test:
         runs-on: ubuntu-latest
+        env:
+            ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
 
         steps:
             - name: Checkout code

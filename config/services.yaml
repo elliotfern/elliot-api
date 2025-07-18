@@ -4,6 +4,9 @@ parameters:
     # aquí tus parámetros si tienes
     allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
 
+    env:
+    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
+
 services:
     Infrastructure\Service\JwtGenerator: ~
     Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
