@@ -18,7 +18,7 @@ jobs:
             - name: Set up PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: 8.4 # o la versión que uses
+                  php-version: 8.4
 
             - name: Install dependencies
               run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -29,6 +29,16 @@ jobs:
     deploy:
         needs: test
         runs-on: ubuntu-latest
+        env:
+            APP_ENV: ${{ secrets.APP_ENV }}
+            DATABASE_URL: ${{ secrets.DATABASE_URL }}
+            APP_DEBUG: ${{ secrets.APP_DEBUG }}
+            DOCTRINE_MIGRATIONS_AUTO: ${{ secrets.DOCTRINE_MIGRATIONS_AUTO }}
+            MESSENGER_TRANSPORT_DSN: ${{ secrets.MESSENGER_TRANSPORT_DSN }}
+            ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
+            CORS_ALLOW_ORIGIN: ${{ secrets.CORS_ALLOW_ORIGIN }}
+            ENCRYPTATION_TOKEN: ${{ secrets.ENCRYPTATION_TOKEN }}
+            TOKEN: ${{ secrets.TOKEN }}
 
         steps:
             - name: Checkout code
@@ -41,37 +51,25 @@ jobs:
 
             - name: Deploy to server via SSH
               run: |
-                  ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
-                    cd /home/epgylzqu/symfony_elliot_cat_backend
+                  ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 bash -s << 'EOF'
+                    export APP_ENV=$APP_ENV
+                    export DATABASE_URL=$DATABASE_URL
+                    export APP_DEBUG=$APP_DEBUG
+                    export DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO
+                    export MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN
+                    export ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS
+                    export CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN
+                    export ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN
+                    export TOKEN=$TOKEN
 
-                    # Exportar las variables
-                      export APP_ENV=${{ secrets.APP_ENV }}
-                      export DATABASE_URL=${{ secrets.DATABASE_URL }}
-                      export APP_DEBUG=${{ secrets.APP_DEBUG }}
-                      export DOCTRINE_MIGRATIONS_AUTO=${{ secrets.DOCTRINE_MIGRATIONS_AUTO }}
-                      export MESSENGER_TRANSPORT_DSN=${{ secrets.MESSENGER_TRANSPORT_DSN }}
-                      export ALLOWED_API_DOMAINS=${{ secrets.ALLOWED_API_DOMAINS }}
-                      export CORS_ALLOW_ORIGIN=${{ secrets.CORS_ALLOW_ORIGIN }}
-                      export ENCRYPTATION_TOKEN=${{ secrets.ENCRYPTATION_TOKEN }}
-                      export TOKEN=${{ secrets.TOKEN }}
+                    cd /home/epgylzqu/symfony_elliot_cat_backend
 
                     git remote set-url origin git@github.com:elliotfern/elliot_cat_api.git
                     git reset --hard
                     git clean -fd
                     git pull origin main --ff-only
-                    
+
                     php bin/console cache:clear --env=prod
 
-                    # Aquí otros comandos que necesites
-
+                    # Otros comandos que necesites...
                   EOF
-                  env:
-                    APP_ENV: ${{ secrets.APP_ENV }}
-                    DATABASE_URL: ${{ secrets.DATABASE_URL }}
-                    APP_DEBUG: ${{ secrets.APP_DEBUG }}
-                    DOCTRINE_MIGRATIONS_AUTO: ${{ secrets.DOCTRINE_MIGRATIONS_AUTO }}
-                    MESSENGER_TRANSPORT_DSN: ${{ secrets.MESSENGER_TRANSPORT_DSN }}
-                    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
-                    CORS_ALLOW_ORIGIN: ${{ secrets.CORS_ALLOW_ORIGIN }}
-                    ENCRYPTATION_TOKEN: ${{ secrets.ENCRYPTATION_TOKEN }}
-                    TOKEN: ${{ secrets.TOKEN }}
