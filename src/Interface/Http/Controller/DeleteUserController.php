@@ -1,7 +1,7 @@
 <?php
 
 // src/Interface/Controller/DeleteUserController.php
-namespace Interface\Controller;
+namespace Interface\Http\Controller;
 
 use Application\UseCase\DeleteUserUseCase;
 use App\Utils\ApiResponse;

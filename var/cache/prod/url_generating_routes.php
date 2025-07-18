@@ -5,6 +5,7 @@
 return [
     'api_auth_get' => [[], ['_controller' => 'Interface\\Http\\Controller\\AuthStatusController::getAuthStatus'], [], [['text', '/api/auth/get']], [], [], []],
     'create_user' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreateUserController'], [], [['text', '/api/users']], [], [], []],
+    'delete_user' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'get_user_by_id' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\GetUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'home' => [[], ['_controller' => 'Interface\\Http\\Controller\\HomeController'], [], [['text', '/']], [], [], []],
     'list_users' => [[], ['_controller' => 'Interface\\Http\\Controller\\ListUsersController'], [], [['text', '/api/users']], [], [], []],
@@ -14,6 +15,8 @@ return [
     'Interface\Http\Controller\AuthStatusController::getAuthStatus' => [[], ['_controller' => 'Interface\\Http\\Controller\\AuthStatusController::getAuthStatus'], [], [['text', '/api/auth/get']], [], [], []],
     'Interface\Http\Controller\CreateUserController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreateUserController'], [], [['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\CreateUserController' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreateUserController'], [], [['text', '/api/users']], [], [], []],
+    'Interface\Http\Controller\DeleteUserController::__invoke' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
+    'Interface\Http\Controller\DeleteUserController' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\GetUserController::__invoke' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\GetUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\GetUserController' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\GetUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\HomeController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\HomeController'], [], [['text', '/']], [], [], []],

@@ -26,6 +26,7 @@ return [
     ],
     [ // $dynamicRoutes
         29 => [
+            [['_route' => 'delete_user', '_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], ['id'], ['DELETE' => 0], null, false, true, null],
             [['_route' => 'get_user_by_id', '_controller' => 'Interface\\Http\\Controller\\GetUserController'], ['id'], ['GET' => 0], null, false, true, null],
             [['_route' => 'update_user', '_controller' => 'Interface\\Http\\Controller\\UpdateUserController'], ['id'], ['PUT' => 0], null, false, true, null],
             [null, null, null, null, false, false, 0],
