@@ -79,6 +79,7 @@ class DoctrineUserRepository implements UserRepositoryInterface
         }
     }
 
+
     private function mapToDomain(UserDoctrineEntity $e): User
     {
         return new User(
