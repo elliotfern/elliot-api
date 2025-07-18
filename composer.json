@@ -64,8 +64,8 @@
             "App\\": "src/",
             "Application\\": "src/Application/",
             "Domain\\": "src/Domain/",
-            "Infrastructure\\": "src/Infrastructure/",
-            "Interface\\": "src/Interface/"
+            "Interface\\": "src/Interface/",
+            "Infrastructure\\": "src/Infrastructure/"
         }
     },
     "autoload-dev": {

@@ -22,7 +22,7 @@ services:
     #   autowire: true
     #   autoconfigure: true
 
-    App\EventListener\ApiExceptionListener:
+    Infrastructure\Http\EventListener\ApiExceptionListener:
         tags:
             - { name: kernel.event_listener, event: kernel.exception }
 
@@ -57,9 +57,6 @@ services:
                   event: kernel.request,
                   priority: 10,
               }
-
-    Interface\Http\Controller\LoginController:
-        tags: ["controller.service_arguments"]
 
     Symfony\Component\Serializer\SerializerInterface: "@serializer"
 
