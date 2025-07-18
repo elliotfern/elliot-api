@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Application\Dto\CreateUserRequestDto;
 use Application\UseCase\CreateUserUseCase;
-use App\Utils\ApiResponse;
+use Infrastructure\Http\ApiResponse;
 
 class CreateUserController
 {

@@ -10,7 +10,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Application\Dto\UpdateUserRequestDto;
 use Application\UseCase\UpdateUserUseCase;
-use App\Utils\ApiResponse;
+use Infrastructure\Http\ApiResponse;
 
 class UpdateUserController
 {

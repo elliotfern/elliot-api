@@ -16,7 +16,7 @@ if (!\class_exists(App_KernelProdContainer::class, false)) {
 
 return new \ContainerOvtezZM\App_KernelProdContainer([
     'container.build_hash' => 'OvtezZM',
-    'container.build_id' => '32d15b22',
-    'container.build_time' => 1752827921,
+    'container.build_id' => 'bb96e6ef',
+    'container.build_time' => 1752830670,
     'container.runtime_mode' => \in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true) ? 'web=0' : 'web=1',
 ], __DIR__.\DIRECTORY_SEPARATOR.'ContainerOvtezZM');

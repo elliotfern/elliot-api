@@ -5,7 +5,7 @@ namespace Interface\Http\Controller;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use Application\UseCase\GetUserByIdUseCase;
-use App\Utils\ApiResponse;
+use Infrastructure\Http\ApiResponse;
 
 class GetUserController
 {

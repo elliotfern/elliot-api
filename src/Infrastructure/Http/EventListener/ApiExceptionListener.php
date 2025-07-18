@@ -1,6 +1,6 @@
 <?php
 // src/EventListener/ApiExceptionListener.php
-namespace App\EventListener;
+namespace Infrastructure\Http\EventListener;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;

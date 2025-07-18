@@ -4,7 +4,7 @@
 namespace Interface\Http\Controller;
 
 use Application\UseCase\DeleteUserUseCase;
-use App\Utils\ApiResponse;
+use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;

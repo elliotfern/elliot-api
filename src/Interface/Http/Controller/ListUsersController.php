@@ -5,7 +5,7 @@ namespace Interface\Http\Controller;
 use Application\UseCase\ListUsersUseCase;
 use Application\Dto\UserDto;
 use Domain\Entity\User;
-use App\Utils\ApiResponse;
+use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use OpenApi\Attributes as OA;
