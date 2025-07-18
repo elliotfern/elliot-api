@@ -1,12 +1,31 @@
-name: Deploy Symfony Backend
+name: CI/CD Symfony Backend
 
 on:
     push:
         branches:
-            - main # o la rama que uses para el deploy
+            - main
 
 jobs:
+    test:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v3
+
+            - name: Set up PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: 8.1 # o la versión que uses
+
+            - name: Install dependencies
+              run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+            - name: Run PHPUnit tests
+              run: vendor/bin/phpunit --colors=always --verbose
+
     deploy:
+        needs: test
         runs-on: ubuntu-latest
 
         steps:
@@ -14,7 +33,7 @@ jobs:
               uses: actions/checkout@v3
 
             - name: Set up SSH key
-              uses: webfactory/ssh-agent@v0.5.0 # Usa la versión v0.5.0 que es estable
+              uses: webfactory/ssh-agent@v0.5.0
               with:
                   ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
@@ -27,13 +46,8 @@ jobs:
                     git clean -fd
                     git pull origin main --ff-only
                     
-                    # Limpiar caché de Symfony
                     php bin/console cache:clear --env=prod
-                    
-                    # Comando para migrar solo cambios de esquema, sin crear ni eliminar tablas
-                    # php bin/console doctrine:migrations:migrate --no-interaction
-                    
-                    # Otros comandos para deploy si es necesario (por ejemplo, instalar dependencias, etc.)
-                    # php bin/console assets:install --env=prod  # si tienes assets
-                    # composer install --no-dev --optimize-autoloader  # si necesitas actualizar dependencias
+
+                    # Aquí otros comandos que necesites
+
                   EOF
