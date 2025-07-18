@@ -41,6 +41,18 @@ jobs:
               run: |
                   ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
                     cd /home/epgylzqu/symfony_elliot_cat_backend
+
+                    # Exportar las variables
+                      export APP_ENV=${{ secrets.APP_ENV }}
+                      export DATABASE_URL=${{ secrets.DATABASE_URL }}
+                      export APP_DEBUG=${{ secrets.APP_DEBUG }}
+                      export DOCTRINE_MIGRATIONS_AUTO=${{ secrets.DOCTRINE_MIGRATIONS_AUTO }}
+                      export MESSENGER_TRANSPORT_DSN=${{ secrets.MESSENGER_TRANSPORT_DSN }}
+                      export ALLOWED_API_DOMAINS=${{ secrets.ALLOWED_API_DOMAINS }}
+                      export CORS_ALLOW_ORIGIN=${{ secrets.CORS_ALLOW_ORIGIN }}
+                      export ENCRYPTATION_TOKEN=${{ secrets.ENCRYPTATION_TOKEN }}
+                      export TOKEN=${{ secrets.TOKEN }}
+
                     git remote set-url origin git@github.com:elliotfern/elliot_cat_api.git
                     git reset --hard
                     git clean -fd
@@ -51,3 +63,13 @@ jobs:
                     # Aquí otros comandos que necesites
 
                   EOF
+                  env:
+                    APP_ENV: ${{ secrets.APP_ENV }}
+                    DATABASE_URL: ${{ secrets.DATABASE_URL }}
+                    APP_DEBUG: ${{ secrets.APP_DEBUG }}
+                    DOCTRINE_MIGRATIONS_AUTO: ${{ secrets.DOCTRINE_MIGRATIONS_AUTO }}
+                    MESSENGER_TRANSPORT_DSN: ${{ secrets.MESSENGER_TRANSPORT_DSN }}
+                    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
+                    CORS_ALLOW_ORIGIN: ${{ secrets.CORS_ALLOW_ORIGIN }}
+                    ENCRYPTATION_TOKEN: ${{ secrets.ENCRYPTATION_TOKEN }}
+                    TOKEN: ${{ secrets.TOKEN }}
