@@ -16,8 +16,10 @@
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
 
-         <env name="APP_ENV" value="test"/>
+        <env name="KERNEL_CLASS" value="App\Kernel" />
+        <env name="APP_ENV" value="test"/>
         <env name="DATABASE_URL" value="mysql://symfony:secret@127.0.0.1:3306/test?serverVersion=8.0"/>
+        <env name="MESSENGER_TRANSPORT_DSN" value="in-memory://" />
     </php>
 
     <testsuites>
