@@ -15,18 +15,18 @@ class UserRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
 
-        // Obtener el entity manager
         $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
 
-        // Purgar y cargar fixtures
-        $purger = new ORMPurger($this->entityManager);
-        $purger->purge();
-
-        // Cargar fixtures programáticamente
+        // Cargar fixtures
         $loader = new \Doctrine\Common\DataFixtures\Loader();
         $loader->addFixture(new \Infrastructure\Persistence\Doctrine\Fixtures\UserFixture());
 
-        $executor = new \Doctrine\Common\DataFixtures\Executor\ORMExecutor($this->entityManager);
+        $executor = new \Doctrine\Common\DataFixtures\Executor\ORMExecutor(
+            $this->entityManager,
+            new \Doctrine\Common\DataFixtures\Purger\ORMPurger()
+        );
+
+        $executor->purge(); // Si quieres purgar antes
         $executor->execute($loader->getFixtures());
     }
 
