@@ -71,7 +71,7 @@ jobs:
             - name: Run PHPUnit
               env:
                   DATABASE_URL: ${{ env.DATABASE_URL }}
-              run: ./vendor/bin/phpunit --env=test
+              run: ./vendor/bin/phpunit
 
     deploy:
         needs: tests
