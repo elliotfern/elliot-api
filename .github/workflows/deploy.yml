@@ -11,6 +11,7 @@ jobs:
 
         env:
             DATABASE_URL: mysql://symfony:secret@127.0.0.1:3306/test
+            MESSENGER_TRANSPORT_DSN: "in-memory://"
 
         services:
             mysql:
