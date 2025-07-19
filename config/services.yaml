@@ -8,6 +8,10 @@ parameters:
     ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
 
 services:
+    Infrastructure\Persistence\Doctrine\Fixtures\:
+        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
+        tags: ["doctrine.fixture.orm"]
+
     Infrastructure\Service\JwtGenerator: ~
     Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
 

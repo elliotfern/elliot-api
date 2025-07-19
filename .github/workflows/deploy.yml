@@ -6,10 +6,24 @@ on:
             - main
 
 jobs:
-    test:
+    tests:
         runs-on: ubuntu-latest
-        env:
-            ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
+
+        services:
+            mysql:
+                image: mysql:8
+                env:
+                    MYSQL_ROOT_PASSWORD: root
+                    MYSQL_DATABASE: test
+                    MYSQL_USER: symfony
+                    MYSQL_PASSWORD: secret
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping -h 127.0.0.1 -u symfony --password=secret"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=3
 
         steps:
             - name: Checkout code
@@ -19,15 +33,31 @@ jobs:
               uses: shivammathur/setup-php@v2
               with:
                   php-version: 8.4
+                  extensions: pdo, pdo_mysql, mbstring, intl
+                  coverage: none
 
-            - name: Install dependencies
-              run: composer install --no-interaction --prefer-dist --optimize-autoloader
+            - name: Install Composer dependencies
+              run: composer install --no-interaction --prefer-dist
 
-            - name: Run PHPUnit tests
-              run: vendor/bin/phpunit --colors=always --testdox
+            - name: Wait for MySQL to be ready
+              run: |
+                  until mysqladmin ping -h 127.0.0.1 -u symfony -psymfony --silent; do
+                    echo "Waiting for MySQL..."; sleep 5;
+                  done
+
+            - name: Create DB Schema
+              run: |
+                  php bin/console doctrine:database:create --env=test
+                  php bin/console doctrine:schema:update --force --env=test
+
+            - name: Load Fixtures
+              run: php bin/console doctrine:fixtures:load --no-interaction --env=test
+
+            - name: Run PHPUnit
+              run: ./vendor/bin/phpunit --env=test
 
     deploy:
-        needs: test
+        needs: tests
         runs-on: ubuntu-latest
         env:
             APP_ENV: ${{ secrets.APP_ENV }}
