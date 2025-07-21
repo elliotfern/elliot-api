@@ -103,15 +103,16 @@ jobs:
             - name: Deploy to server via SSH
               run: |
                   ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 bash -s << 'EOF'
-                    export APP_ENV=$APP_ENV
-                    export DATABASE_URL=$DATABASE_URL
-                    export APP_DEBUG=$APP_DEBUG
-                    export DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO
-                    export MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN
-                    export ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS
-                    export CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN
-                    export ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN
-                    export TOKEN=$TOKEN
+                    # Set fallbacks
+                    : "${APP_ENV:=prod}"
+                    : "${DATABASE_URL:=mysql://user:pass@127.0.0.1:3306/dbname}"
+                    : "${APP_DEBUG:=0}"
+                    : "${DOCTRINE_MIGRATIONS_AUTO:=1}"
+                    : "${MESSENGER_TRANSPORT_DSN:=sync://}"
+                    : "${ALLOWED_API_DOMAINS:=*}"
+                    : "${CORS_ALLOW_ORIGIN:=*}"
+                    : "${ENCRYPTATION_TOKEN:=changeme}"
+                    : "${TOKEN:=changemetoo}"
 
                     cd /home/epgylzqu/symfony_elliot_cat_backend
 
@@ -121,18 +122,16 @@ jobs:
                     git pull origin main --ff-only
 
                     cat > .env.local <<EOF
-                      APP_ENV=$APP_ENV
-                      DATABASE_URL=$DATABASE_URL
-                      APP_DEBUG=$APP_DEBUG
-                      DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO
-                      MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN
-                      ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS
-                      CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN
-                      ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN
-                      TOKEN=$TOKEN
-                      EOF
+                  APP_ENV=$APP_ENV
+                  DATABASE_URL=$DATABASE_URL
+                  APP_DEBUG=$APP_DEBUG
+                  DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO
+                  MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN
+                  ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS
+                  CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN
+                  ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN
+                  TOKEN=$TOKEN
+                  EOF
 
                     php bin/console cache:clear --env=prod
-
-                    # Otros comandos que necesites...
                   EOF
