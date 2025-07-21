@@ -5,9 +5,12 @@ namespace Infrastructure\Persistence\Doctrine;
 use Doctrine\ORM\Mapping as ORM;
 use Domain\ValueObject\UserType;
 
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+
 #[ORM\Entity]
 #[ORM\Table(name: "db_users")]
-class UserDoctrineEntity
+class UserDoctrineEntity implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: "uuid_binary", unique: true)]
@@ -67,6 +70,25 @@ class UserDoctrineEntity
     {
         return $this->dateCreated;
     }
+
+    public function getUserIdentifier(): string
+    {
+        return $this->email;
+    }
+
+    public function getRoles(): array
+    {
+        return match ($this->userType) {
+            UserType::ADMIN => ['ROLE_ADMIN'],
+            UserType::USER => ['ROLE_USER'],
+        };
+    }
+
+    public function eraseCredentials(): void
+    {
+        // No hacemos nada aquí (Symfony lo llama después del login)
+    }
+
 
     // Setters
     public function setId(string $id): void
