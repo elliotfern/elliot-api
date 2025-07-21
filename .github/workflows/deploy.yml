@@ -70,7 +70,7 @@ jobs:
 
             - name: Run PHPUnit
               env:
-                  TOKEN: ${{ secrets.TOKEN }}
+                  TOKEN: ${{ env.TOKEN }}
                   DATABASE_URL: ${{ env.DATABASE_URL }}
               run: ./vendor/bin/phpunit --testdox --debug
 
