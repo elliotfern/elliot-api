@@ -1,0 +1,36 @@
+<?php
+
+/**
+ * This file has been auto-generated
+ * by the Symfony Routing Component.
+ */
+
+return [
+    false, // $matchHost
+    [ // $staticRoutes
+        '/api/doc' => [[['_route' => 'nelmio_api_doc', '_controller' => 'nelmio_api_doc.controller.swagger_ui'], null, null, null, false, false, null]],
+        '/api/auth/get' => [[['_route' => 'api_auth_get', '_controller' => 'Interface\\Http\\Controller\\AuthStatusController::getAuthStatus'], null, ['GET' => 0], null, false, false, null]],
+        '/api/users' => [
+            [['_route' => 'create_user', '_controller' => 'Interface\\Http\\Controller\\CreateUserController'], null, ['POST' => 0], null, false, false, null],
+            [['_route' => 'list_users', '_controller' => 'Interface\\Http\\Controller\\ListUsersController'], null, ['GET' => 0], null, false, false, null],
+        ],
+        '/' => [[['_route' => 'home', '_controller' => 'Interface\\Http\\Controller\\HomeController'], null, null, null, false, false, null]],
+        '/api/login' => [[['_route' => 'api_login', '_controller' => 'Interface\\Http\\Controller\\LoginController::login'], null, ['POST' => 0], null, false, false, null]],
+    ],
+    [ // $regexpList
+        0 => '{^(?'
+                .'|/api/users/([^/]++)(?'
+                    .'|(*:29)'
+                .')'
+            .')/?$}sDu',
+    ],
+    [ // $dynamicRoutes
+        29 => [
+            [['_route' => 'delete_user', '_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], ['id'], ['DELETE' => 0], null, false, true, null],
+            [['_route' => 'get_user_by_id', '_controller' => 'Interface\\Http\\Controller\\GetUserController'], ['id'], ['GET' => 0], null, false, true, null],
+            [['_route' => 'update_user', '_controller' => 'Interface\\Http\\Controller\\UpdateUserController'], ['id'], ['PUT' => 0], null, false, true, null],
+            [null, null, null, null, false, false, 0],
+        ],
+    ],
+    null, // $checkCondition
+];

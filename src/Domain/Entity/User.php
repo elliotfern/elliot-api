@@ -16,7 +16,7 @@ class User
         private string $passwordHash,
         private \DateTimeImmutable $createdAt,
         private UserType $type,
-        private int $avatar
+        private ?int $avatar,
     ) {}
 
     public function getId(): UserId
@@ -59,7 +59,7 @@ class User
         return $this->type;
     }
 
-    public function getAvatar(): int
+    public function getAvatar(): ?int
     {
         return $this->avatar;
     }

@@ -409,6 +409,7 @@
     </service>
     <service id="Infrastructure\Persistence\Doctrine\Fixtures\UserFixture" class="Infrastructure\Persistence\Doctrine\Fixtures\UserFixture" autowire="true" autoconfigure="true">
       <tag name="doctrine.fixture.orm"/>
+      <argument type="service" id="security.user_password_hasher"/>
     </service>
     <service id="Infrastructure\Service\JwtGenerator" class="Infrastructure\Service\JwtGenerator" autowire="true" autoconfigure="true"/>
     <service id="Infrastructure\Service\JwtVerifier" class="Infrastructure\Service\JwtVerifier" autowire="true" autoconfigure="true"/>
@@ -6316,7 +6317,6 @@
         <argument key="url">%env(resolve:DATABASE_URL)%</argument>
         <argument key="use_savepoints">true</argument>
         <argument key="charset">UTF8MB4</argument>
-        <argument key="dbname_suffix">_test%env(default::TEST_TOKEN)%</argument>
         <argument key="driver">pdo_mysql</argument>
         <argument key="idle_connection_ttl">600</argument>
         <argument key="host">localhost</argument>
