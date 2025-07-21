@@ -74,6 +74,12 @@ jobs:
                   DATABASE_URL: ${{ env.DATABASE_URL }}
               run: ./vendor/bin/phpunit --testdox --debug
 
+            - name: Check if TOKEN is available
+              run: |
+                  if [ -z "$TOKEN" ]; then echo "TOKEN is NOT set"; else echo "TOKEN is set"; fi
+              env:
+                  TOKEN: ${{ secrets.TOKEN }}
+
             - name: Mostrar logs Symfony test
               run: cat var/log/test.log || echo "No se encontró el archivo de log"
 
