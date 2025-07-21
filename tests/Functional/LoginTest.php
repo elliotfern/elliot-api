@@ -21,18 +21,18 @@ class LoginTest extends WebTestCase
 
         $response = $client->getResponse();
 
+        if ($response->getStatusCode() !== Response::HTTP_OK) {
+            fwrite(STDERR, "\n[Valid Credentials] Response content:\n" . $response->getContent() . "\n");
+        }
+
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode(), 'Login should succeed');
 
         $data = json_decode($response->getContent(), true);
-        $this->assertArrayHasKey('token', $data, 'Response should contain token');
+        $this->assertIsArray($data, 'Response should be valid JSON');
+        $this->assertArrayHasKey('success', $data, 'Response should contain success field');
+        $this->assertTrue($data['success'], 'Login should return success = true');
 
-        if ($response->getStatusCode() !== 200) {
-            fwrite(STDERR, "\nResponse content:\n" . $response->getContent() . "\n");
-        }
-
-        $this->assertEquals(200, $response->getStatusCode());
-
-        // Opcional: verificar cookie si usas cookie para el token
+        // Opcional: verificar que se ha seteado la cookie 'token'
         $cookie = $client->getCookieJar()->get('token');
         $this->assertNotNull($cookie, 'JWT token should be set as cookie');
     }
@@ -51,12 +51,14 @@ class LoginTest extends WebTestCase
 
         $response = $client->getResponse();
 
-        $this->assertEquals(Response::HTTP_UNAUTHORIZED, $response->getStatusCode(), 'Login should fail with invalid credentials');
-
-        if ($response->getStatusCode() !== 200) {
-            fwrite(STDERR, "\nResponse content:\n" . $response->getContent() . "\n");
+        if ($response->getStatusCode() !== Response::HTTP_UNAUTHORIZED) {
+            fwrite(STDERR, "\n[Invalid Credentials] Response content:\n" . $response->getContent() . "\n");
         }
 
-        $this->assertEquals(200, $response->getStatusCode());
+        $this->assertEquals(Response::HTTP_UNAUTHORIZED, $response->getStatusCode(), 'Login should fail with invalid credentials');
+
+        $data = json_decode($response->getContent(), true);
+        $this->assertIsArray($data, 'Response should be valid JSON');
+        $this->assertArrayHasKey('error', $data, 'Response should contain error message');
     }
 }
