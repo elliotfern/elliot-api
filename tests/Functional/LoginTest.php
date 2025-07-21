@@ -13,6 +13,7 @@ class LoginTest extends WebTestCase
 
         $client->request('POST', '/api/login', [], [], [
             'CONTENT_TYPE' => 'application/json',
+            'HTTP_ORIGIN' => 'https://elliot.cat'
         ], json_encode([
             'email' => 'admin@example.com',
             'password' => 'admin123',
@@ -36,6 +37,7 @@ class LoginTest extends WebTestCase
 
         $client->request('POST', '/api/login', [], [], [
             'CONTENT_TYPE' => 'application/json',
+            'HTTP_ORIGIN' => 'https://elliot.cat'
         ], json_encode([
             'email' => 'admin@example.com',
             'password' => 'wrong-password',
