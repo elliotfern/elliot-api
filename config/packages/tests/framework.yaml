@@ -1,0 +1,12 @@
+# config/packages/test/framework.yaml
+framework:
+    error_controller: null
+    session:
+        storage_factory_id: session.storage.factory.mock_file
+    profiler:
+        collect: false
+    router:
+        strict_requirements: null
+    default_locale: en
+    csrf_protection: false
+    http_method_override: false

@@ -71,7 +71,10 @@ jobs:
             - name: Run PHPUnit
               env:
                   DATABASE_URL: ${{ env.DATABASE_URL }}
-              run: ./vendor/bin/phpunit --testdox
+              run: ./vendor/bin/phpunit --testdox --debug -v
+
+            - name: Mostrar logs Symfony test
+              run: cat var/log/test.log || echo "No se encontró el archivo de log"
 
     deploy:
         needs: tests

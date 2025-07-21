@@ -26,6 +26,12 @@ class LoginTest extends WebTestCase
         $data = json_decode($response->getContent(), true);
         $this->assertArrayHasKey('token', $data, 'Response should contain token');
 
+        if ($response->getStatusCode() !== 200) {
+            fwrite(STDERR, "\nResponse content:\n" . $response->getContent() . "\n");
+        }
+
+        $this->assertEquals(200, $response->getStatusCode());
+
         // Opcional: verificar cookie si usas cookie para el token
         $cookie = $client->getCookieJar()->get('token');
         $this->assertNotNull($cookie, 'JWT token should be set as cookie');
@@ -46,5 +52,11 @@ class LoginTest extends WebTestCase
         $response = $client->getResponse();
 
         $this->assertEquals(Response::HTTP_UNAUTHORIZED, $response->getStatusCode(), 'Login should fail with invalid credentials');
+
+        if ($response->getStatusCode() !== 200) {
+            fwrite(STDERR, "\nResponse content:\n" . $response->getContent() . "\n");
+        }
+
+        $this->assertEquals(200, $response->getStatusCode());
     }
 }
