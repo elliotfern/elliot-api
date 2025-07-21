@@ -108,7 +108,7 @@ jobs:
 
                     git remote set-url origin git@github.com:elliotfern/elliot_cat_api.git
                     git reset --hard
-                    git clean -fd
+                    git clean -fd -e .env.local
                     git pull origin main --ff-only
 
                     # Instalar dependencias
@@ -125,18 +125,20 @@ jobs:
                     : "${ENCRYPTATION_TOKEN:=changeme}"
                     : "${TOKEN:=changemetoo}"
 
-                    # Crear .env.local
-                    cat > .env.local <<EOF
-                    APP_ENV=$APP_ENV
-                    DATABASE_URL=$DATABASE_URL
-                    APP_DEBUG=$APP_DEBUG
-                    DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO
-                    MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN
-                    ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS
-                    CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN
-                    ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN
-                    TOKEN=$TOKEN
-                    EOF
+                   # Crear .env.local solo si no existe
+                    if [ ! -f .env.local ]; then
+                      echo "APP_ENV=$APP_ENV" > .env.local
+                      echo "DATABASE_URL=$DATABASE_URL" >> .env.local
+                      echo "APP_DEBUG=$APP_DEBUG" >> .env.local
+                      echo "DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO" >> .env.local
+                      echo "MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN" >> .env.local
+                      echo "ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS" >> .env.local
+                      echo "CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN" >> .env.local
+                      echo "ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN" >> .env.local
+                      echo "TOKEN=$TOKEN" >> .env.local
+                    else
+                      echo ".env.local ya existe. No se sobrescribirá."
+                    fi
 
                     # Limpiar caché Symfony
                     php bin/console cache:clear --env=prod
