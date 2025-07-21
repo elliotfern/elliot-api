@@ -5,6 +5,7 @@ namespace Interface\Http\Controller;
 use Application\UseCase\LoginUserUseCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\Routing\Annotation\Route;
 
 class LoginController
@@ -29,23 +30,27 @@ class LoginController
             return new JsonResponse(['error' => $responseDto->message], 401);
         }
 
-        // Establecer cookie del JWT
-        if ($responseDto->jwt) {
-            setcookie('token', $responseDto->jwt, [
-                'expires' => time() + (10 * 24 * 60 * 60),
-                'path' => '/',
-                'domain' => 'elliot.cat',
-                'secure' => true,
-                'httponly' => true,
-                'samesite' => 'Strict'
-            ]);
-        }
-
-        return new JsonResponse([
+        $response = new JsonResponse([
             'success' => true,
             'message' => $responseDto->message,
             'user_type' => $responseDto->userType,
             'full_name' => $responseDto->fullName,
         ]);
+
+        // Establecer cookie del JWT en la respuesta HTTP
+        if ($responseDto->jwt) {
+            $cookie = Cookie::create('token')
+                ->withValue($responseDto->jwt)
+                ->withExpires(time() + 10 * 24 * 60 * 60)
+                ->withPath('/')
+                ->withDomain('elliot.cat')
+                ->withSecure(true)
+                ->withHttpOnly(true)
+                ->withSameSite('Strict');
+
+            $response->headers->setCookie($cookie);
+        }
+
+        return $response;
     }
 }

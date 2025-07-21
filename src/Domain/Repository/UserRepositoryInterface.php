@@ -16,6 +16,8 @@ interface UserRepositoryInterface
 
     public function delete(UserId $id): void;
 
+    public function findByEmail(Email $email): ?User;
+
     /** @return User[] */
     public function findAll(): array;
 }

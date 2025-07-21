@@ -33,6 +33,7 @@ class LoginTest extends WebTestCase
         $this->assertTrue($data['success'], 'Login should return success = true');
 
         // Opcional: verificar que se ha seteado la cookie 'token'
+        var_dump(getenv('TOKEN'));
         $cookie = $client->getCookieJar()->get('token');
         $this->assertNotNull($cookie, 'JWT token should be set as cookie');
     }
