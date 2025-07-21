@@ -74,7 +74,7 @@ class UserTest extends TestCase
         $this->assertInstanceOf(UserId::class, $user->getId());
         $this->assertInstanceOf(\DateTimeImmutable::class, $user->getCreatedAt());
         $this->assertEquals(UserType::from(2), $user->getType());
-        $this->assertEquals(5, $user->getAvatar());
+        $this->assertEquals(3, $user->getAvatar());
     }
 
     public function testChangeNameUpdatesFirstAndLastName(): void

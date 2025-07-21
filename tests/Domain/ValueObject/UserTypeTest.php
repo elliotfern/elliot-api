@@ -16,7 +16,7 @@ class UserTypeTest extends TestCase
 
     public function testInvalidUserTypeThrowsException(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\ValueError::class);
         UserType::from(999); // si no está definido
     }
 
