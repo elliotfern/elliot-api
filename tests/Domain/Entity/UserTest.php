@@ -64,7 +64,7 @@ class UserTest extends TestCase
             new Email('john@example.com'),
             'mypassword',
             UserType::from(2),
-            5
+            3
         );
 
         $this->assertEquals('John', $user->getFirstName());
@@ -106,7 +106,7 @@ class UserTest extends TestCase
 
     public function testChangeTypeUpdatesUserType(): void
     {
-        $newType = UserType::from(3);
+        $newType = UserType::from(2);
         $this->user->changeType($newType);
         $this->assertEquals($newType, $this->user->getType());
     }

@@ -5,7 +5,7 @@ namespace Tests\Interface\Http\Controller;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class LoginTest extends WebTestCase
+class LoginControllerTest extends WebTestCase
 {
     public function testLoginWithValidCredentials(): void
     {
