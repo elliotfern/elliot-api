@@ -7,6 +7,8 @@ parameters:
     env:
     ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
 
+    token: "%env(TOKEN)%"
+
 services:
     Infrastructure\Persistence\Doctrine\Fixtures\:
         resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
