@@ -31,7 +31,8 @@ class LoginUserUseCase
         $payload = [
             'user_id' => (string) $user->getId(),
             'email' => $user->getEmail()->value(),
-            'nom' => $user->getFullName(),
+            'firstName' => $user->getFirstName(),
+            'lastName' => $user->getLastName(),
             'user_type' => $user->getType()->value,
             'kid' => 'key_api',
             'iat' => time(),
