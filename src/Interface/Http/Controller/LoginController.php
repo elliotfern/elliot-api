@@ -41,12 +41,12 @@ class LoginController
         if ($responseDto->jwt) {
             $cookie = Cookie::create('token')
                 ->withValue($responseDto->jwt)
-                ->withExpires(time() + 10 * 24 * 60 * 60)
-                ->withPath('/')
-                ->withDomain('.elliot.cat')
-                ->withSecure(true)
-                ->withHttpOnly(true)
-                ->withSameSite('None');
+                ->withExpires(time() + 10 * 24 * 60 * 60) // 10 días
+                ->withPath('/') // Asegúrate de que el path esté configurado como "/"
+                ->withDomain('.elliot.cat') // Asegúrate de que el dominio esté configurado con el punto
+                ->withSecure(true) // Solo si tu sitio usa HTTPS
+                ->withHttpOnly(true) // Solo accesible por HTTP (no JavaScript)
+                ->withSameSite('None'); // Permite la cookie entre subdominios
 
             $response->headers->setCookie($cookie);
         }
