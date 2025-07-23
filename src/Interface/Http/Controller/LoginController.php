@@ -43,10 +43,10 @@ class LoginController
                 ->withValue($responseDto->jwt)
                 ->withExpires(time() + 10 * 24 * 60 * 60)
                 ->withPath('/')
-                ->withDomain('elliot.cat')
+                ->withDomain('.elliot.cat')
                 ->withSecure(true)
                 ->withHttpOnly(true)
-                ->withSameSite('Strict');
+                ->withSameSite('None');
 
             $response->headers->setCookie($cookie);
         }

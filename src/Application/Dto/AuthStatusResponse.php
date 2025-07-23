@@ -9,8 +9,7 @@ class AuthStatusResponse
         public bool $isAuthenticated,
         public bool $isAdmin,
         public ?string $userId,
-        public ?string $firstName,
-        public ?string $lastName,
+        public ?string $fullName,
         public ?string $email,
         public ?string $type
     ) {}

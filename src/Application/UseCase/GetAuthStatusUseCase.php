@@ -24,8 +24,7 @@ class GetAuthStatusUseCase
                 true,
                 $isAdmin,
                 $payload['user_id'] ?? null,
-                $payload['first_name'] ?? null,
-                $payload['last_name'] ?? null,
+                $payload['fullName'] ?? null,
                 $payload['email'] ?? null,
                 $payload['user_type'] ?? null
             );

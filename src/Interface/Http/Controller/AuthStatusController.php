@@ -25,8 +25,7 @@ class AuthStatusController
             'isAdmin' => $status->isAdmin,
             'user' => [
                 'id' => $status->userId,
-                'firstName' => $status->firstName,
-                'lastName' => $status->lastName,
+                'fullName' => $status->fullName,
                 'email' => $status->email,
                 'type' => $status->type,
             ],
