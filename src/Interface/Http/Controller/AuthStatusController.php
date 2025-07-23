@@ -23,6 +23,13 @@ class AuthStatusController
         return new JsonResponse([
             'isAuthenticated' => $status->isAuthenticated,
             'isAdmin' => $status->isAdmin,
+            'user' => [
+                'id' => $status->userId,
+                'firstName' => $status->firstName,
+                'lastName' => $status->lastName,
+                'email' => $status->email,
+                'type' => $status->type,
+            ],
         ]);
     }
 }
