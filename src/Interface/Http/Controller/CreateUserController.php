@@ -31,7 +31,7 @@ class CreateUserController
                 return ApiResponse::error('JSON no vàlid', [], 400);
             }
 
-            // DTO para validación
+            // DTO de validación
             $requestDto = new CreateUserRequestDto();
             $requestDto->firstName = $data['firstName'] ?? '';
             $requestDto->lastName = $data['lastName'] ?? '';
@@ -40,7 +40,7 @@ class CreateUserController
             $requestDto->userType = isset($data['userType']) ? (int) $data['userType'] : 0;
             $requestDto->avatar = isset($data['avatar']) ? (int) $data['avatar'] : 0;
 
-            // Validación Symfony
+            // Validación
             $errors = $this->validator->validate($requestDto);
             if (count($errors) > 0) {
                 $errorMessages = [];
@@ -50,17 +50,17 @@ class CreateUserController
                 return ApiResponse::error("Dades no vàlides", $errorMessages, 400);
             }
 
-            // Conversión a DTO de dominio
+            // Conversión al DTO de dominio
             $domainDto = new CreateUserDto(
                 $requestDto->firstName,
                 $requestDto->lastName,
                 new Email($requestDto->email),
                 $requestDto->password,
-                new UserType($requestDto->userType),
+                UserType::from($requestDto->userType), // <-- CAMBIO AQUÍ
                 $requestDto->avatar
             );
 
-            // Ejecutar caso de uso
+            // Caso de uso
             $user = $this->useCase->execute($domainDto);
 
             return ApiResponse::success("Usuari creat correctament", [

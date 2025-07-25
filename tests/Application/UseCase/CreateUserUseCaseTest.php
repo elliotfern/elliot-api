@@ -21,7 +21,7 @@ class CreateUserUseCaseTest extends TestCase
         $lastName = 'Fernandez';
         $email = new Email('elliot@example.com');
         $plainPassword = 'secret123';
-        $userType = new UserType(UserType::ADMIN);
+        $userType = UserType::ADMIN;  // ← cambio importante
         $avatar = 2;
 
         $dto = new CreateUserDto(
@@ -44,7 +44,7 @@ class CreateUserUseCaseTest extends TestCase
                     $user->getFirstName() === $dto->firstName &&
                     $user->getLastName() === $dto->lastName &&
                     (string) $user->getEmail() === (string) $dto->email &&
-                    $user->getType()->value === $dto->type->value &&
+                    $user->getType() === $dto->type &&
                     $user->getAvatar() === $dto->avatar;
             }));
 
