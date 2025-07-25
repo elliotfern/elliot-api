@@ -28,7 +28,10 @@ class CreateUserControllerTest extends WebTestCase
             '/api/users',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json'],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_ORIGIN' => 'https://elliot.cat'
+            ],
             json_encode($payload)
         );
 
@@ -66,7 +69,10 @@ class CreateUserControllerTest extends WebTestCase
             '/api/users',
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json'],
+            [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_ORIGIN' => 'https://elliot.cat'
+            ],
             json_encode($payload)
         );
 
