@@ -45,9 +45,10 @@ class CreateUserControllerTest extends WebTestCase
 
         $this->assertEquals('success', $responseData['status']);
         $this->assertEquals('Usuari creat correctament', $responseData['message']);
+
         $this->assertArrayHasKey('id', $responseData['data']);
         $this->assertArrayHasKey('email', $responseData['data']);
-        $this->assertEquals('elliot@example.com', $responseData['data']['email']);
+        $this->assertEquals($payload['email'], $responseData['data']['email']);
     }
 
     public function testCreateUserValidationError(): void
