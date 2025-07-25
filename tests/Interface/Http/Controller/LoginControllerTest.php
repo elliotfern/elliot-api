@@ -63,6 +63,6 @@ class LoginControllerTest extends WebTestCase
         $data = json_decode($response->getContent(), true);
         $this->assertIsArray($data, 'Response should be valid JSON');
         $this->assertArrayHasKey('error', $data, 'Response should contain error message');
-        $this->assertEquals('Credenciales inválidas', $data['error'] ?? '', 'Error message should match expected');
+        $this->assertEquals('Contrasenya incorrecta', $data['error'] ?? '', 'Error message should match expected');
     }
 }
