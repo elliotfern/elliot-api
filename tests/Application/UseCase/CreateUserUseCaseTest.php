@@ -44,7 +44,7 @@ class CreateUserUseCaseTest extends TestCase
                     $user->getFirstName() === $dto->firstName &&
                     $user->getLastName() === $dto->lastName &&
                     (string) $user->getEmail() === (string) $dto->email &&
-                    $user->getType() === $dto->type &&
+                    $user->getType()->value === $dto->type->value &&
                     $user->getAvatar() === $dto->avatar;
             }));
 

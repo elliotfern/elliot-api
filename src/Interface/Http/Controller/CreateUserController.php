@@ -7,11 +7,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Application\Dto\CreateUserRequestDto;
-use Application\Dto\CreateUserDto;
 use Application\UseCase\CreateUserUseCase;
 use Infrastructure\Http\ApiResponse;
-use Domain\ValueObject\Email;
-use Domain\ValueObject\UserType;
+use Application\Mapper\CreateUserMapper;
 
 class CreateUserController
 {
@@ -50,17 +48,9 @@ class CreateUserController
                 return ApiResponse::error("Dades no vàlides", $errorMessages, 400);
             }
 
-            // Conversión al DTO de dominio
-            $domainDto = new CreateUserDto(
-                $requestDto->firstName,
-                $requestDto->lastName,
-                new Email($requestDto->email),
-                $requestDto->password,
-                UserType::from($requestDto->userType), // <-- CAMBIO AQUÍ
-                $requestDto->avatar
-            );
+            // Mapper DTO de dominio
+            $domainDto = CreateUserMapper::fromRequest($requestDto);
 
-            // Caso de uso
             $user = $this->useCase->execute($domainDto);
 
             return ApiResponse::success("Usuari creat correctament", [
