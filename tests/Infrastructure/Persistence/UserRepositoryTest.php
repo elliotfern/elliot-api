@@ -4,7 +4,7 @@ namespace Tests\Infrastructure\Persistence;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Doctrine\ORM\EntityManagerInterface;
-use Infrastructure\Persistence\Doctrine\UserDoctrineEntity;
+use Infrastructure\Persistence\Doctrine\Entity\UserDoctrineEntity;
 use Doctrine\Common\DataFixtures\Purger\ORMPurger;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Infrastructure\Persistence\Doctrine\Fixtures\UserFixture;
