@@ -1,10 +1,10 @@
 <?php
-   
+
 namespace Infrastructure\Persistence\Doctrine\Fixtures;
 
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
-use Infrastructure\Persistence\Doctrine\UserDoctrineEntity;
+use Infrastructure\Persistence\Doctrine\Entity\UserDoctrineEntity;
 use Domain\ValueObject\UserType;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
