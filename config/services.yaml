@@ -1,11 +1,8 @@
-# config/services.yaml
-
 parameters:
-    # aquí tus parámetros si tienes
     allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
 
     env:
-    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
+        ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
 
     token: "%env(TOKEN)%"
 
@@ -15,72 +12,52 @@ services:
         autoconfigure: true
         public: false
 
-    Symfony\Component\Serializer\SerializerInterface: "@serializer"
+    "Symfony\Component\Serializer\SerializerInterface": "@serializer"
 
-    Infrastructure\Persistence\Doctrine\Fixtures\:
+    "Infrastructure\Persistence\Doctrine\Fixtures\":
         resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
         tags: ["doctrine.fixture.orm"]
 
-    Infrastructure\Http\EventListener\ApiExceptionListener:
+    "Infrastructure\Http\EventListener\ApiExceptionListener":
         tags:
             - { name: kernel.event_listener, event: kernel.exception }
 
-    Infrastructure\Service\JwtGenerator: ~
-        Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
-
-    Infrastructure\Service\JwtVerifier: ~
-        Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
+    "Infrastructure\Service\JwtGenerator": ~
+    "Infrastructure\Service\JwtVerifier": ~
+    "Infrastructure\Service\NativePasswordHasher": ~
 
     # Controladores HTTP
-    Interface\Http\Controller\:
+    "Interface\Http\Controller\":
         resource: "../src/Interface/Http/Controller"
         tags: ["controller.service_arguments"]
         autowire: true
         autoconfigure: true
         public: true
 
-    # Implementación concreta del repositorio
-    Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository: ~
-    
-    Domain\Repository\PersonaRepositoryInterface:
-        class: Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository
-
-    # Registra todos los repositorios Doctrine como servicios
-    Infrastructure\Persistence\Doctrine\Repository\:
-        resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
-        autowire: true
-        autoconfigure: true
-
-    
     # UseCases
-    Application\UseCase\:
+    "Application\UseCase\":
         resource: "../src/Application/UseCase/"
         autowire: true
         autoconfigure: true
 
-    Infrastructure\Persistence\DoctrineUserRepository:
-        arguments:
-            $em: "@doctrine.orm.entity_manager"
-        public: true
-        tags: ["doctrine.repository_service"]
+    # Repositorios Doctrine
+    "Infrastructure\Persistence\Doctrine\Repository\":
+        resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
+        autowire: true
+        autoconfigure: true
 
-    Infrastructure\Http\EventListener\DomainRestrictionListener:
+    # Aliases (interfaces → implementaciones)
+    aliases:
+        "Application\Service\JwtGeneratorInterface": "@Infrastructure\Service\JwtGenerator"
+        "Application\Service\JwtVerifierInterface": "@Infrastructure\Service\JwtVerifier"
+        "Application\Service\PasswordHasherInterface": "@Infrastructure\Service\NativePasswordHasher"
+
+        "Domain\Repository\PersonaRepositoryInterface": "@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"
+        "Domain\Repository\GrupRepositoryInterface": "@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository"
+        "Domain\Repository\UserRepositoryInterface": "@Infrastructure\Persistence\Doctrine\DoctrineUserRepository"
+
+    "Infrastructure\Http\EventListener\DomainRestrictionListener":
         arguments:
             $allowedDomains: "%allowed_api_domains%"
         tags:
-            - {
-                  name: kernel.event_listener,
-                  event: kernel.request,
-                  priority: 10,
-              }
-
-
-    Infrastructure\Service\NativePasswordHasher:
-        public: false
-
-    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
-
-    # Aliases para interfaces -> implementaciones
-    Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
-    Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
-    Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\DoctrineUserRepository'
+            - { name: kernel.event_listener, event: kernel.request, priority: 10 }
