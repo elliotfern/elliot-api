@@ -1,63 +1,94 @@
+# config/services.yaml
+
 parameters:
+    # aquí tus parámetros si tienes
     allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
 
     env:
-        ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
+    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
 
     token: "%env(TOKEN)%"
 
 services:
+    App\Domain\Repository\PersonaRepositoryInterface:
+        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository
+
+    Infrastructure\Persistence\Doctrine\Fixtures\:
+        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
+        tags: ["doctrine.fixture.orm"]
+
+    Infrastructure\Service\JwtGenerator: ~
+    Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
+
+    Infrastructure\Service\JwtVerifier: ~
+    Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
+
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
 
-    "Symfony\Component\Serializer\SerializerInterface": "@serializer"
+    # 'Application\\':
+    #   resource: "../src/Application/*"
+    #   exclude: "../src/Application/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}"
+    #   autowire: true
+    #   autoconfigure: true
 
-    "Infrastructure\Persistence\Doctrine\Fixtures\":
-        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
-        tags: ["doctrine.fixture.orm"]
-
-    "Infrastructure\Http\EventListener\ApiExceptionListener":
+    Infrastructure\Http\EventListener\ApiExceptionListener:
         tags:
             - { name: kernel.event_listener, event: kernel.exception }
 
-    "Infrastructure\Service\JwtGenerator": ~
-    "Infrastructure\Service\JwtVerifier": ~
-    "Infrastructure\Service\NativePasswordHasher": ~
+    Application\UseCase\:
+        resource: "../src/Application/UseCase/"
+        autowire: true
+        autoconfigure: true
 
-    # Controladores HTTP
-    "Interface\Http\Controller\":
+    Infrastructure\Persistence\DoctrineUserRepository:
+        arguments:
+            $em: "@doctrine.orm.entity_manager"
+        public: true
+        tags: ["doctrine.repository_service"]
+
+    Domain\Repository\UserRepositoryInterface:
+        alias: 'Infrastructure\Persistence\DoctrineUserRepository'
+        public: true
+
+    Interface\Http\Controller\:
         resource: "../src/Interface/Http/Controller"
         tags: ["controller.service_arguments"]
         autowire: true
         autoconfigure: true
         public: true
 
-    # UseCases
-    "Application\UseCase\":
-        resource: "../src/Application/UseCase/"
-        autowire: true
-        autoconfigure: true
+    Infrastructure\Http\EventListener\DomainRestrictionListener:
+        arguments:
+            $allowedDomains: "%allowed_api_domains%"
+        tags:
+            - {
+                  name: kernel.event_listener,
+                  event: kernel.request,
+                  priority: 10,
+              }
+
+    Symfony\Component\Serializer\SerializerInterface: "@serializer"
+
+    Infrastructure\Service\NativePasswordHasher:
+        public: false
+
+    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
 
     # Repositorios Doctrine
-    "Infrastructure\Persistence\Doctrine\Repository\":
+    Infrastructure\Persistence\Doctrine\Repository\:
         resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
         autowire: true
         autoconfigure: true
 
-    # Aliases (interfaces → implementaciones)
+        # Aliases (interfaces → implementaciones)
     aliases:
-        "Application\Service\JwtGeneratorInterface": "@Infrastructure\Service\JwtGenerator"
-        "Application\Service\JwtVerifierInterface": "@Infrastructure\Service\JwtVerifier"
-        "Application\Service\PasswordHasherInterface": "@Infrastructure\Service\NativePasswordHasher"
+        Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
+        Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
+        Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
 
-        "Domain\Repository\PersonaRepositoryInterface": "@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"
-        "Domain\Repository\GrupRepositoryInterface": "@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository"
-        "Domain\Repository\UserRepositoryInterface": "@Infrastructure\Persistence\Doctrine\DoctrineUserRepository"
-
-    "Infrastructure\Http\EventListener\DomainRestrictionListener":
-        arguments:
-            $allowedDomains: "%allowed_api_domains%"
-        tags:
-            - { name: kernel.event_listener, event: kernel.request, priority: 10 }
+        Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
+        Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
+        Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\DoctrineUserRepository'
