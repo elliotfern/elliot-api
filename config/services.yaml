@@ -80,12 +80,11 @@ services:
         autowire: true
         autoconfigure: true
 
-        # Aliases (interfaces → implementaciones)
-    aliases:
-        Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
-        Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
-        Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
+    # Aliases (interfaces → implementaciones)
+    Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
+    Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
+    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
 
-        Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
-        Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
-        Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\DoctrineUserRepository'
+    Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
+    Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
+    Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\DoctrineUserRepository'
