@@ -10,26 +10,14 @@ parameters:
     token: "%env(TOKEN)%"
 
 services:
-    Infrastructure\Persistence\Doctrine\Fixtures\:
-        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
-        tags: ["doctrine.fixture.orm"]
-
-    Infrastructure\Service\JwtGenerator: ~
-    Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
-
-    Infrastructure\Service\JwtVerifier: ~
-    Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
-
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
 
-    # 'Application\\':
-    #   resource: "../src/Application/*"
-    #   exclude: "../src/Application/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}"
-    #   autowire: true
-    #   autoconfigure: true
+    Infrastructure\Persistence\Doctrine\Fixtures\:
+        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
+        tags: ["doctrine.fixture.orm"]
 
     Infrastructure\Http\EventListener\ApiExceptionListener:
         tags:
@@ -39,16 +27,6 @@ services:
         resource: "../src/Application/UseCase/"
         autowire: true
         autoconfigure: true
-
-    Infrastructure\Persistence\DoctrineUserRepository:
-        arguments:
-            $em: "@doctrine.orm.entity_manager"
-        public: true
-        tags: ["doctrine.repository_service"]
-
-    Domain\Repository\UserRepositoryInterface:
-        alias: 'Infrastructure\Persistence\DoctrineUserRepository'
-        public: true
 
     Interface\Http\Controller\:
         resource: "../src/Interface/Http/Controller"
@@ -72,7 +50,9 @@ services:
     Infrastructure\Service\NativePasswordHasher:
         public: false
 
-    # Repositorios Doctrine
+    Infrastructure\Service\JwtGenerator: ~
+    Infrastructure\Service\JwtVerifier: ~
+
     Infrastructure\Persistence\Doctrine\Repository\:
         resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
         autowire: true
@@ -85,4 +65,4 @@ services:
 
     Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
     Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
-    Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\DoctrineUserRepository'
+    Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'

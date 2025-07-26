@@ -15,6 +15,7 @@ return [
             [['_route' => 'list_users', '_controller' => 'Interface\\Http\\Controller\\ListUsersController'], null, ['GET' => 0], null, false, false, null],
         ],
         '/' => [[['_route' => 'home', '_controller' => 'Interface\\Http\\Controller\\HomeController'], null, null, null, false, false, null]],
+        '/api/persones' => [[['_route' => 'list_persones', '_controller' => 'Interface\\Http\\Controller\\ListPersonesController'], null, ['GET' => 0], null, false, false, null]],
         '/api/login' => [[['_route' => 'api_login', '_controller' => 'Interface\\Http\\Controller\\LoginController::login'], null, ['POST' => 0], null, false, false, null]],
     ],
     [ // $regexpList
