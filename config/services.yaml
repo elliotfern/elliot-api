@@ -72,8 +72,6 @@ services:
     Infrastructure\Service\NativePasswordHasher:
         public: false
 
-    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
-
     # Repositorios Doctrine
     Infrastructure\Persistence\Doctrine\Repository\:
         resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
