@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository;
-use Infrastructure\Persistence\Doctrine\UserDoctrineEntity;
+use Infrastructure\Persistence\Doctrine\Entity\UserDoctrineEntity;
 use Domain\ValueObject\UserId;
 use Domain\ValueObject\Email;
 use Domain\ValueObject\UserType;

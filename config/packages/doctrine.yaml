@@ -31,9 +31,9 @@ doctrine:
             InfrastructurePersistenceDoctrine:
                 is_bundle: false
                 type: attribute
-                dir: "%kernel.project_dir%/src/Infrastructure/Persistence/Doctrine"
-                prefix: 'Infrastructure\Persistence\Doctrine'
-                alias: InfrastructureDoctrine
+                dir: "%kernel.project_dir%/src/Infrastructure/Persistence/Doctrine/Entity"
+                prefix: 'Infrastructure\Persistence\Doctrine\Entity'
+                alias: Infrastructure
         controller_resolver:
             auto_mapping: false
 

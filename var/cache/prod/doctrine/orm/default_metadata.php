@@ -4,11 +4,482 @@
 
 return [[
 
-'Infrastructure__Persistence__Doctrine__UserDoctrineEntity__CLASSMETADATA__' => 0,
+'Infrastructure__Persistence__Doctrine__Entity__PersonaDoctrineEntity__CLASSMETADATA__' => 0,
+'Infrastructure__Persistence__Doctrine__Entity__GrupDoctrineEntity__CLASSMETADATA__' => 1,
+'Infrastructure__Persistence__Doctrine__Entity__UserDoctrineEntity__CLASSMETADATA__' => 2,
 
 ], [
 
 0 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Mapping\\ManyToManyOwningSideMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ManyToManyOwningSideMapping')),
+            clone ($p['Doctrine\\ORM\\Mapping\\JoinTableMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\JoinTableMapping')),
+            clone ($p['Doctrine\\ORM\\Mapping\\JoinColumnMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\JoinColumnMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\JoinColumnMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\AssignedGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\AssignedGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\PersonaDoctrineEntity',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'nom' => $o[2],
+                        'cognoms' => $o[3],
+                        'slug' => $o[4],
+                        'sexe' => $o[5],
+                        'moviment' => $o[6],
+                        'any_naixement' => $o[7],
+                        'mes_naixement' => $o[8],
+                        'dia_naixement' => $o[9],
+                        'any_defuncio' => $o[10],
+                        'mes_defuncio' => $o[11],
+                        'dia_defuncio' => $o[12],
+                        'pais_autor' => $o[13],
+                        'ciutat_naixement' => $o[14],
+                        'ciutat_defuncio' => $o[15],
+                        'img' => $o[16],
+                        'web' => $o[17],
+                        'descripcio' => $o[18],
+                        'descripcio_cast' => $o[19],
+                        'descripcio_eng' => $o[20],
+                        'descripcio_it' => $o[21],
+                        'visibilitat' => $o[22],
+                        'date_created' => $o[23],
+                        'date_modified' => $o[24],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'nom' => 'nom',
+                        'cognoms' => 'cognoms',
+                        'slug' => 'slug',
+                        'sexe' => 'sexe',
+                        'moviment' => 'moviment',
+                        'any_naixement' => 'any_naixement',
+                        'mes_naixement' => 'mes_naixement',
+                        'dia_naixement' => 'dia_naixement',
+                        'any_defuncio' => 'any_defuncio',
+                        'mes_defuncio' => 'mes_defuncio',
+                        'dia_defuncio' => 'dia_defuncio',
+                        'pais_autor' => 'pais_autor',
+                        'ciutat_naixement' => 'ciutat_naixement',
+                        'ciutat_defuncio' => 'ciutat_defuncio',
+                        'img' => 'img',
+                        'web' => 'web',
+                        'descripcio' => 'descripcio',
+                        'descripcio_cast' => 'descripcio_cast',
+                        'descripcio_eng' => 'descripcio_eng',
+                        'descripcio_it' => 'descripcio_it',
+                        'visibilitat' => 'visibilitat',
+                        'date_created' => 'date_created',
+                        'date_modified' => 'date_modified',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'nom' => 'nom',
+                        'cognoms' => 'cognoms',
+                        'slug' => 'slug',
+                        'sexe' => 'sexe',
+                        'moviment' => 'moviment',
+                        'any_naixement' => 'any_naixement',
+                        'mes_naixement' => 'mes_naixement',
+                        'dia_naixement' => 'dia_naixement',
+                        'any_defuncio' => 'any_defuncio',
+                        'mes_defuncio' => 'mes_defuncio',
+                        'dia_defuncio' => 'dia_defuncio',
+                        'pais_autor' => 'pais_autor',
+                        'ciutat_naixement' => 'ciutat_naixement',
+                        'ciutat_defuncio' => 'ciutat_defuncio',
+                        'img' => 'img',
+                        'web' => 'web',
+                        'descripcio' => 'descripcio',
+                        'descripcio_cast' => 'descripcio_cast',
+                        'descripcio_eng' => 'descripcio_eng',
+                        'descripcio_it' => 'descripcio_it',
+                        'visibilitat' => 'visibilitat',
+                        'date_created' => 'date_created',
+                        'date_modified' => 'date_modified',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'db_persones',
+                    ],
+                ],
+                'associationMappings' => [
+                    [
+                        'grups' => $o[25],
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[29],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\PersonaDoctrineEntity',
+                    26 => 'db_persones_grups_relacions',
+                    'persona_id',
+                    'grup_id',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'unique' => [
+                    1 => true,
+                    27 => false,
+                    false,
+                ],
+                'type' => [
+                    1 => 'uuid_binary',
+                    'string',
+                    'string',
+                    'string',
+                    'integer',
+                    'integer',
+                    'integer',
+                    'integer',
+                    'integer',
+                    'integer',
+                    'integer',
+                    'integer',
+                    'string',
+                    'string',
+                    'string',
+                    'string',
+                    'string',
+                    'text',
+                    'text',
+                    'text',
+                    'text',
+                    'boolean',
+                    'datetime_immutable',
+                    'datetime_immutable',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'nom',
+                    'cognoms',
+                    'slug',
+                    'sexe',
+                    'moviment',
+                    'any_naixement',
+                    'mes_naixement',
+                    'dia_naixement',
+                    'any_defuncio',
+                    'mes_defuncio',
+                    'dia_defuncio',
+                    'pais_autor',
+                    'ciutat_naixement',
+                    'ciutat_defuncio',
+                    'img',
+                    'web',
+                    'descripcio',
+                    'descripcio_cast',
+                    'descripcio_eng',
+                    'descripcio_it',
+                    'visibilitat',
+                    'date_created',
+                    'date_modified',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'nom',
+                    'cognoms',
+                    'slug',
+                    'sexe',
+                    'moviment',
+                    'any_naixement',
+                    'mes_naixement',
+                    'dia_naixement',
+                    'any_defuncio',
+                    'mes_defuncio',
+                    'dia_defuncio',
+                    'pais_autor',
+                    'ciutat_naixement',
+                    'ciutat_defuncio',
+                    'img',
+                    'web',
+                    'descripcio',
+                    'descripcio_cast',
+                    'descripcio_eng',
+                    'descripcio_it',
+                    'visibilitat',
+                    'date_created',
+                    'date_modified',
+                ],
+                'length' => [
+                    2 => 255,
+                    255,
+                    255,
+                    13 => 255,
+                    255,
+                    255,
+                    255,
+                    255,
+                ],
+                'nullable' => [
+                    3 => true,
+                    5 => true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    true,
+                    24 => true,
+                    27 => true,
+                    true,
+                ],
+                'fetch' => [
+                    25 => 2,
+                ],
+                'sourceEntity' => [
+                    25 => 'Infrastructure\\Persistence\\Doctrine\\Entity\\PersonaDoctrineEntity',
+                ],
+                'inversedBy' => [
+                    25 => 'personas',
+                ],
+                'joinTable' => [
+                    25 => $o[26],
+                ],
+                'joinTableColumns' => [
+                    25 => [
+                        'persona_id',
+                        'grup_id',
+                    ],
+                ],
+                'relationToSourceKeyColumns' => [
+                    25 => [
+                        'persona_id' => 'id',
+                    ],
+                ],
+                'relationToTargetKeyColumns' => [
+                    25 => [
+                        'grup_id' => 'id',
+                    ],
+                ],
+                'joinColumns' => [
+                    26 => [
+                        $o[27],
+                    ],
+                ],
+                'inverseJoinColumns' => [
+                    26 => [
+                        $o[28],
+                    ],
+                ],
+                'deferrable' => [
+                    27 => false,
+                    false,
+                ],
+                'referencedColumnName' => [
+                    27 => 'id',
+                    'id',
+                ],
+            ],
+            'Doctrine\\ORM\\Mapping\\AssociationMapping' => [
+                'fieldName' => [
+                    25 => 'grups',
+                ],
+                'targetEntity' => [
+                    25 => 'Infrastructure\\Persistence\\Doctrine\\Entity\\GrupDoctrineEntity',
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+1 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Mapping\\ManyToManyInverseSideMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ManyToManyInverseSideMapping')),
+            clone ($p['Doctrine\\ORM\\Id\\AssignedGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\AssignedGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\GrupDoctrineEntity',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'nom_ca' => $o[2],
+                        'nom_es' => $o[3],
+                        'nom_en' => $o[4],
+                        'nom_it' => $o[5],
+                        'nom_fr' => $o[6],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'nom_ca' => 'nom_ca',
+                        'nom_es' => 'nom_es',
+                        'nom_en' => 'nom_en',
+                        'nom_it' => 'nom_it',
+                        'nom_fr' => 'nom_fr',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'nom_ca' => 'nom_ca',
+                        'nom_es' => 'nom_es',
+                        'nom_en' => 'nom_en',
+                        'nom_it' => 'nom_it',
+                        'nom_fr' => 'nom_fr',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'db_persones_grups',
+                    ],
+                ],
+                'associationMappings' => [
+                    [
+                        'personas' => $o[7],
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[8],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\GrupDoctrineEntity',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'unique' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'uuid_binary',
+                    'string',
+                    'string',
+                    'string',
+                    'string',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'nom_ca',
+                    'nom_es',
+                    'nom_en',
+                    'nom_it',
+                    'nom_fr',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'nom_ca',
+                    'nom_es',
+                    'nom_en',
+                    'nom_it',
+                    'nom_fr',
+                ],
+                'length' => [
+                    2 => 255,
+                    255,
+                    255,
+                    255,
+                    255,
+                ],
+                'nullable' => [
+                    3 => true,
+                    true,
+                    true,
+                    true,
+                ],
+                'fetch' => [
+                    7 => 2,
+                ],
+                'sourceEntity' => [
+                    7 => 'Infrastructure\\Persistence\\Doctrine\\Entity\\GrupDoctrineEntity',
+                ],
+                'mappedBy' => [
+                    7 => 'grups',
+                ],
+            ],
+            'Doctrine\\ORM\\Mapping\\AssociationMapping' => [
+                'fieldName' => [
+                    7 => 'personas',
+                ],
+                'targetEntity' => [
+                    7 => 'Infrastructure\\Persistence\\Doctrine\\Entity\\PersonaDoctrineEntity',
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+2 => static function () {
     return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
         $o = [
             clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
@@ -26,10 +497,10 @@ return [[
         [
             'stdClass' => [
                 'namespace' => [
-                    'Infrastructure\\Persistence\\Doctrine',
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
                 ],
                 'rootEntityName' => [
-                    'Infrastructure\\Persistence\\Doctrine\\UserDoctrineEntity',
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\UserDoctrineEntity',
                 ],
                 'identifier' => [
                     [
@@ -81,7 +552,7 @@ return [[
                     $o[9],
                 ],
                 'name' => [
-                    'Infrastructure\\Persistence\\Doctrine\\UserDoctrineEntity',
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\UserDoctrineEntity',
                 ],
                 'id' => [
                     1 => true,

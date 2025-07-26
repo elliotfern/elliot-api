@@ -6,102 +6,96 @@ namespace Infrastructure\Persistence\Doctrine\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Ramsey\Uuid\Uuid;
 
-/**
- * @ORM\Entity
- * @ORM\Table(name="db_persones")
- */
+#[ORM\Entity]
+#[ORM\Table(name: "db_persones")]
 class PersonaDoctrineEntity
 {
-    /**
-     * @ORM\Id
-     * @ORM\Column(type="guid", unique=true)
-     * @ORM\GeneratedValue(strategy="UUID")
-     */
+    #[ORM\Id]
+    #[ORM\Column(type: "uuid_binary", unique: true)]
     private string $id;
 
-    /** @ORM\Column(type="string", length=255) */
+    #[ORM\Column(type: "string", length: 255)]
     private string $nom;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $cognoms;
 
-    /** @ORM\Column(type="string", length=255) */
+    #[ORM\Column(type: "string", length: 255)]
     private string $slug;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $sexe;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $moviment;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $any_naixement;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $mes_naixement;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $dia_naixement;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $any_defuncio;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $mes_defuncio;
 
-    /** @ORM\Column(type="integer", nullable=true) */
+    #[ORM\Column(type: "integer", nullable: true)]
     private ?int $dia_defuncio;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $pais_autor;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $ciutat_naixement;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $ciutat_defuncio;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $img;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $web;
 
-    /** @ORM\Column(type="text", nullable=true) */
+    #[ORM\Column(type: "text", nullable: true)]
     private ?string $descripcio;
 
-    /** @ORM\Column(type="text", nullable=true) */
+    #[ORM\Column(type: "text", nullable: true)]
     private ?string $descripcio_cast;
 
-    /** @ORM\Column(type="text", nullable=true) */
+    #[ORM\Column(type: "text", nullable: true)]
     private ?string $descripcio_eng;
 
-    /** @ORM\Column(type="text", nullable=true) */
+    #[ORM\Column(type: "text", nullable: true)]
     private ?string $descripcio_it;
 
-    /** @ORM\Column(type="boolean") */
+    #[ORM\Column(type: "boolean")]
     private bool $visibilitat;
 
-    /** @ORM\Column(type="datetime_immutable") */
+    #[ORM\Column(type: "datetime_immutable")]
     private \DateTimeImmutable $date_created;
 
-    /** @ORM\Column(type="datetime_immutable", nullable=true) */
+    #[ORM\Column(type: "datetime_immutable", nullable: true)]
     private ?\DateTimeImmutable $date_modified;
 
-    /**
-     * Relación Many-to-Many con GrupDoctrineEntity
-     * @ORM\ManyToMany(targetEntity="GrupDoctrineEntity", inversedBy="personas")
-     * @ORM\JoinTable(
-     *      name="db_persones_grups_relacions",
-     *      joinColumns={@ORM\JoinColumn(name="persona_id", referencedColumnName="id")},
-     *      inverseJoinColumns={@ORM\JoinColumn(name="grup_id", referencedColumnName="id")}
-     * )
-     */
+    #[ORM\ManyToMany(targetEntity: GrupDoctrineEntity::class, inversedBy: "personas")]
+    #[ORM\JoinTable(
+        name: "db_persones_grups_relacions",
+        joinColumns: [new ORM\JoinColumn(name: "persona_id", referencedColumnName: "id")],
+        inverseJoinColumns: [new ORM\JoinColumn(name: "grup_id", referencedColumnName: "id")]
+    )]
     private Collection $grups;
 
     public function __construct()
     {
+        $this->id = Uuid::uuid7()->toString(); // Genera UUID v7
         $this->grups = new ArrayCollection();
         $this->date_created = new \DateTimeImmutable();
         $this->visibilitat = true;

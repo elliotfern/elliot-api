@@ -6,43 +6,37 @@ namespace Infrastructure\Persistence\Doctrine\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Ramsey\Uuid\Uuid;
 
-/**
- * @ORM\Entity
- * @ORM\Table(name="db_persones_grups")
- */
+#[ORM\Entity]
+#[ORM\Table(name: "db_persones_grups")]
 class GrupDoctrineEntity
 {
-    /**
-     * @ORM\Id
-     * @ORM\Column(type="guid", unique=true)
-     * @ORM\GeneratedValue(strategy="UUID")
-     */
+    #[ORM\Id]
+    #[ORM\Column(type: "uuid_binary", unique: true)]
     private string $id;
 
-    /** @ORM\Column(type="string", length=255) */
+    #[ORM\Column(type: "string", length: 255)]
     private string $nom_ca;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $nom_es;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $nom_en;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $nom_it;
 
-    /** @ORM\Column(type="string", length=255, nullable=true) */
+    #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $nom_fr;
 
-    /**
-     * Relación inversa con Persona
-     * @ORM\ManyToMany(targetEntity="PersonaDoctrineEntity", mappedBy="grups")
-     */
+    #[ORM\ManyToMany(targetEntity: PersonaDoctrineEntity::class, mappedBy: "grups")]
     private Collection $personas;
 
     public function __construct()
     {
+        $this->id = Uuid::uuid7()->toString(); // Genera UUID v7
         $this->personas = new ArrayCollection();
     }
 

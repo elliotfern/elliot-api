@@ -7,7 +7,7 @@ use Domain\Repository\UserRepositoryInterface;
 use Domain\ValueObject\Email;
 use Domain\ValueObject\UserId;
 use Doctrine\ORM\EntityManagerInterface;
-use Infrastructure\Persistence\Doctrine\UserDoctrineEntity;
+use Infrastructure\Persistence\Doctrine\Entity\UserDoctrineEntity;
 
 class DoctrineUserRepository implements UserRepositoryInterface
 {
