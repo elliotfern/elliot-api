@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Application\UseCase;
+namespace Application\UseCase;
 
-use App\Application\Dto\PersonaSummaryDto;
-use App\Domain\Repository\PersonaRepositoryInterface;
+use Application\Dto\PersonaSummaryDto;
+use Domain\Repository\PersonaRepositoryInterface;
 
 class ListPersonesUseCase
 {

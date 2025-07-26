@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Interface\Http\Controller;
+namespace Interface\Http\Controller;
 
-use App\Application\UseCase\ListPersonesUseCase;
-use App\Application\Dto\PersonaSummaryDto;
+use Application\UseCase\ListPersonesUseCase;
+use Application\Dto\PersonaSummaryDto;
 use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;

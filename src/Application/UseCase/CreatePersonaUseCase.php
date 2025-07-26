@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Application\UseCase;
+namespace Application\UseCase;
 
-use App\Application\Dto\CreatePersonaRequestDto;
-use App\Application\Dto\CreatePersonaResponseDto;
-use App\Domain\Entity\Persona;
-use App\Domain\Repository\PersonaRepositoryInterface;
-use App\Domain\ValueObject\Slug;
+use Application\Dto\CreatePersonaRequestDto;
+use Application\Dto\CreatePersonaResponseDto;
+use Domain\Entity\Persona;
+use Domain\Repository\PersonaRepositoryInterface;
+use Domain\ValueObject\Slug;
 
 class CreatePersonaUseCase
 {

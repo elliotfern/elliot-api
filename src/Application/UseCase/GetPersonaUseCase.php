@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Application\UseCase;
+namespace Application\UseCase;
 
-use App\Application\Dto\PersonaDetailDto;
-use App\Domain\Repository\PersonaRepositoryInterface;
-use App\Domain\ValueObject\PersonaId;
+use Application\Dto\PersonaDetailDto;
+use Domain\Repository\PersonaRepositoryInterface;
+use Domain\ValueObject\PersonaId;
 
 class GetPersonaUseCase
 {

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Domain\Entity;
+namespace Domain\Entity;
 
-use App\Domain\ValueObject\PersonaId;
-use App\Domain\ValueObject\Slug;
+use Domain\ValueObject\PersonaId;
+use Domain\ValueObject\Slug;
 use DateTimeImmutable;
 
 class Persona

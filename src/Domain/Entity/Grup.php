@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Entity;
+namespace Domain\Entity;
 
 use Ramsey\Uuid\Uuid;
 use InvalidArgumentException;

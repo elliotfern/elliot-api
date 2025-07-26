@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Repository;
+namespace Domain\Repository;
 
-use App\Domain\Entity\Grup;
+use Domain\Entity\Grup;
 
 interface GrupRepositoryInterface
 {
