@@ -10,6 +10,7 @@ parameters:
     token: "%env(TOKEN)%"
 
 services:
+    Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository: ~
     Domain\Repository\PersonaRepositoryInterface:
         class: Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository
 
