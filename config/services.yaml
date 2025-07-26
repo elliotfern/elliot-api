@@ -1,79 +1,33 @@
-# config/services.yaml
-
-parameters:
-    # aquí tus parámetros si tienes
-    allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
-
-    env:
-    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
-
-    token: "%env(TOKEN)%"
-
 services:
-    Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository: ~
-    Domain\Repository\PersonaRepositoryInterface:
-        class: Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository
-
-    Infrastructure\Persistence\Doctrine\Fixtures\:
-        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
-        tags: ["doctrine.fixture.orm"]
-
-    Infrastructure\Service\JwtGenerator: ~
-    Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
-
-    Infrastructure\Service\JwtVerifier: ~
-    Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
-
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
 
-    # 'Application\\':
-    #   resource: "../src/Application/*"
-    #   exclude: "../src/Application/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}"
-    #   autowire: true
-    #   autoconfigure: true
+    # Implementación concreta del repositorio
+    Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository: ~
 
-    Infrastructure\Http\EventListener\ApiExceptionListener:
-        tags:
-            - { name: kernel.event_listener, event: kernel.exception }
+    # Registra todos los repositorios Doctrine como servicios
+    Infrastructure\Persistence\Doctrine\Repository\:
+        resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
+        autowire: true
+        autoconfigure: true
 
+    # Aliases para interfaces -> implementaciones
+    Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
+    Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
+    Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\DoctrineUserRepository'
+
+    # UseCases
     Application\UseCase\:
         resource: "../src/Application/UseCase/"
         autowire: true
         autoconfigure: true
 
-    Infrastructure\Persistence\DoctrineUserRepository:
-        arguments:
-            $em: "@doctrine.orm.entity_manager"
-        public: true
-        tags: ["doctrine.repository_service"]
-
-    Domain\Repository\UserRepositoryInterface:
-        alias: 'Infrastructure\Persistence\DoctrineUserRepository'
-        public: true
-
+    # Controladores HTTP
     Interface\Http\Controller\:
         resource: "../src/Interface/Http/Controller"
         tags: ["controller.service_arguments"]
         autowire: true
         autoconfigure: true
         public: true
-
-    Infrastructure\Http\EventListener\DomainRestrictionListener:
-        arguments:
-            $allowedDomains: "%allowed_api_domains%"
-        tags:
-            - {
-                  name: kernel.event_listener,
-                  event: kernel.request,
-                  priority: 10,
-              }
-
-    Symfony\Component\Serializer\SerializerInterface: "@serializer"
-
-    Infrastructure\Service\NativePasswordHasher:
-        public: false
-
-    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'

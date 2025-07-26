@@ -1,14 +1,14 @@
 <?php
 // src/Infrastructure/Persistence/Doctrine/Mapper/PersonaDoctrineMapper.php
 
-namespace App\Infrastructure\Persistence\Doctrine\Mapper;
+namespace Infrastructure\Persistence\Doctrine\Mapper;
 
-use App\Domain\Entity\Persona;
-use App\Domain\Entity\Grup;
-use App\Domain\ValueObject\PersonaId;
-use App\Domain\ValueObject\Slug;
-use App\Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
-use App\Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity;
+use Domain\Entity\Persona;
+use Domain\Entity\Grup;
+use Domain\ValueObject\PersonaId;
+use Domain\ValueObject\Slug;
+use Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
+use Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity;
 use DateTimeImmutable;
 
 class PersonaDoctrineMapper

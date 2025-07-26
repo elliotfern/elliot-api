@@ -1,12 +1,12 @@
 <?php
 // src/Infrastructure/Persistence/Doctrine/Repository/DoctrinePersonaRepository.php
 
-namespace App\Infrastructure\Persistence\Doctrine\Repository;
+namespace Infrastructure\Persistence\Doctrine\Repository;
 
-use App\Domain\Entity\Persona;
-use App\Domain\Repository\PersonaRepositoryInterface;
-use App\Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
-use App\Infrastructure\Persistence\Doctrine\Mapper\PersonaDoctrineMapper;
+use Domain\Entity\Persona;
+use Domain\Repository\PersonaRepositoryInterface;
+use Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
+use Infrastructure\Persistence\Doctrine\Mapper\PersonaDoctrineMapper;
 use Doctrine\ORM\EntityManagerInterface;
 
 class DoctrinePersonaRepository implements PersonaRepositoryInterface
@@ -33,7 +33,7 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         // Obtener grupos Doctrine asociados
         $grupsEntities = [];
         foreach ($persona->getGrups() as $grup) {
-            $grupEntity = $this->em->getRepository(\App\Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity::class)
+            $grupEntity = $this->em->getRepository(\Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity::class)
                 ->find($grup->getId());
 
             if ($grupEntity) {

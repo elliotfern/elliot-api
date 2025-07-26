@@ -1,7 +1,7 @@
 <?php
 // src/Infrastructure/Persistence/Doctrine/Entity/GrupDoctrineEntity.php
 
-namespace App\Infrastructure\Persistence\Doctrine\Entity;
+namespace Infrastructure\Persistence\Doctrine\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
