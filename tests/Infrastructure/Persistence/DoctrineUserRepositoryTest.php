@@ -5,7 +5,7 @@ namespace Tests\Infrastructure\Persistence;
 use PHPUnit\Framework\TestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
-use Infrastructure\Persistence\DoctrineUserRepository;
+use Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository;
 use Infrastructure\Persistence\Doctrine\UserDoctrineEntity;
 use Domain\ValueObject\UserId;
 use Domain\ValueObject\Email;
