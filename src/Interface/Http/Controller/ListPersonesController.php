@@ -44,7 +44,12 @@ class ListPersonesController
 
             return ApiResponse::success('Obtenció de persones correctament.', $data);
         } catch (\Throwable $e) {
-            return ApiResponse::error('No s\'ha pogut obtenir la llista de persones.', [$e->getMessage()], 500);
+            return new JsonResponse([
+                'status' => 'error',
+                'message' => 'No s\'ha pogut obtenir la llista de persones.',
+                'errors' => [$e->getMessage()],
+                'trace' => $e->getTraceAsString(),
+            ], 500);
         }
     }
 }
