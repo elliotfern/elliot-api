@@ -31,32 +31,47 @@ class PersonaDoctrineEntity
     #[ORM\Column(type: "integer", nullable: true)]
     private ?int $moviment;
 
-    #[ORM\Column(type: "integer", nullable: true)]
+    #[ORM\Column(name: "anyNaixement", type: "integer", nullable: true)]
     private ?int $any_naixement;
 
-    #[ORM\Column(type: "integer", nullable: true)]
+    #[ORM\Column(name: "mesNaixement", type: "integer", nullable: true)]
     private ?int $mes_naixement;
 
-    #[ORM\Column(type: "integer", nullable: true)]
+    #[ORM\Column(name: "diaNaixement", type: "integer", nullable: true)]
     private ?int $dia_naixement;
 
-    #[ORM\Column(type: "integer", nullable: true)]
+    #[ORM\Column(name: "anyDefuncio", type: "integer", nullable: true)]
     private ?int $any_defuncio;
 
-    #[ORM\Column(type: "integer", nullable: true)]
+    #[ORM\Column(name: "mesDefuncio", type: "integer", nullable: true)]
     private ?int $mes_defuncio;
 
-    #[ORM\Column(type: "integer", nullable: true)]
+    #[ORM\Column(name: "diaDefuncio", type: "integer", nullable: true)]
     private ?int $dia_defuncio;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "paisAutor", type: "string", length: 255, nullable: true)]
     private ?string $pais_autor;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "ciutatNaixement", type: "string", length: 255, nullable: true)]
     private ?string $ciutat_naixement;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "ciutatDefuncio", type: "string", length: 255, nullable: true)]
     private ?string $ciutat_defuncio;
+
+    #[ORM\Column(name: "descripcioCast", type: "text", nullable: true)]
+    private ?string $descripcio_cast;
+
+    #[ORM\Column(name: "descripcioEng", type: "text", nullable: true)]
+    private ?string $descripcio_eng;
+
+    #[ORM\Column(name: "descripcioIt", type: "text", nullable: true)]
+    private ?string $descripcio_it;
+
+    #[ORM\Column(name: "dateCreated", type: "datetime_immutable")]
+    private \DateTimeImmutable $date_created;
+
+    #[ORM\Column(name: "dateModified", type: "datetime_immutable", nullable: true)]
+    private ?\DateTimeImmutable $date_modified;
 
     #[ORM\Column(type: "string", length: 255, nullable: true)]
     private ?string $img;
@@ -67,23 +82,8 @@ class PersonaDoctrineEntity
     #[ORM\Column(type: "text", nullable: true)]
     private ?string $descripcio;
 
-    #[ORM\Column(type: "text", nullable: true)]
-    private ?string $descripcio_cast;
-
-    #[ORM\Column(type: "text", nullable: true)]
-    private ?string $descripcio_eng;
-
-    #[ORM\Column(type: "text", nullable: true)]
-    private ?string $descripcio_it;
-
     #[ORM\Column(type: "boolean")]
     private bool $visibilitat;
-
-    #[ORM\Column(type: "datetime_immutable")]
-    private \DateTimeImmutable $date_created;
-
-    #[ORM\Column(type: "datetime_immutable", nullable: true)]
-    private ?\DateTimeImmutable $date_modified;
 
     #[ORM\ManyToMany(targetEntity: GrupDoctrineEntity::class, inversedBy: "personas")]
     #[ORM\JoinTable(

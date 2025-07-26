@@ -16,19 +16,19 @@ class GrupDoctrineEntity
     #[ORM\Column(type: "uuid_binary", unique: true)]
     private string $id;
 
-    #[ORM\Column(type: "string", length: 255)]
+    #[ORM\Column(name: "grup_ca", type: "string", length: 255)]
     private string $nom_ca;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "grup_es", type: "string", length: 255, nullable: true)]
     private ?string $nom_es;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "grup_en", type: "string", length: 255, nullable: true)]
     private ?string $nom_en;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "grup_it", type: "string", length: 255, nullable: true)]
     private ?string $nom_it;
 
-    #[ORM\Column(type: "string", length: 255, nullable: true)]
+    #[ORM\Column(name: "grup_fr", type: "string", length: 255, nullable: true)]
     private ?string $nom_fr;
 
     #[ORM\ManyToMany(targetEntity: PersonaDoctrineEntity::class, mappedBy: "grups")]
