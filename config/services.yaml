@@ -10,8 +10,8 @@ parameters:
     token: "%env(TOKEN)%"
 
 services:
-    App\Domain\Repository\PersonaRepositoryInterface:
-        class: App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository
+    Domain\Repository\PersonaRepositoryInterface:
+        class: Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository
 
     Infrastructure\Persistence\Doctrine\Fixtures\:
         resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
