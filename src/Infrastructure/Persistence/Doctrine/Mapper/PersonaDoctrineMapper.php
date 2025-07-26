@@ -13,28 +13,34 @@ use DateTimeImmutable;
 
 class PersonaDoctrineMapper
 {
-    /**
-     * Convierte entidad de dominio Persona a PersonaDoctrineEntity
-     * @param Persona $persona
-     * @param GrupDoctrineEntity[] $grupsEntities
-     * @return PersonaDoctrineEntity
-     */
     public static function toDoctrineEntity(Persona $persona, array $grupsEntities = []): PersonaDoctrineEntity
     {
         $entity = new PersonaDoctrineEntity();
 
-        // Aquí asumimos que Doctrine gestiona el id (UUID generado automáticamente)
-        // Si quieres setear manualmente el id, deberías añadir setId() en PersonaDoctrineEntity
+        $entity->setNom($persona->getNom());
+        $entity->setCognoms($persona->getCognoms());
+        $entity->setSlug($persona->getSlug()->value());
+        $entity->setSexe($persona->getSexe());
+        $entity->setMoviment($persona->getMoviment());
+        $entity->setAnyNaixement($persona->getAnyNaixement());
+        $entity->setMesNaixement($persona->getMesNaixement());
+        $entity->setDiaNaixement($persona->getDiaNaixement());
+        $entity->setAnyDefuncio($persona->getAnyDefuncio());
+        $entity->setMesDefuncio($persona->getMesDefuncio());
+        $entity->setDiaDefuncio($persona->getDiaDefuncio());
+        $entity->setPaisAutor($persona->getPaisAutor());
+        $entity->setCiutatNaixement($persona->getCiutatNaixement());
+        $entity->setCiutatDefuncio($persona->getCiutatDefuncio());
+        $entity->setImg($persona->getImg());
+        $entity->setWeb($persona->getWeb());
+        $entity->setDescripcio($persona->getDescripcio());
+        $entity->setDescripcioCast($persona->getDescripcioCast());
+        $entity->setDescripcioEng($persona->getDescripcioEng());
+        $entity->setDescripcioIt($persona->getDescripcioIt());
+        $entity->setVisibilitat($persona->isVisible());
+        $entity->setDateCreated($persona->getDateCreated());
+        $entity->setDateModified($persona->getDateModified());
 
-        $entity->getNom($persona->getNom());
-
-        // --- Otras propiedades ---
-        // Tendrás que añadir aquí setters en PersonaDoctrineEntity para todas estas propiedades
-        // Ejemplo:
-        // $entity->setCognoms($persona->getCognoms());
-        // Para simplificar, solo pongo nombre, pero debes extender con todos los campos que quieras persistir.
-
-        // Asociar grupos Doctrine
         foreach ($grupsEntities as $grupEntity) {
             $entity->addGrup($grupEntity);
         }
@@ -42,50 +48,43 @@ class PersonaDoctrineMapper
         return $entity;
     }
 
-    /**
-     * Convierte PersonaDoctrineEntity a entidad de dominio Persona
-     * @param PersonaDoctrineEntity $entity
-     * @return Persona
-     */
     public static function toDomainEntity(PersonaDoctrineEntity $entity): Persona
     {
-        // Convertir id string a PersonaId (value object)
         $id = new PersonaId($entity->getId());
 
-        // Para slug, suponemos que el DoctrineEntity tiene un campo slug string o similar.
-        // Como en el ejemplo original no está, asumimos que se obtiene de otra forma o se genera.
-
-        $slug = new Slug(''); // Aquí debes obtener el slug real o calcularlo.
-
-        // Construir la entidad de dominio con todos los campos, ajusta según lo que guardes en Doctrine
+        $slugString = $entity->getSlug();
+        if (empty($slugString)) {
+            $slugString = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $entity->getNom() ?? 'sin-slug')));
+        }
+        $slug = new Slug($slugString);
 
         $persona = new Persona(
             $id,
             $entity->getNom(),
-            null, // cognoms - añadir getter en DoctrineEntity si lo tienes
+            $entity->getCognoms(),
             $slug,
-            true, // visibilitat, cambia según corresponda
-            null, // sexe
-            null, // moviment
-            null, // anyNaixement
-            null, // mesNaixement
-            null, // diaNaixement
-            null, // anyDefuncio
-            null, // mesDefuncio
-            null, // diaDefuncio
-            null, // paisAutor
-            null, // ciutatNaixement
-            null, // ciutatDefuncio
-            null, // img
-            null, // web
-            null, // descripcio
-            null, // descripcioCast
-            null, // descripcioEng
-            null, // descripcioIt
-            new DateTimeImmutable() // dateCreated, cambia si lo tienes en Doctrine
+            $entity->isVisibilitat(),
+            $entity->getSexe(),
+            $entity->getMoviment(),
+            $entity->getAnyNaixement(),
+            $entity->getMesNaixement(),
+            $entity->getDiaNaixement(),
+            $entity->getAnyDefuncio(),
+            $entity->getMesDefuncio(),
+            $entity->getDiaDefuncio(),
+            $entity->getPaisAutor(),
+            $entity->getCiutatNaixement(),
+            $entity->getCiutatDefuncio(),
+            $entity->getImg(),
+            $entity->getWeb(),
+            $entity->getDescripcio(),
+            $entity->getDescripcioCast(),
+            $entity->getDescripcioEng(),
+            $entity->getDescripcioIt(),
+            $entity->getDateCreated(),
+            $entity->getDateModified()
         );
 
-        // Mapear grupos
         foreach ($entity->getGrups() as $grupEntity) {
             $persona->assignGrup(
                 new Grup(
