@@ -66,3 +66,4 @@ services:
     Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
     Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
     Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'
+    Domain\Repository\CountryRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineCountryRepository'
