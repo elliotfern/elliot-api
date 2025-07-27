@@ -30,6 +30,7 @@ class ListPersonesController
                             new OA\Property(property: 'paisAutor', type: 'string'),
                             new OA\Property(property: 'grups', type: 'array', items: new OA\Items(type: 'string')),
                             new OA\Property(property: 'anys', type: 'string'),
+                            new OA\Property(property: 'slug', type: 'string'),
                         ]
                     )
                 )

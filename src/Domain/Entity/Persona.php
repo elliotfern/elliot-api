@@ -104,6 +104,7 @@ class Persona
     {
         return $this->slug;
     }
+
     public function getSexe(): ?int
     {
         return $this->sexe;

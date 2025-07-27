@@ -9,19 +9,22 @@ class PersonaSummaryDto
     public ?string $paisAutor;
     public array $grups;
     public string $anys;
+    public string $slug;
 
     public function __construct(
         string $id,
         string $nomComplet,
         ?string $paisAutor,
         array $grups,
-        string $anys
+        string $anys,
+        string $slug
     ) {
         $this->id = $id;
         $this->nomComplet = $nomComplet;
         $this->paisAutor = $paisAutor;
         $this->grups = $grups;
         $this->anys = $anys;
+        $this->slug = $slug;
     }
     public function toArray(): array
     {
@@ -31,6 +34,7 @@ class PersonaSummaryDto
             'paisAutor' => $this->paisAutor,
             'grups' => $this->grups,
             'anys' => $this->anys,
+            'slug' => $this->slug,
         ];
     }
 }
