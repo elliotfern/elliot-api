@@ -3,7 +3,7 @@
 namespace Infrastructure\Persistence\Doctrine\Repository;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Domain\Entity\Gender;
+use Domain\Entity\Gender; // solo si tienes esta entidad dominio y quieres mapear
 use Domain\Repository\GenderRepositoryInterface;
 use Infrastructure\Persistence\Doctrine\Entity\GenderDoctrine;
 
@@ -19,6 +19,7 @@ class DoctrineGenderRepository implements GenderRepositoryInterface
             return null;
         }
 
+        // Si tienes la entidad dominio Gender que acepta (id, genereCa)
         return new Gender(
             $genderDoctrine->getId(),
             $genderDoctrine->getGenereCa()
@@ -27,7 +28,8 @@ class DoctrineGenderRepository implements GenderRepositoryInterface
 
     public function findNameById(int $id): ?string
     {
-        $entity = $this->em->getRepository(Gender::class)->find($id);
+        // Cambiar aquí para usar GenderDoctrine
+        $entity = $this->em->getRepository(GenderDoctrine::class)->find($id);
         return $entity?->getGenereCa();
     }
 }
