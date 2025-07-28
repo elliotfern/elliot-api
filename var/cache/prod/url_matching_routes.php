@@ -24,7 +24,7 @@ return [
                     .'|users/([^/]++)(?'
                         .'|(*:32)'
                     .')'
-                    .'|persones/([^/]++)(*:57)'
+                    .'|persona/([^/]++)(*:56)'
                 .')'
             .')/?$}sDu',
     ],
@@ -34,8 +34,8 @@ return [
             [['_route' => 'get_user_by_id', '_controller' => 'Interface\\Http\\Controller\\GetUserController'], ['id'], ['GET' => 0], null, false, true, null],
             [['_route' => 'update_user', '_controller' => 'Interface\\Http\\Controller\\UpdateUserController'], ['id'], ['PUT' => 0], null, false, true, null],
         ],
-        57 => [
-            [['_route' => 'get_persona_detail', '_controller' => 'Interface\\Http\\Controller\\GetPersonaDetailController'], ['id'], ['GET' => 0], null, false, true, null],
+        56 => [
+            [['_route' => 'get_persona_detail', '_controller' => 'Interface\\Http\\Controller\\GetPersonaDetailController'], ['slug'], ['GET' => 0], null, false, true, null],
             [null, null, null, null, false, false, 0],
         ],
     ],

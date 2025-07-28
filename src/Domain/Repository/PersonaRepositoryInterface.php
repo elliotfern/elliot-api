@@ -12,4 +12,5 @@ interface PersonaRepositoryInterface
     public function save(Persona $persona): void;
     public function remove(string $id): void;
     public function findById(string $id): ?Persona;
+    public function findBySlug(string $slug): ?Persona;
 }

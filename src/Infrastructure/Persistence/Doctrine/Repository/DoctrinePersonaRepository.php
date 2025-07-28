@@ -13,6 +13,40 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
 {
     private EntityManagerInterface $em;
 
+    // En DoctrinePersonaRepository.php
+
+    private function mapDoctrineEntityToDomain($entity): Persona
+    {
+        return new Persona(
+            $entity->getId(),
+            $entity->getNom(),
+            $entity->getCognoms(),
+            $entity->getSlug(),
+            $entity->getSexe(),
+            $entity->getMoviment(),
+            $entity->getAnyNaixement(),
+            $entity->getMesNaixement(),
+            $entity->getDiaNaixement(),
+            $entity->getAnyDefuncio(),
+            $entity->getMesDefuncio(),
+            $entity->getDiaDefuncio(),
+            $entity->getPaisAutor(),
+            $entity->getImg(),
+            $entity->getCiutatNaixement(),
+            $entity->getCiutatDefuncio(),
+            $entity->getWeb(),
+            $entity->getDescripcio(),
+            $entity->getDescripcioCast(),
+            $entity->getDescripcioEng(),
+            $entity->getDescripcioIt(),
+            $entity->isVisible(),
+            $entity->getDateCreated(),
+            $entity->getDateModified(),
+            // Si tienes relaciones, mapéalas también o déjalas para más adelante
+        );
+    }
+
+
     public function __construct(EntityManagerInterface $em)
     {
         $this->em = $em;
@@ -70,5 +104,17 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
     public function findById(string $id): ?Persona
     {
         return $this->em->getRepository(Persona::class)->find($id);
+    }
+
+    public function findBySlug(string $slug): ?Persona
+    {
+        $entity = $this->em->getRepository(PersonaDoctrineEntity::class)->findOneBy(['slug' => $slug]);
+
+        if (!$entity) {
+            return null;
+        }
+
+        // Mapear la entidad Doctrine a la entidad de dominio Persona
+        return $this->mapDoctrineEntityToDomain($entity);
     }
 }

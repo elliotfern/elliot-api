@@ -23,9 +23,9 @@ class GetPersonaDetailUseCase
         private GrupRepositoryInterface $grupRepository
     ) {}
 
-    public function execute(string $id): ?PersonaDetailDto
+    public function execute(string $slug): ?PersonaDetailDto
     {
-        $persona = $this->personaRepository->findById($id);
+        $persona = $this->personaRepository->findBySlug($slug);
         if (!$persona) {
             return null;
         }
@@ -63,7 +63,7 @@ class GetPersonaDetailUseCase
             : null;
 
         // --- Resolver grupos
-        $grups = array_map(fn($grup) => $grup->getNomCa(), $this->grupRepository->findByPersonaId($id));
+        $grups = array_map(fn($grup) => $grup->getNomCa(), $this->grupRepository->findByPersonaId((string) $persona->getId()));
 
         return new PersonaDetailDto(
             id: (string) $persona->getId(),

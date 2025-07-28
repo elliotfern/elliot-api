@@ -14,14 +14,14 @@ class GetPersonaDetailController
 {
     public function __construct(private GetPersonaDetailUseCase $getPersonaDetailUseCase) {}
 
-    #[Route('/api/persones/{id}', name: 'get_persona_detail', methods: ['GET'])]
+    #[Route('/api/persona/{slug}', name: 'get_persona_detail', methods: ['GET'])]
     #[OA\Get(
-        path: '/api/persones/{id}',
+        path: '/api/persones/{slug}',
         summary: 'Obté el detall d\'una persona',
         parameters: [
             new OA\Parameter(
-                name: 'id',
-                description: 'Identificador de la persona (UUID)',
+                name: 'slug',
+                description: 'Identificador de la persona ',
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(type: 'string')
