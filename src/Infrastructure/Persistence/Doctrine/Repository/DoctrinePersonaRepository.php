@@ -4,6 +4,8 @@
 namespace Infrastructure\Persistence\Doctrine\Repository;
 
 use Domain\Entity\Persona;
+use Domain\ValueObject\PersonaId;
+use Domain\ValueObject\Slug;
 use Domain\Repository\PersonaRepositoryInterface;
 use Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
 use Infrastructure\Persistence\Doctrine\Mapper\PersonaDoctrineMapper;
@@ -15,13 +17,14 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
 
     // En DoctrinePersonaRepository.php
 
-    private function mapDoctrineEntityToDomain($entity): Persona
+    private function mapDoctrineEntityToDomain(PersonaDoctrineEntity $entity): Persona
     {
         return new Persona(
-            $entity->getId(),
+            new PersonaId($entity->getId()),           // Envuelves id en PersonaId
             $entity->getNom(),
             $entity->getCognoms(),
-            $entity->getSlug(),
+            new Slug($entity->getSlug()),              // Envuelves slug en Slug
+            $entity->isVisibilitat(),                   // visibilidad como bool
             $entity->getSexe(),
             $entity->getMoviment(),
             $entity->getAnyNaixement(),
@@ -31,20 +34,19 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
             $entity->getMesDefuncio(),
             $entity->getDiaDefuncio(),
             $entity->getPaisAutor(),
-            $entity->getImg(),
             $entity->getCiutatNaixement(),
             $entity->getCiutatDefuncio(),
+            $entity->getImg(),
             $entity->getWeb(),
             $entity->getDescripcio(),
             $entity->getDescripcioCast(),
             $entity->getDescripcioEng(),
             $entity->getDescripcioIt(),
-            $entity->isVisible(),
             $entity->getDateCreated(),
-            $entity->getDateModified(),
-            // Si tienes relaciones, mapéalas también o déjalas para más adelante
+            $entity->getDateModified()
         );
     }
+
 
 
     public function __construct(EntityManagerInterface $em)
