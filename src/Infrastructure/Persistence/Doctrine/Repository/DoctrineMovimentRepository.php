@@ -27,7 +27,7 @@ class DoctrineMovimentRepository implements MovimentRepositoryInterface
 
     public function findNameById(int $id): ?string
     {
-        $entity = $this->em->getRepository(Moviment::class)->find($id);
+        $entity = $this->em->getRepository(MovimentDoctrine::class)->find($id);
         return $entity?->getMovimentCa();
     }
 }

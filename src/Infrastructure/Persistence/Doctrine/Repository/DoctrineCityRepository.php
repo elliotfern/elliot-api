@@ -27,7 +27,7 @@ class DoctrineCityRepository implements CityRepositoryInterface
 
     public function findNameById(int $id): ?string
     {
-        $entity = $this->em->getRepository(City::class)->find($id);
+        $entity = $this->em->getRepository(CityDoctrine::class)->find($id);
         return $entity?->getCity();
     }
 }
