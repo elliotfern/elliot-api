@@ -64,10 +64,10 @@ class GetPersonaDetailController
             new OA\Response(response: 404, description: 'Persona no trobada')
         ]
     )]
-    public function __invoke(string $id): JsonResponse
+    public function __invoke(string $slug): JsonResponse
     {
         try {
-            $dto = $this->getPersonaDetailUseCase->execute($id);
+            $dto = $this->getPersonaDetailUseCase->execute($slug);
 
             return ApiResponse::success('Obtenció de persona correctament.', $dto);
         } catch (\Throwable $e) {
