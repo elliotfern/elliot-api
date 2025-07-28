@@ -66,4 +66,9 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
             $personesDoctrine
         );
     }
+
+    public function findById(string $id): ?Persona
+    {
+        return $this->em->getRepository(Persona::class)->find($id);
+    }
 }

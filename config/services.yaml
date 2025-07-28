@@ -67,3 +67,19 @@ services:
     Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
     Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'
     Domain\Repository\CountryRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineCountryRepository'
+
+    # --- CityRepository
+    Domain\Repository\CityRepositoryInterface:
+        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository
+
+    # --- ImageRepository
+    Domain\Repository\ImageRepositoryInterface:
+        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository
+
+    # --- GenderRepository
+    Domain\Repository\GenderRepositoryInterface:
+        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository
+
+    # --- MovimentRepository
+    Domain\Repository\MovimentRepositoryInterface:
+        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository

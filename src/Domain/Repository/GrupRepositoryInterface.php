@@ -16,4 +16,5 @@ interface GrupRepositoryInterface
     public function findAll(): array;
 
     public function remove(Grup $grup): void;
+    public function findByPersonaId(string $personaId): array;
 }

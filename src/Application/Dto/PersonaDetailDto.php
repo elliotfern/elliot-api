@@ -9,8 +9,8 @@ class PersonaDetailDto
         public string $nom,
         public ?string $cognoms,
         public string $slug,
-        public ?int $sexe,
-        public ?int $moviment,
+        public ?string $genere,          // en lugar de int $sexe
+        public ?string $moviment,        // en lugar de int $moviment
         public ?int $anyNaixement,
         public ?int $mesNaixement,
         public ?int $diaNaixement,
@@ -28,6 +28,8 @@ class PersonaDetailDto
         public ?string $descripcioIt,
         public bool $visibilitat,
         /** @var string[] */
-        public array $grups
+        public array $grups,
+        public string $dateCreated,
+        public ?string $dateModified,
     ) {}
 }
