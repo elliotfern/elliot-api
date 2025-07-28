@@ -7,6 +7,11 @@ return [[
 'Infrastructure__Persistence__Doctrine__Entity__PersonaDoctrineEntity__CLASSMETADATA__' => 0,
 'Infrastructure__Persistence__Doctrine__Entity__GrupDoctrineEntity__CLASSMETADATA__' => 1,
 'Infrastructure__Persistence__Doctrine__Entity__UserDoctrineEntity__CLASSMETADATA__' => 2,
+'Infrastructure__Persistence__Doctrine__Entity__CountryDoctrine__CLASSMETADATA__' => 3,
+'Infrastructure__Persistence__Doctrine__Entity__CityDoctrine__CLASSMETADATA__' => 4,
+'Infrastructure__Persistence__Doctrine__Entity__ImageDoctrine__CLASSMETADATA__' => 5,
+'Infrastructure__Persistence__Doctrine__Entity__GenderDoctrine__CLASSMETADATA__' => 6,
+'Infrastructure__Persistence__Doctrine__Entity__MovimentDoctrine__CLASSMETADATA__' => 7,
 
 ], [
 
@@ -596,6 +601,396 @@ return [[
                 ],
                 'nullable' => [
                     7 => true,
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+3 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\CountryDoctrine',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'generatorType' => [
+                    4,
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'paisCat' => $o[2],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'pais_cat' => 'paisCat',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'paisCat' => 'pais_cat',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'db_countries',
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[3],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\CountryDoctrine',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'integer',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'paisCat',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'pais_cat',
+                ],
+                'length' => [
+                    2 => 255,
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+4 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\CityDoctrine',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'generatorType' => [
+                    4,
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'city' => $o[2],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'city' => 'city',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'city' => 'city',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'db_cities',
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[3],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\CityDoctrine',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'integer',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'city',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'city',
+                ],
+                'length' => [
+                    2 => 255,
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+5 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\ImageDoctrine',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'generatorType' => [
+                    4,
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'nameImg' => $o[2],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'nameImg' => 'nameImg',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'nameImg' => 'nameImg',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'db_img',
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[3],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\ImageDoctrine',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'integer',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'nameImg',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'nameImg',
+                ],
+                'length' => [
+                    2 => 255,
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+6 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\GenderDoctrine',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'generatorType' => [
+                    4,
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'genereCa' => $o[2],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'genereCa' => 'genereCa',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'genereCa' => 'genereCa',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'aux_persones_genere',
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[3],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\GenderDoctrine',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'integer',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'genereCa',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'genereCa',
+                ],
+                'length' => [
+                    2 => 255,
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+7 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\MovimentDoctrine',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'generatorType' => [
+                    4,
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'movimentCa' => $o[2],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'moviment_ca' => 'movimentCa',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'movimentCa' => 'moviment_ca',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => '08_aux_biblioteca_moviments',
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[3],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\MovimentDoctrine',
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'integer',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'movimentCa',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'moviment_ca',
+                ],
+                'length' => [
+                    2 => 255,
                 ],
             ],
         ],
