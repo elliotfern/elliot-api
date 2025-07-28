@@ -54,7 +54,11 @@ class GetPersonaDetailController
                         new OA\Property(property: 'descripcioCast', type: 'string', nullable: true),
                         new OA\Property(property: 'descripcioEng', type: 'string', nullable: true),
                         new OA\Property(property: 'descripcioIt', type: 'string', nullable: true),
-                        new OA\Property(property: 'visibilitat', type: 'boolean'),
+                        new OA\Property(property: '// --- Resolver grupos directamente desde la relación Doctrine
+        $grups = array_map(
+            fn($grup) => $grup->getNomCa(),
+            $persona->getGrups() // Esto viene directamente del mapper Doctrine → dominio
+        );bilitat', type: 'boolean'),
                         new OA\Property(property: 'grups', type: 'array', items: new OA\Items(type: 'string')),
                         new OA\Property(property: 'dateCreated', type: 'string', format: 'date-time'),
                         new OA\Property(property: 'dateModified', type: 'string', format: 'date-time', nullable: true),

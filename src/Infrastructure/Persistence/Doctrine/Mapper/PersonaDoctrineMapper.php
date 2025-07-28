@@ -1,5 +1,4 @@
 <?php
-// src/Infrastructure/Persistence/Doctrine/Mapper/PersonaDoctrineMapper.php
 
 namespace Infrastructure\Persistence\Doctrine\Mapper;
 
@@ -9,14 +8,19 @@ use Domain\ValueObject\PersonaId;
 use Domain\ValueObject\Slug;
 use Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
 use Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity;
-use DateTimeImmutable;
 
 class PersonaDoctrineMapper
 {
+    /**
+     * Convierte una entidad de dominio Persona a una entidad Doctrine
+     *
+     * @param Persona $persona
+     * @param GrupDoctrineEntity[] $grupsEntities
+     * @return PersonaDoctrineEntity
+     */
     public static function toDoctrineEntity(Persona $persona, array $grupsEntities = []): PersonaDoctrineEntity
     {
         $entity = new PersonaDoctrineEntity();
-
         $entity->setNom($persona->getNom());
         $entity->setCognoms($persona->getCognoms());
         $entity->setSlug($persona->getSlug()->value());
@@ -48,18 +52,19 @@ class PersonaDoctrineMapper
         return $entity;
     }
 
+    /**
+     * Convierte una entidad Doctrine a una entidad de dominio Persona
+     *
+     * @param PersonaDoctrineEntity $entity
+     * @return Persona
+     */
     public static function toDomainEntity(PersonaDoctrineEntity $entity): Persona
     {
-        $id = new PersonaId($entity->getId());
-
-        $slugString = $entity->getSlug();
-        if (empty($slugString)) {
-            $slugString = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $entity->getNom() ?? 'sin-slug')));
-        }
+        $slugString = $entity->getSlug() ?: strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $entity->getNom() ?? 'sin-slug')));
         $slug = new Slug($slugString);
 
         $persona = new Persona(
-            $id,
+            new PersonaId($entity->getId()),
             $entity->getNom(),
             $entity->getCognoms(),
             $slug,
@@ -82,9 +87,9 @@ class PersonaDoctrineMapper
             $entity->getDescripcioEng(),
             $entity->getDescripcioIt(),
             $entity->getDateCreated(),
-            $entity->getDateModified()
         );
 
+        // ---- Grupos
         foreach ($entity->getGrups() as $grupEntity) {
             $persona->assignGrup(
                 new Grup(

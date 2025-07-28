@@ -62,8 +62,11 @@ class GetPersonaDetailUseCase
             ? $this->movimentRepository->findNameById((int) $persona->getMoviment())
             : null;
 
-        // --- Resolver grupos
-        $grups = array_map(fn($grup) => $grup->getNomCa(), $this->grupRepository->findByPersonaId((string) $persona->getId()));
+        // --- Resolver grupos directamente desde la relación Doctrine
+        $grups = array_map(
+            fn($grup) => $grup->getNomCa(),
+            $persona->getGrups() // Esto viene directamente del mapper Doctrine → dominio
+        );
 
         return new PersonaDetailDto(
             id: (string) $persona->getId(),
