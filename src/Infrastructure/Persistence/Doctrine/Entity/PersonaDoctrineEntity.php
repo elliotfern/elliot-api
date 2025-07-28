@@ -333,11 +333,17 @@ class PersonaDoctrineEntity
         return $this->visibilitat;
     }
 
+    public function isVisible(): bool
+    {
+        return $this->visibilitat;
+    }
+
     public function setVisibilitat(bool $visible): self
     {
         $this->visibilitat = $visible;
         return $this;
     }
+
 
     public function getDateCreated(): \DateTimeImmutable
     {
