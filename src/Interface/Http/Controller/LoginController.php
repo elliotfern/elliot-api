@@ -34,7 +34,7 @@ class LoginController
             'success' => true,
             'message' => $responseDto->message,
             'user_type' => $responseDto->userType,
-            'full_name' => $responseDto->fullName,
+            'full_name' => $responseDto->fullName
         ]);
 
         // Establecer cookie del JWT en la respuesta HTTP

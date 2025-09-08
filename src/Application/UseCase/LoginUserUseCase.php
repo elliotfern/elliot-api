@@ -45,7 +45,8 @@ class LoginUserUseCase
             'Dades d\'usuari correctes',
             $jwt,
             $user->getType()->value,
-            $user->getFullName()
+            $user->getFullName(),
+            $user->getId()->value()
         );
     }
 }

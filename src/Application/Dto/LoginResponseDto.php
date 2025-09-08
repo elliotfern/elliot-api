@@ -10,6 +10,7 @@ class LoginResponseDto
         public string $message,
         public ?string $jwt = null,
         public ?int $userType = null,
-        public ?string $fullName = null
+        public ?string $fullName = null,
+        public ?string $userId = null
     ) {}
 }
