@@ -24,8 +24,21 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
 
     public function save(Persona $persona): void
     {
+        // Convertimos del dominio → Doctrine entity
         $entity = PersonaDoctrineMapper::toDoctrineEntity($persona);
-        $this->em->persist($entity);
+
+        // Si ya existe en la DB, mergeamos para evitar duplicados
+        $existing = $this->em->getRepository(PersonaDoctrineEntity::class)
+            ->find($persona->getId()->value());
+
+        if ($existing) {
+            // Actualiza propiedades en la entidad ya existente
+            $existing = PersonaDoctrineMapper::toDoctrineEntity($persona, $existing);
+            $this->em->persist($existing);
+        } else {
+            $this->em->persist($entity);
+        }
+
         $this->em->flush();
     }
 

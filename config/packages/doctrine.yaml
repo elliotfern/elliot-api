@@ -44,6 +44,10 @@ when@test:
             # dbname_suffix: "_test%env(default::TEST_TOKEN)%"
             mapping_types:
                 tinyint: integer
+            charset: utf8mb4
+            default_table_options:
+                charset: utf8mb4
+                collate: utf8mb4_unicode_ci
 
 when@prod:
     doctrine:

@@ -56,4 +56,66 @@ class CreatePersonaRequestDto
         $this->web = $web;
         $this->descripcio = $descripcio;
     }
+
+    public static function fromArray(array $data): self
+    {
+        if (!isset($data['nom'], $data['slug'])) {
+            throw new \InvalidArgumentException("Els camps 'nom' i 'slug' són obligatoris.");
+        }
+
+        $nom      = trim((string)$data['nom']);
+        $cognoms  = array_key_exists('cognoms', $data) ? self::nullIfEmpty($data['cognoms']) : null;
+        $slug     = trim((string)$data['slug']);
+
+        $sexeId             = self::intOrNull($data['sexeId']            ?? null);
+        $anyNaixement       = self::intOrNull($data['anyNaixement']      ?? null);
+        $mesNaixement       = self::intOrNull($data['mesNaixement']      ?? null);
+        $diaNaixement       = self::intOrNull($data['diaNaixement']      ?? null);
+        $anyDefuncio        = self::intOrNull($data['anyDefuncio']       ?? null);
+        $mesDefuncio        = self::intOrNull($data['mesDefuncio']       ?? null);
+        $diaDefuncio        = self::intOrNull($data['diaDefuncio']       ?? null);
+        $paisAutorId        = self::intOrNull($data['paisAutorId']       ?? null);
+        $ciutatNaixementId  = self::intOrNull($data['ciutatNaixementId'] ?? null);
+        $ciutatDefuncioId   = self::intOrNull($data['ciutatDefuncioId']  ?? null);
+        $imgId              = self::intOrNull($data['imgId']             ?? null);
+        $web                = array_key_exists('web', $data) ? self::nullIfEmpty($data['web']) : null;
+        $descripcio         = array_key_exists('descripcio', $data) ? self::nullIfEmpty($data['descripcio']) : null;
+
+        return new self(
+            $nom,
+            $cognoms,
+            $slug,
+            $sexeId,
+            $anyNaixement,
+            $mesNaixement,
+            $diaNaixement,
+            $anyDefuncio,
+            $mesDefuncio,
+            $diaDefuncio,
+            $paisAutorId,
+            $ciutatNaixementId,
+            $ciutatDefuncioId,
+            $imgId,
+            $web,
+            $descripcio
+        );
+    }
+
+    private static function intOrNull($value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_numeric($value)) {
+            return (int) $value;
+        }
+        throw new \InvalidArgumentException('Valor numèric invàlid: ' . print_r($value, true));
+    }
+
+    private static function nullIfEmpty($value): ?string
+    {
+        if ($value === null) return null;
+        $v = is_string($value) ? trim($value) : (string)$value;
+        return $v === '' ? null : $v;
+    }
 }

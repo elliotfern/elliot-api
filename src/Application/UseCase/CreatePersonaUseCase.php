@@ -5,21 +5,17 @@ namespace Application\UseCase;
 use Application\Dto\CreatePersonaRequestDto;
 use Domain\Entity\Persona;
 use Domain\ValueObject\Slug;
+use Domain\ValueObject\PersonaId;
 use Domain\Repository\PersonaRepositoryInterface;
 
 class CreatePersonaUseCase
 {
-    private PersonaRepositoryInterface $personaRepository;
-
-    public function __construct(PersonaRepositoryInterface $personaRepository)
-    {
-        $this->personaRepository = $personaRepository;
-    }
+    public function __construct(private PersonaRepositoryInterface $personaRepository) {}
 
     public function execute(CreatePersonaRequestDto $request): Persona
     {
         $persona = new Persona(
-            null, // genera UUID
+            new PersonaId(), // genera UUID v7 automáticamente
             $request->nom,
             $request->cognoms,
             new Slug($request->slug),

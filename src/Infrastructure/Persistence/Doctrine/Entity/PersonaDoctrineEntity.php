@@ -81,7 +81,6 @@ class PersonaDoctrineEntity
 
     public function __construct()
     {
-        $this->createdAt = new \DateTimeImmutable();
         $this->grups = new ArrayCollection();
     }
 
@@ -298,4 +297,5 @@ class PersonaDoctrineEntity
         }
         return $this;
     }
+    
 }
