@@ -60,7 +60,17 @@ class GetPersonaDetailController
                         new OA\Property(property: 'web', type: 'string', nullable: true),
                         new OA\Property(property: 'descripcio', type: 'string', nullable: true),
 
-                        new OA\Property(property: 'grups', type: 'array', items: new OA\Items(type: 'string')),
+                        new OA\Property(
+                            property: 'grups',
+                            type: 'array',
+                            items: new OA\Items(
+                                type: 'object',
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'string'),
+                                    new OA\Property(property: 'nom', type: 'string')
+                                ]
+                            )
+                        ),
 
                         new OA\Property(property: 'dateCreated', type: 'string', format: 'date'),
                         new OA\Property(property: 'dateModified', type: 'string', format: 'date', nullable: true),

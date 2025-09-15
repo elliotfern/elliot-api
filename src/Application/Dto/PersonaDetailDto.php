@@ -40,7 +40,7 @@ class PersonaDetailDto
         public ?string $web,
         public ?string $descripcio,
 
-        /** @var string[] */
+        /** @var array<int, array{id: string, nom: string}> */
         public array $grups,
 
         public string $dateCreated,

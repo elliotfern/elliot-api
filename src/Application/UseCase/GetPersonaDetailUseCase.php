@@ -58,7 +58,10 @@ class GetPersonaDetailUseCase
 
         // --- Resolver grupos
         $grups = array_map(
-            fn($grup) => $grup->getNomCa(),
+            fn($grup) => [
+                'id' => (string) $grup->getId(),
+                'nom' => $grup->getNomCa()
+            ],
             $persona->getGrups()
         );
 
