@@ -10,12 +10,15 @@ return [
     [ // $staticRoutes
         '/api/doc' => [[['_route' => 'nelmio_api_doc', '_controller' => 'nelmio_api_doc.controller.swagger_ui'], null, null, null, false, false, null]],
         '/api/auth/get' => [[['_route' => 'api_auth_get', '_controller' => 'Interface\\Http\\Controller\\AuthStatusController::getAuthStatus'], null, ['GET' => 0], null, false, false, null]],
+        '/api/persones' => [
+            [['_route' => 'create_persona', '_controller' => 'Interface\\Http\\Controller\\CreatePersonaController'], null, ['POST' => 0], null, false, false, null],
+            [['_route' => 'list_persones', '_controller' => 'Interface\\Http\\Controller\\ListPersonesController'], null, ['GET' => 0], null, false, false, null],
+        ],
         '/api/users' => [
             [['_route' => 'create_user', '_controller' => 'Interface\\Http\\Controller\\CreateUserController'], null, ['POST' => 0], null, false, false, null],
             [['_route' => 'list_users', '_controller' => 'Interface\\Http\\Controller\\ListUsersController'], null, ['GET' => 0], null, false, false, null],
         ],
         '/' => [[['_route' => 'home', '_controller' => 'Interface\\Http\\Controller\\HomeController'], null, null, null, false, false, null]],
-        '/api/persones' => [[['_route' => 'list_persones', '_controller' => 'Interface\\Http\\Controller\\ListPersonesController'], null, ['GET' => 0], null, false, false, null]],
         '/api/login' => [[['_route' => 'api_login', '_controller' => 'Interface\\Http\\Controller\\LoginController::login'], null, ['POST' => 0], null, false, false, null]],
     ],
     [ // $regexpList

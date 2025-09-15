@@ -5,6 +5,7 @@
 return [
     'nelmio_api_doc' => [[], ['_controller' => 'nelmio_api_doc.controller.swagger_ui'], [], [['text', '/api/doc']], [], [], []],
     'api_auth_get' => [[], ['_controller' => 'Interface\\Http\\Controller\\AuthStatusController::getAuthStatus'], [], [['text', '/api/auth/get']], [], [], []],
+    'create_persona' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreatePersonaController'], [], [['text', '/api/persones']], [], [], []],
     'create_user' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreateUserController'], [], [['text', '/api/users']], [], [], []],
     'delete_user' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'get_persona_detail' => [['slug'], ['_controller' => 'Interface\\Http\\Controller\\GetPersonaDetailController'], [], [['variable', '/', '[^/]++', 'slug', true], ['text', '/api/persona']], [], [], []],
@@ -15,6 +16,8 @@ return [
     'api_login' => [[], ['_controller' => 'Interface\\Http\\Controller\\LoginController::login'], [], [['text', '/api/login']], [], [], []],
     'update_user' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\UpdateUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\AuthStatusController::getAuthStatus' => [[], ['_controller' => 'Interface\\Http\\Controller\\AuthStatusController::getAuthStatus'], [], [['text', '/api/auth/get']], [], [], []],
+    'Interface\Http\Controller\CreatePersonaController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreatePersonaController'], [], [['text', '/api/persones']], [], [], []],
+    'Interface\Http\Controller\CreatePersonaController' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreatePersonaController'], [], [['text', '/api/persones']], [], [], []],
     'Interface\Http\Controller\CreateUserController::__invoke' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreateUserController'], [], [['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\CreateUserController' => [[], ['_controller' => 'Interface\\Http\\Controller\\CreateUserController'], [], [['text', '/api/users']], [], [], []],
     'Interface\Http\Controller\DeleteUserController::__invoke' => [['id'], ['_controller' => 'Interface\\Http\\Controller\\DeleteUserController'], [], [['variable', '/', '[^/]++', 'id', true], ['text', '/api/users']], [], [], []],
