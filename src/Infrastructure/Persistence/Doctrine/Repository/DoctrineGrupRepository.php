@@ -4,6 +4,7 @@ namespace Infrastructure\Persistence\Doctrine\Repository;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Domain\Entity\Grup;
+use Domain\Entity\Grup as GrupDomain;
 use Domain\Repository\GrupRepositoryInterface;
 use Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity;
 
@@ -41,22 +42,6 @@ class DoctrineGrupRepository implements GrupRepositoryInterface
         // implementación futura si es necesaria
     }
 
-    public function findById(string $id): ?Grup
-    {
-        $g = $this->em->getRepository(GrupDoctrineEntity::class)->find($id);
-        if (!$g) {
-            return null;
-        }
-
-        return new Grup(
-            $g->getId(),
-            $g->getNomCa(),
-            $g->getNomEs(),
-            $g->getNomEn(),
-            $g->getNomIt(),
-            $g->getNomFr()
-        );
-    }
 
     public function findAll(): array
     {
@@ -82,4 +67,45 @@ class DoctrineGrupRepository implements GrupRepositoryInterface
             $this->em->flush();
         }
     }
+
+    public function findById(string $id): ?GrupDomain
+    {
+        /** @var GrupDoctrineEntity|null $e */
+        $e = $this->em->getRepository(GrupDoctrineEntity::class)->find($id);
+        return $e ? $this->mapToDomain($e) : null;
+    }
+
+    /** @param string[] $ids */
+    public function findByIds(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        $qb = $this->em->createQueryBuilder();
+        $qb->select('g')
+           ->from(GrupDoctrineEntity::class, 'g')
+           ->where($qb->expr()->in('g.id', ':ids'))
+           ->setParameter('ids', $ids);
+
+        /** @var GrupDoctrineEntity[] $rows */
+        $rows = $qb->getQuery()->getResult();
+
+        return array_map([$this, 'mapToDomain'], $rows);
+    }
+
+    private function mapToDomain(GrupDoctrineEntity $e): GrupDomain
+    {
+        // Ajusta al constructor real de tu entidad de dominio Grup
+        return new GrupDomain(
+            $e->getId(),
+            $e->getNomCa(),
+            $e->getNomEs(),
+            $e->getNomEn(),
+            $e->getNomIt(),
+            $e->getNomFr()
+        );
+    }
+
+    
 }
