@@ -24,21 +24,27 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
 
     public function save(Persona $persona): void
     {
-        // Convertimos del dominio → Doctrine entity
-        $entity = PersonaDoctrineMapper::toDoctrineEntity($persona);
-
-        // Si ya existe en la DB, mergeamos para evitar duplicados
+        // --- 1) Buscar si ya existe
         $existing = $this->em->getRepository(PersonaDoctrineEntity::class)
-            ->find($persona->getId()->value());
+            ->find((string) $persona->getId());
 
-        if ($existing) {
-            // Actualiza propiedades en la entidad ya existente
-            $existing = PersonaDoctrineMapper::toDoctrineEntity($persona, $existing);
-            $this->em->persist($existing);
-        } else {
-            $this->em->persist($entity);
+        // --- 2) Resolver grupos Doctrine (por id)
+        $grupIds = array_map(fn($g) => $g->getId(), $persona->getGrups());
+        $grupEntities = [];
+        if (!empty($grupIds)) {
+            $grupEntities = $this->em->getRepository(\Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity::class)
+                ->createQueryBuilder('g')
+                ->where('g.id IN (:ids)')
+                ->setParameter('ids', $grupIds)
+                ->getQuery()
+                ->getResult();
         }
 
+        // --- 3) Mapear dominio → Doctrine entity (con grupos)
+        $entity = PersonaDoctrineMapper::toDoctrineEntity($persona, $existing, $grupEntities);
+
+        // --- 4) Persistir
+        $this->em->persist($entity);
         $this->em->flush();
     }
 
@@ -64,23 +70,26 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
             ->from(PersonaDoctrineEntity::class, 'p')
-            ->leftJoin('p.grups', 'g')
-            ->addSelect('g');
+            ->leftJoin('p.grups', 'g')      // trae la colección completa
+            ->addOrderBy('p.nom', 'ASC');
+
+        /** @var PersonaDoctrineEntity[] $entities */
         $entities = $qb->getQuery()->getResult();
 
         return array_map([PersonaDoctrineMapper::class, 'toDomainEntity'], $entities);
     }
 
-    public function findBySlug(string $slug): ?\Domain\Entity\Persona
+    public function findBySlug(string $slug): ?Persona
     {
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
             ->from(PersonaDoctrineEntity::class, 'p')
-            ->leftJoin('p.grups', 'g') // fetch-join
+            ->leftJoin('p.grups', 'g')      // trae la colección completa
             ->where('p.slug = :slug')
             ->setParameter('slug', $slug)
             ->setMaxResults(1);
 
+        /** @var PersonaDoctrineEntity|null $entity */
         $entity = $qb->getQuery()->getOneOrNullResult();
 
         return $entity ? PersonaDoctrineMapper::toDomainEntity($entity) : null;
