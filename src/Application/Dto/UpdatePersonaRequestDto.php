@@ -49,19 +49,26 @@ class UpdatePersonaRequestDto
         $this->nom = $nom;
         $this->cognoms = $cognoms;
         $this->slug = $slug;
-        $this->sexeId = $sexeId;
-        $this->anyNaixement = $anyNaixement;
-        $this->mesNaixement = $mesNaixement;
-        $this->diaNaixement = $diaNaixement;
-        $this->anyDefuncio = $anyDefuncio;
-        $this->mesDefuncio = $mesDefuncio;
-        $this->diaDefuncio = $diaDefuncio;
-        $this->paisAutorId = $paisAutorId;
-        $this->ciutatNaixementId = $ciutatNaixementId;
-        $this->ciutatDefuncioId = $ciutatDefuncioId;
-        $this->imgId = $imgId;
+        $this->sexeId = $this->normalizeInt($sexeId);
+        $this->anyNaixement = $this->normalizeInt($anyNaixement);
+        $this->mesNaixement = $this->normalizeInt($mesNaixement);
+        $this->diaNaixement = $this->normalizeInt($diaNaixement);
+        $this->anyDefuncio = $this->normalizeInt($anyDefuncio);
+        $this->mesDefuncio = $this->normalizeInt($mesDefuncio);
+        $this->diaDefuncio = $this->normalizeInt($diaDefuncio);
+        $this->paisAutorId = $this->normalizeInt($paisAutorId);
+        $this->ciutatNaixementId = $this->normalizeInt($ciutatNaixementId);
+        $this->ciutatDefuncioId = $this->normalizeInt($ciutatDefuncioId);
+        $this->imgId = $this->normalizeInt($imgId);
         $this->web = $web;
         $this->descripcio = $descripcio;
         $this->grupIds = $grupIds;
+    }
+
+    private function normalizeInt(mixed $value): ?int
+    {
+        return ($value === null || $value === '' || !is_numeric($value))
+            ? null
+            : (int) $value;
     }
 }
