@@ -59,7 +59,7 @@ class PersonaDoctrineMapper
     {
         $slug = new Slug($entity->getSlug());
 
-        return new Persona(
+        $persona = new Persona(
             id: new \Domain\ValueObject\PersonaId($entity->getId()),
             nom: $entity->getNom(),
             cognoms: $entity->getCognoms(),
@@ -79,7 +79,8 @@ class PersonaDoctrineMapper
             descripcio: $entity->getDescripcio(),
             dateCreated: $entity->getCreatedAt()
         );
-        // 🔁 Hidratar grupos
+
+        // 🔁 Hidratar grupos (Doctrine -> Dominio)
         foreach ($entity->getGrups() as $grupEntity) {
             $persona->assignGrup(
                 new Grup(

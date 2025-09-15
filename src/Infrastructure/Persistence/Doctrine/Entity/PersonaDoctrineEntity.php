@@ -71,12 +71,12 @@ class PersonaDoctrineEntity
 
     #[ORM\ManyToMany(targetEntity: GrupDoctrineEntity::class, inversedBy: "persones")]
     #[ORM\JoinTable(
-        name: "db_persones_grups_relacions", // o el nombre real de tu tabla puente
+        name: "db_persones_grups_relacions",
         joinColumns: [new ORM\JoinColumn(name: "persona_id", referencedColumnName: "id", onDelete: "CASCADE")],
         inverseJoinColumns: [new ORM\JoinColumn(name: "grup_id", referencedColumnName: "id", onDelete: "CASCADE")]
     )]
-
     private Collection $grups;
+
 
 
     public function __construct()
@@ -297,5 +297,4 @@ class PersonaDoctrineEntity
         }
         return $this;
     }
-    
 }

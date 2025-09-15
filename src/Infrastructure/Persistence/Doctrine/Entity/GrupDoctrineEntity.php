@@ -32,12 +32,12 @@ class GrupDoctrineEntity
     private ?string $nom_fr;
 
     #[ORM\ManyToMany(targetEntity: PersonaDoctrineEntity::class, mappedBy: "grups")]
-    private Collection $personas;
+    private Collection $persones;
 
     public function __construct()
     {
         $this->id = Uuid::uuid7()->toString(); // Genera UUID v7
-        $this->personas = new ArrayCollection();
+        $this->persones = new ArrayCollection();
     }
 
     // ----------- GETTERS & SETTERS ----------- //
@@ -107,13 +107,13 @@ class GrupDoctrineEntity
      */
     public function getPersonas(): Collection
     {
-        return $this->personas;
+        return $this->persones;
     }
 
     public function addPersona(PersonaDoctrineEntity $persona): self
     {
-        if (!$this->personas->contains($persona)) {
-            $this->personas[] = $persona;
+        if (!$this->persones->contains($persona)) {
+            $this->persones[] = $persona;
             $persona->addGrup($this);
         }
         return $this;
@@ -121,7 +121,7 @@ class GrupDoctrineEntity
 
     public function removePersona(PersonaDoctrineEntity $persona): self
     {
-        if ($this->personas->removeElement($persona)) {
+        if ($this->persones->removeElement($persona)) {
             $persona->removeGrup($this);
         }
         return $this;

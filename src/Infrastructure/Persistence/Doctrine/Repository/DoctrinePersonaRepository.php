@@ -52,12 +52,19 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
     }
 
     /** @return Persona[] */
+
+    public function findById(string $id): ?Persona
+    {
+        $personaDoctrine = $this->em->getRepository(PersonaDoctrineEntity::class)->find($id);
+        return $personaDoctrine ? PersonaDoctrineMapper::toDomainEntity($personaDoctrine) : null;
+    }
+
     public function findAll(): array
     {
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
             ->from(PersonaDoctrineEntity::class, 'p')
-            ->leftJoin('p.grups', 'g');
+            ->leftJoin('p.grups', 'g'); // join fetch implícito al seleccionar g
 
         $entities = $qb->getQuery()->getResult();
 
@@ -67,13 +74,7 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         );
     }
 
-    public function findById(string $id): ?Persona
-    {
-        $personaDoctrine = $this->em->getRepository(PersonaDoctrineEntity::class)->find($id);
-        return $personaDoctrine ? PersonaDoctrineMapper::toDomainEntity($personaDoctrine) : null;
-    }
-
-    public function findBySlug(string $slug): ?\Domain\Entity\Persona
+    public function findBySlug(string $slug): ?Persona
     {
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
