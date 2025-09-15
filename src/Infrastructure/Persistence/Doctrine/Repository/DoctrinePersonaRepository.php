@@ -54,10 +54,16 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
     /** @return Persona[] */
     public function findAll(): array
     {
-        $personesDoctrine = $this->em->getRepository(PersonaDoctrineEntity::class)->findAll();
+        $qb = $this->em->createQueryBuilder();
+        $qb->select('p', 'g')
+            ->from(PersonaDoctrineEntity::class, 'p')
+            ->leftJoin('p.grups', 'g');
+
+        $entities = $qb->getQuery()->getResult();
+
         return array_map(
-            fn($entity) => PersonaDoctrineMapper::toDomainEntity($entity),
-            $personesDoctrine
+            fn(PersonaDoctrineEntity $e) => PersonaDoctrineMapper::toDomainEntity($e),
+            $entities
         );
     }
 
@@ -67,9 +73,18 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         return $personaDoctrine ? PersonaDoctrineMapper::toDomainEntity($personaDoctrine) : null;
     }
 
-    public function findBySlug(string $slug): ?Persona
+    public function findBySlug(string $slug): ?\Domain\Entity\Persona
     {
-        $entity = $this->em->getRepository(PersonaDoctrineEntity::class)->findOneBy(['slug' => $slug]);
+        $qb = $this->em->createQueryBuilder();
+        $qb->select('p', 'g')
+            ->from(PersonaDoctrineEntity::class, 'p')
+            ->leftJoin('p.grups', 'g')
+            ->where('p.slug = :slug')
+            ->setParameter('slug', $slug)
+            ->setMaxResults(1);
+
+        $entity = $qb->getQuery()->getOneOrNullResult();
+
         return $entity ? PersonaDoctrineMapper::toDomainEntity($entity) : null;
     }
 }

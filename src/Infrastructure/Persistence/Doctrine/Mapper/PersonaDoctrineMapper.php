@@ -3,6 +3,7 @@
 namespace Infrastructure\Persistence\Doctrine\Mapper;
 
 use Domain\Entity\Persona;
+use Domain\Entity\Grup;
 use Domain\ValueObject\Slug;
 use Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
 
@@ -78,5 +79,20 @@ class PersonaDoctrineMapper
             descripcio: $entity->getDescripcio(),
             dateCreated: $entity->getCreatedAt()
         );
+        // 🔁 Hidratar grupos
+        foreach ($entity->getGrups() as $grupEntity) {
+            $persona->assignGrup(
+                new Grup(
+                    $grupEntity->getId(),
+                    $grupEntity->getNomCa(),
+                    $grupEntity->getNomEs(),
+                    $grupEntity->getNomEn(),
+                    $grupEntity->getNomIt(),
+                    $grupEntity->getNomFr()
+                )
+            );
+        }
+
+        return $persona;
     }
 }
