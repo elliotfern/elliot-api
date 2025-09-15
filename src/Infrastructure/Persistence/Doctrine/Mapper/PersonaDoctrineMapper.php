@@ -94,6 +94,8 @@ class PersonaDoctrineMapper
             );
         }
 
+        dump($persona->getGrups());
+
         return $persona;
     }
 }

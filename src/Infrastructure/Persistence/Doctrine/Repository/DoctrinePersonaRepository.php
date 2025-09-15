@@ -64,14 +64,11 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
             ->from(PersonaDoctrineEntity::class, 'p')
-            ->leftJoin('p.grups', 'g'); // fetch-join
-
+            ->leftJoin('p.grups', 'g')
+            ->addSelect('g');
         $entities = $qb->getQuery()->getResult();
 
-        return array_map(
-            fn(PersonaDoctrineEntity $e) => PersonaDoctrineMapper::toDomainEntity($e),
-            $entities
-        );
+        return array_map([PersonaDoctrineMapper::class, 'toDomainEntity'], $entities);
     }
 
     public function findBySlug(string $slug): ?\Domain\Entity\Persona
