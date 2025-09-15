@@ -28,28 +28,35 @@ class GetPersonaDetailUseCase
             return null;
         }
 
-        // --- Resolver nombres auxiliares a partir de los IDs ---
-        $genere = $persona->getSexeId() !== null
-            ? $this->genderRepository->findNameById($persona->getSexeId())
+        // --- IDs directos
+        $genereId = $persona->getSexeId();
+        $paisAutorId = $persona->getPaisAutorId();
+        $ciutatNaixementId = $persona->getCiutatNaixementId();
+        $ciutatDefuncioId = $persona->getCiutatDefuncioId();
+        $imgId = $persona->getImgId();
+
+        // --- Resolver nombres auxiliares
+        $genere = $genereId !== null
+            ? $this->genderRepository->findNameById($genereId)
             : null;
 
-        $paisAutor = $persona->getPaisAutorId() !== null
-            ? $this->countryRepository->findNameById($persona->getPaisAutorId())
+        $paisAutor = $paisAutorId !== null
+            ? $this->countryRepository->findNameById($paisAutorId)
             : null;
 
-        $ciutatNaixement = $persona->getCiutatNaixementId() !== null
-            ? $this->cityRepository->findNameById($persona->getCiutatNaixementId())
+        $ciutatNaixement = $ciutatNaixementId !== null
+            ? $this->cityRepository->findNameById($ciutatNaixementId)
             : null;
 
-        $ciutatDefuncio = $persona->getCiutatDefuncioId() !== null
-            ? $this->cityRepository->findNameById($persona->getCiutatDefuncioId())
+        $ciutatDefuncio = $ciutatDefuncioId !== null
+            ? $this->cityRepository->findNameById($ciutatDefuncioId)
             : null;
 
-        $img = $persona->getImgId() !== null
-            ? $this->imageRepository->findNameById($persona->getImgId())
+        $img = $imgId !== null
+            ? $this->imageRepository->findNameById($imgId)
             : null;
 
-        // --- Resolver grupos (desde el dominio) ---
+        // --- Resolver grupos
         $grups = array_map(
             fn($grup) => $grup->getNomCa(),
             $persona->getGrups()
@@ -60,20 +67,33 @@ class GetPersonaDetailUseCase
             nom: $persona->getNom(),
             cognoms: $persona->getCognoms(),
             slug: $persona->getSlug()->value(),
+
             genere: $genere,
+            genereId: $genereId,
+
             anyNaixement: $persona->getAnyNaixement(),
             mesNaixement: $persona->getMesNaixement(),
             diaNaixement: $persona->getDiaNaixement(),
             anyDefuncio: $persona->getAnyDefuncio(),
             mesDefuncio: $persona->getMesDefuncio(),
             diaDefuncio: $persona->getDiaDefuncio(),
+
             paisAutor: $paisAutor,
+            paisAutorId: $paisAutorId,
+
             ciutatNaixement: $ciutatNaixement,
+            ciutatNaixementId: $ciutatNaixementId,
             ciutatDefuncio: $ciutatDefuncio,
+            ciutatDefuncioId: $ciutatDefuncioId,
+
             img: $img,
+            imgId: $imgId,
+
             web: $persona->getWeb(),
             descripcio: $persona->getDescripcio(),
+
             grups: $grups,
+
             dateCreated: $persona->getDateCreated()->format('Y-m-d'),
             dateModified: $persona->getDateModified()?->format('Y-m-d'),
         );

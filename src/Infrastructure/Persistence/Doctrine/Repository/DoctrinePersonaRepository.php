@@ -64,7 +64,7 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
             ->from(PersonaDoctrineEntity::class, 'p')
-            ->leftJoin('p.grups', 'g'); // join fetch implícito al seleccionar g
+            ->leftJoin('p.grups', 'g'); // fetch-join
 
         $entities = $qb->getQuery()->getResult();
 
@@ -74,12 +74,12 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
         );
     }
 
-    public function findBySlug(string $slug): ?Persona
+    public function findBySlug(string $slug): ?\Domain\Entity\Persona
     {
         $qb = $this->em->createQueryBuilder();
         $qb->select('p', 'g')
             ->from(PersonaDoctrineEntity::class, 'p')
-            ->leftJoin('p.grups', 'g')
+            ->leftJoin('p.grups', 'g') // fetch-join
             ->where('p.slug = :slug')
             ->setParameter('slug', $slug)
             ->setMaxResults(1);

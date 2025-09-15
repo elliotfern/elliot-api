@@ -35,24 +35,33 @@ class GetPersonaDetailController
                         new OA\Property(property: 'nom', type: 'string'),
                         new OA\Property(property: 'cognoms', type: 'string', nullable: true),
                         new OA\Property(property: 'slug', type: 'string'),
+
                         new OA\Property(property: 'genere', type: 'string', nullable: true),
+                        new OA\Property(property: 'genereId', type: 'integer', nullable: true),
+
                         new OA\Property(property: 'anyNaixement', type: 'integer', nullable: true),
                         new OA\Property(property: 'mesNaixement', type: 'integer', nullable: true),
                         new OA\Property(property: 'diaNaixement', type: 'integer', nullable: true),
                         new OA\Property(property: 'anyDefuncio', type: 'integer', nullable: true),
                         new OA\Property(property: 'mesDefuncio', type: 'integer', nullable: true),
                         new OA\Property(property: 'diaDefuncio', type: 'integer', nullable: true),
+
                         new OA\Property(property: 'paisAutor', type: 'string', nullable: true),
+                        new OA\Property(property: 'paisAutorId', type: 'integer', nullable: true),
+
                         new OA\Property(property: 'ciutatNaixement', type: 'string', nullable: true),
+                        new OA\Property(property: 'ciutatNaixementId', type: 'integer', nullable: true),
                         new OA\Property(property: 'ciutatDefuncio', type: 'string', nullable: true),
+                        new OA\Property(property: 'ciutatDefuncioId', type: 'integer', nullable: true),
+
                         new OA\Property(property: 'img', type: 'string', nullable: true),
+                        new OA\Property(property: 'imgId', type: 'integer', nullable: true),
+
                         new OA\Property(property: 'web', type: 'string', nullable: true),
                         new OA\Property(property: 'descripcio', type: 'string', nullable: true),
-                        new OA\Property(
-                            property: 'grups',
-                            type: 'array',
-                            items: new OA\Items(type: 'string')
-                        ),
+
+                        new OA\Property(property: 'grups', type: 'array', items: new OA\Items(type: 'string')),
+
                         new OA\Property(property: 'dateCreated', type: 'string', format: 'date'),
                         new OA\Property(property: 'dateModified', type: 'string', format: 'date', nullable: true),
                     ]
