@@ -24,20 +24,8 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
 
     public function save(Persona $persona): void
     {
-        // Obtener grupos Doctrine asociados
-        $grupsEntities = [];
-        foreach ($persona->getGrups() as $grup) {
-            $grupEntity = $this->em->getRepository(\Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity::class)
-                ->find($grup->getId());
-
-            if ($grupEntity) {
-                $grupsEntities[] = $grupEntity;
-            }
-        }
-
-        $personaDoctrine = PersonaDoctrineMapper::toDoctrineEntity($persona, $grupsEntities);
-
-        $this->em->persist($personaDoctrine);
+        $entity = PersonaDoctrineMapper::toDoctrineEntity($persona);
+        $this->em->persist($entity);
         $this->em->flush();
     }
 

@@ -21,29 +21,30 @@ class PersonaDoctrineMapper
     public static function toDoctrineEntity(Persona $persona, array $grupsEntities = []): PersonaDoctrineEntity
     {
         $entity = new PersonaDoctrineEntity();
+        $entity->setId((string) $persona->getId());
+
         $entity->setNom($persona->getNom());
         $entity->setCognoms($persona->getCognoms());
         $entity->setSlug($persona->getSlug()->value());
-        $entity->setSexe($persona->getSexe());
-        $entity->setMoviment($persona->getMoviment());
+
+        $entity->setSexeId($persona->getSexeId());
         $entity->setAnyNaixement($persona->getAnyNaixement());
         $entity->setMesNaixement($persona->getMesNaixement());
         $entity->setDiaNaixement($persona->getDiaNaixement());
         $entity->setAnyDefuncio($persona->getAnyDefuncio());
         $entity->setMesDefuncio($persona->getMesDefuncio());
         $entity->setDiaDefuncio($persona->getDiaDefuncio());
-        $entity->setPaisAutor($persona->getPaisAutor());
-        $entity->setCiutatNaixement($persona->getCiutatNaixement());
-        $entity->setCiutatDefuncio($persona->getCiutatDefuncio());
-        $entity->setImg($persona->getImg());
+
+        $entity->setPaisAutorId($persona->getPaisAutorId());
+        $entity->setCiutatNaixementId($persona->getCiutatNaixementId());
+        $entity->setCiutatDefuncioId($persona->getCiutatDefuncioId());
+        $entity->setImgId($persona->getImgId());
+
         $entity->setWeb($persona->getWeb());
         $entity->setDescripcio($persona->getDescripcio());
-        $entity->setDescripcioCast($persona->getDescripcioCast());
-        $entity->setDescripcioEng($persona->getDescripcioEng());
-        $entity->setDescripcioIt($persona->getDescripcioIt());
-        $entity->setVisibilitat($persona->isVisible());
-        $entity->setDateCreated($persona->getDateCreated());
-        $entity->setDateModified($persona->getDateModified());
+
+        $entity->setCreatedAt($persona->getDateCreated());
+        $entity->setUpdatedAt($persona->getDateModified());
 
         foreach ($grupsEntities as $grupEntity) {
             $entity->addGrup($grupEntity);
@@ -60,7 +61,9 @@ class PersonaDoctrineMapper
      */
     public static function toDomainEntity(PersonaDoctrineEntity $entity): Persona
     {
-        $slugString = $entity->getSlug() ?: strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $entity->getNom() ?? 'sin-slug')));
+        $slugString = $entity->getSlug() ?: strtolower(
+            trim(preg_replace('/[^A-Za-z0-9]+/', '-', $entity->getNom() ?? 'sin-slug'))
+        );
         $slug = new Slug($slugString);
 
         $persona = new Persona(
@@ -68,28 +71,22 @@ class PersonaDoctrineMapper
             $entity->getNom(),
             $entity->getCognoms(),
             $slug,
-            $entity->isVisibilitat(),
-            $entity->getSexe(),
-            $entity->getMoviment(),
+            $entity->getSexeId(),
             $entity->getAnyNaixement(),
             $entity->getMesNaixement(),
             $entity->getDiaNaixement(),
             $entity->getAnyDefuncio(),
             $entity->getMesDefuncio(),
             $entity->getDiaDefuncio(),
-            $entity->getPaisAutor(),
-            $entity->getCiutatNaixement(),
-            $entity->getCiutatDefuncio(),
-            $entity->getImg(),
+            $entity->getPaisAutorId(),
+            $entity->getCiutatNaixementId(),
+            $entity->getCiutatDefuncioId(),
+            $entity->getImgId(),
             $entity->getWeb(),
             $entity->getDescripcio(),
-            $entity->getDescripcioCast(),
-            $entity->getDescripcioEng(),
-            $entity->getDescripcioIt(),
-            $entity->getDateCreated(),
+            $entity->getCreatedAt(),
         );
 
-        // ---- Grupos
         foreach ($entity->getGrups() as $grupEntity) {
             $persona->assignGrup(
                 new Grup(

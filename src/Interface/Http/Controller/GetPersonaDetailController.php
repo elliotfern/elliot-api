@@ -1,10 +1,8 @@
 <?php
 
-// src/Interface/Http/Controller/GetPersonaDetailController.php
 namespace Interface\Http\Controller;
 
 use Application\UseCase\GetPersonaDetailUseCase;
-use Application\Dto\PersonaDetailDto;
 use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Annotation\Route;
@@ -16,12 +14,12 @@ class GetPersonaDetailController
 
     #[Route('/api/persona/{slug}', name: 'get_persona_detail', methods: ['GET'])]
     #[OA\Get(
-        path: '/api/persones/{slug}',
+        path: '/api/persona/{slug}',
         summary: 'Obté el detall d\'una persona',
         parameters: [
             new OA\Parameter(
                 name: 'slug',
-                description: 'Identificador de la persona ',
+                description: 'Identificador únic de la persona (slug)',
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(type: 'string')
@@ -30,7 +28,7 @@ class GetPersonaDetailController
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Retorna el detall de la persona',
+                description: 'Detall de la persona',
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: 'id', type: 'string'),
@@ -38,7 +36,6 @@ class GetPersonaDetailController
                         new OA\Property(property: 'cognoms', type: 'string', nullable: true),
                         new OA\Property(property: 'slug', type: 'string'),
                         new OA\Property(property: 'genere', type: 'string', nullable: true),
-                        new OA\Property(property: 'moviment', type: 'string', nullable: true),
                         new OA\Property(property: 'anyNaixement', type: 'integer', nullable: true),
                         new OA\Property(property: 'mesNaixement', type: 'integer', nullable: true),
                         new OA\Property(property: 'diaNaixement', type: 'integer', nullable: true),
@@ -51,17 +48,13 @@ class GetPersonaDetailController
                         new OA\Property(property: 'img', type: 'string', nullable: true),
                         new OA\Property(property: 'web', type: 'string', nullable: true),
                         new OA\Property(property: 'descripcio', type: 'string', nullable: true),
-                        new OA\Property(property: 'descripcioCast', type: 'string', nullable: true),
-                        new OA\Property(property: 'descripcioEng', type: 'string', nullable: true),
-                        new OA\Property(property: 'descripcioIt', type: 'string', nullable: true),
-                        new OA\Property(property: '// --- Resolver grupos directamente desde la relación Doctrine
-        $grups = array_map(
-            fn($grup) => $grup->getNomCa(),
-            $persona->getGrups() // Esto viene directamente del mapper Doctrine → dominio
-        );bilitat', type: 'boolean'),
-                        new OA\Property(property: 'grups', type: 'array', items: new OA\Items(type: 'string')),
-                        new OA\Property(property: 'dateCreated', type: 'string', format: 'date-time'),
-                        new OA\Property(property: 'dateModified', type: 'string', format: 'date-time', nullable: true),
+                        new OA\Property(
+                            property: 'grups',
+                            type: 'array',
+                            items: new OA\Items(type: 'string')
+                        ),
+                        new OA\Property(property: 'dateCreated', type: 'string', format: 'date'),
+                        new OA\Property(property: 'dateModified', type: 'string', format: 'date', nullable: true),
                     ]
                 )
             ),
@@ -73,13 +66,20 @@ class GetPersonaDetailController
         try {
             $dto = $this->getPersonaDetailUseCase->execute($slug);
 
+            if (!$dto) {
+                return new JsonResponse([
+                    'status' => 'error',
+                    'message' => 'Persona no trobada',
+                ], 404);
+            }
+
             return ApiResponse::success('Obtenció de persona correctament.', $dto);
         } catch (\Throwable $e) {
             return new JsonResponse([
                 'status' => 'error',
                 'message' => 'No s\'ha pogut obtenir la persona.',
                 'errors' => [$e->getMessage()],
-            ], 404);
+            ], 500);
         }
     }
 }

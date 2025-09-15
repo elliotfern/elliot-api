@@ -8,7 +8,6 @@ use Domain\Repository\CountryRepositoryInterface;
 use Domain\Repository\CityRepositoryInterface;
 use Domain\Repository\GenderRepositoryInterface;
 use Domain\Repository\ImageRepositoryInterface;
-use Domain\Repository\MovimentRepositoryInterface;
 use Domain\Repository\GrupRepositoryInterface;
 
 class GetPersonaDetailUseCase
@@ -19,7 +18,6 @@ class GetPersonaDetailUseCase
         private CityRepositoryInterface $cityRepository,
         private GenderRepositoryInterface $genderRepository,
         private ImageRepositoryInterface $imageRepository,
-        private MovimentRepositoryInterface $movimentRepository,
         private GrupRepositoryInterface $grupRepository
     ) {}
 
@@ -30,42 +28,31 @@ class GetPersonaDetailUseCase
             return null;
         }
 
-        // --- Resolver nombres auxiliares
-        // Obtener el nombre del género a partir del id sexo
-        $sexeId = $persona->getSexe();
-        $genere = $sexeId !== null
-            ? $this->genderRepository->findNameById($sexeId)
+        // --- Resolver nombres auxiliares a partir de los IDs ---
+        $genere = $persona->getSexeId() !== null
+            ? $this->genderRepository->findNameById($persona->getSexeId())
             : null;
 
-
-        $paisAutor = $persona->getPaisAutor()
-            ? $this->countryRepository->findNameById((int) $persona->getPaisAutor())
+        $paisAutor = $persona->getPaisAutorId() !== null
+            ? $this->countryRepository->findNameById($persona->getPaisAutorId())
             : null;
 
-        $ciutatNaixement = $persona->getCiutatNaixement()
-            ? $this->cityRepository->findNameById((int) $persona->getCiutatNaixement())
+        $ciutatNaixement = $persona->getCiutatNaixementId() !== null
+            ? $this->cityRepository->findNameById($persona->getCiutatNaixementId())
             : null;
 
-        $ciutatDefuncio = $persona->getCiutatDefuncio()
-            ? $this->cityRepository->findNameById((int) $persona->getCiutatDefuncio())
+        $ciutatDefuncio = $persona->getCiutatDefuncioId() !== null
+            ? $this->cityRepository->findNameById($persona->getCiutatDefuncioId())
             : null;
 
-        $img = $persona->getImg()
-            ? $this->imageRepository->findNameById((int) $persona->getImg())
+        $img = $persona->getImgId() !== null
+            ? $this->imageRepository->findNameById($persona->getImgId())
             : null;
 
-        $sexe = $persona->getSexe()
-            ? $this->genderRepository->findNameById((int) $persona->getSexe())
-            : null;
-
-        $moviment = $persona->getMoviment()
-            ? $this->movimentRepository->findNameById((int) $persona->getMoviment())
-            : null;
-
-        // --- Resolver grupos directamente desde la relación Doctrine
+        // --- Resolver grupos (desde el dominio) ---
         $grups = array_map(
             fn($grup) => $grup->getNomCa(),
-            $persona->getGrups() // Esto viene directamente del mapper Doctrine → dominio
+            $persona->getGrups()
         );
 
         return new PersonaDetailDto(
@@ -73,8 +60,7 @@ class GetPersonaDetailUseCase
             nom: $persona->getNom(),
             cognoms: $persona->getCognoms(),
             slug: $persona->getSlug()->value(),
-            genere: $genere,            // NO sexe
-            moviment: $moviment,
+            genere: $genere,
             anyNaixement: $persona->getAnyNaixement(),
             mesNaixement: $persona->getMesNaixement(),
             diaNaixement: $persona->getDiaNaixement(),
@@ -87,10 +73,6 @@ class GetPersonaDetailUseCase
             img: $img,
             web: $persona->getWeb(),
             descripcio: $persona->getDescripcio(),
-            descripcioCast: $persona->getDescripcioCast(),
-            descripcioEng: $persona->getDescripcioEng(),
-            descripcioIt: $persona->getDescripcioIt(),
-            visibilitat: $persona->isVisible(),
             grups: $grups,
             dateCreated: $persona->getDateCreated()->format('Y-m-d'),
             dateModified: $persona->getDateModified()?->format('Y-m-d'),

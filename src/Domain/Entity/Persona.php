@@ -12,24 +12,23 @@ class Persona
     private string $nom;
     private ?string $cognoms;
     private Slug $slug;
-    private ?int $sexe;
-    private ?int $moviment;
+
+    private ?int $sexeId;                // FK -> aux_sexe
     private ?int $anyNaixement;
     private ?int $mesNaixement;
     private ?int $diaNaixement;
     private ?int $anyDefuncio;
     private ?int $mesDefuncio;
     private ?int $diaDefuncio;
-    private ?string $paisAutor;
-    private ?string $ciutatNaixement;
-    private ?string $ciutatDefuncio;
-    private ?string $img;
+
+    private ?int $paisAutorId;           // FK -> aux_paisos
+    private ?int $ciutatNaixementId;     // FK -> aux_ciutats
+    private ?int $ciutatDefuncioId;      // FK -> aux_ciutats
+    private ?int $imgId;                 // FK -> aux_imatges
+
     private ?string $web;
     private ?string $descripcio;
-    private ?string $descripcioCast;
-    private ?string $descripcioEng;
-    private ?string $descripcioIt;
-    private bool $visibilitat;
+
     private DateTimeImmutable $dateCreated;
     private ?DateTimeImmutable $dateModified;
 
@@ -41,48 +40,38 @@ class Persona
         string $nom,
         ?string $cognoms,
         Slug $slug,
-        bool $visibilitat,
-        ?int $sexe = null,
-        ?int $moviment = null,
+        ?int $sexeId = null,
         ?int $anyNaixement = null,
         ?int $mesNaixement = null,
         ?int $diaNaixement = null,
         ?int $anyDefuncio = null,
         ?int $mesDefuncio = null,
         ?int $diaDefuncio = null,
-        ?string $paisAutor = null,
-        ?string $ciutatNaixement = null,
-        ?string $ciutatDefuncio = null,
-        ?string $img = null,
+        ?int $paisAutorId = null,
+        ?int $ciutatNaixementId = null,
+        ?int $ciutatDefuncioId = null,
+        ?int $imgId = null,
         ?string $web = null,
         ?string $descripcio = null,
-        ?string $descripcioCast = null,
-        ?string $descripcioEng = null,
-        ?string $descripcioIt = null,
         ?DateTimeImmutable $dateCreated = null
     ) {
         $this->id = $id ?? new PersonaId();
         $this->nom = $nom;
         $this->cognoms = $cognoms;
         $this->slug = $slug;
-        $this->sexe = $sexe;
-        $this->moviment = $moviment;
+        $this->sexeId = $sexeId;
         $this->anyNaixement = $anyNaixement;
         $this->mesNaixement = $mesNaixement;
         $this->diaNaixement = $diaNaixement;
         $this->anyDefuncio = $anyDefuncio;
         $this->mesDefuncio = $mesDefuncio;
         $this->diaDefuncio = $diaDefuncio;
-        $this->paisAutor = $paisAutor;
-        $this->ciutatNaixement = $ciutatNaixement;
-        $this->ciutatDefuncio = $ciutatDefuncio;
-        $this->img = $img;
+        $this->paisAutorId = $paisAutorId;
+        $this->ciutatNaixementId = $ciutatNaixementId;
+        $this->ciutatDefuncioId = $ciutatDefuncioId;
+        $this->imgId = $imgId;
         $this->web = $web;
         $this->descripcio = $descripcio;
-        $this->descripcioCast = $descripcioCast;
-        $this->descripcioEng = $descripcioEng;
-        $this->descripcioIt = $descripcioIt;
-        $this->visibilitat = $visibilitat;
         $this->dateCreated = $dateCreated ?? new DateTimeImmutable();
         $this->dateModified = null;
     }
@@ -105,13 +94,9 @@ class Persona
         return $this->slug;
     }
 
-    public function getSexe(): ?int
+    public function getSexeId(): ?int
     {
-        return $this->sexe;
-    }
-    public function getMoviment(): ?int
-    {
-        return $this->moviment;
+        return $this->sexeId;
     }
     public function getAnyNaixement(): ?int
     {
@@ -137,22 +122,24 @@ class Persona
     {
         return $this->diaDefuncio;
     }
-    public function getPaisAutor(): ?string
+
+    public function getPaisAutorId(): ?int
     {
-        return $this->paisAutor;
+        return $this->paisAutorId;
     }
-    public function getCiutatNaixement(): ?string
+    public function getCiutatNaixementId(): ?int
     {
-        return $this->ciutatNaixement;
+        return $this->ciutatNaixementId;
     }
-    public function getCiutatDefuncio(): ?string
+    public function getCiutatDefuncioId(): ?int
     {
-        return $this->ciutatDefuncio;
+        return $this->ciutatDefuncioId;
     }
-    public function getImg(): ?string
+    public function getImgId(): ?int
     {
-        return $this->img;
+        return $this->imgId;
     }
+
     public function getWeb(): ?string
     {
         return $this->web;
@@ -161,22 +148,7 @@ class Persona
     {
         return $this->descripcio;
     }
-    public function getDescripcioCast(): ?string
-    {
-        return $this->descripcioCast;
-    }
-    public function getDescripcioEng(): ?string
-    {
-        return $this->descripcioEng;
-    }
-    public function getDescripcioIt(): ?string
-    {
-        return $this->descripcioIt;
-    }
-    public function isVisible(): bool
-    {
-        return $this->visibilitat;
-    }
+
     public function getDateCreated(): DateTimeImmutable
     {
         return $this->dateCreated;

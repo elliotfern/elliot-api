@@ -1,60 +1,36 @@
 <?php
-
 namespace Infrastructure\Persistence\Doctrine\Type;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\Type;
 use Ramsey\Uuid\Uuid;
-use Ramsey\Uuid\Exception\InvalidUuidStringException;
 
-class UuidBinaryType extends Type
+final class UuidBinaryType extends Type
 {
     public const NAME = 'uuid_binary';
 
-    public function getName(): string
-    {
-        return self::NAME;
-    }
-
-    public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
+    public function getSQLDeclaration(array $fieldDeclaration, AbstractPlatform $platform)
     {
         return 'BINARY(16)';
     }
 
-    /**
-     * Convierte el valor PHP (string UUID) a valor DB (binario)
-     */
-    public function convertToDatabaseValue($value, AbstractPlatform $platform): ?string
+    public function convertToPHPValue($value, AbstractPlatform $platform)
     {
-        if ($value === null) {
-            return null;
-        }
-
-        if (!is_string($value)) {
-            throw new \InvalidArgumentException('Expected a string UUID.');
-        }
-
-        try {
-            return Uuid::fromString($value)->getBytes();
-        } catch (InvalidUuidStringException $e) {
-            throw new \InvalidArgumentException('Invalid UUID string: ' . $value);
-        }
+        if ($value === null || $value === '') return null;
+        // DB -> PHP (string UUID)
+        return Uuid::fromBytes($value)->toString();
     }
 
-    /**
-     * Convierte el valor DB (binario) a valor PHP (string UUID)
-     */
-    public function convertToPHPValue($value, AbstractPlatform $platform): ?string
+    public function convertToDatabaseValue($value, AbstractPlatform $platform)
     {
-        if ($value === null) {
-            return null;
-        }
+        if ($value === null || $value === '') return null;
+        // PHP (string UUID) -> DB (bytes)
+        return Uuid::fromString($value)->getBytes();
+    }
 
-        if (is_string($value) && strlen($value) === 16) {
-            return Uuid::fromBytes($value)->toString();
-        }
-
-        throw new \InvalidArgumentException('Invalid binary UUID data.');
+    public function getName(): string
+    {
+        return self::NAME;
     }
 
     public function requiresSQLCommentHint(AbstractPlatform $platform): bool

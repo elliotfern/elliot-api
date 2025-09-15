@@ -6,7 +6,8 @@ class PersonaSummaryDto
 {
     public string $id;
     public string $nomComplet;
-    public ?string $paisAutor;
+    public ?string $paisAutor;      // nombre del país
+    /** @var array<int,string> */
     public array $grups;
     public string $anys;
     public string $slug;
@@ -26,15 +27,16 @@ class PersonaSummaryDto
         $this->anys = $anys;
         $this->slug = $slug;
     }
+
     public function toArray(): array
     {
         return [
-            'id' => $this->id,
+            'id'         => $this->id,
             'nomComplet' => $this->nomComplet,
-            'paisAutor' => $this->paisAutor,
-            'grups' => $this->grups,
-            'anys' => $this->anys,
-            'slug' => $this->slug,
+            'paisAutor'  => $this->paisAutor,
+            'grups'      => $this->grups,
+            'anys'       => $this->anys,
+            'slug'       => $this->slug,
         ];
     }
 }

@@ -8,7 +8,10 @@ use Domain\Repository\CountryRepositoryInterface;
 
 class ListPersonesUseCase
 {
-    public function __construct(private PersonaRepositoryInterface $personaRepository, private CountryRepositoryInterface $countryRepository) {}
+    public function __construct(
+        private PersonaRepositoryInterface $personaRepository,
+        private CountryRepositoryInterface $countryRepository
+    ) {}
 
     /**
      * @return PersonaSummaryDto[]
@@ -19,14 +22,17 @@ class ListPersonesUseCase
 
         return array_map(function ($persona) {
             $nomComplet = trim($persona->getNom() . ' ' . ($persona->getCognoms() ?? ''));
-            $anys = $persona->getAnyNaixement() . ' - ' . ($persona->getAnyDefuncio() ?? '');
-            $grups = array_map(fn($g) => $g->getNomCa(), $persona->getGrups());
-            $slug = (string) $persona->getSlug();
 
-            // --- Obtener nombre del país ---
+            $anyNaix = $persona->getAnyNaixement();
+            $anyDef = $persona->getAnyDefuncio();
+            $anys = ($anyNaix || $anyDef) ? ($anyNaix ?? '') . '–' . ($anyDef ?? '') : '';
+
+            $grups = array_map(fn($g) => $g->getNomCa(), $persona->getGrups());
+
+            // Obtener el nombre del país a partir del ID
             $paisAutor = null;
-            if ($persona->getPaisAutor()) {
-                $paisAutor = $this->countryRepository->findNameById((int) $persona->getPaisAutor());
+            if ($persona->getPaisAutorId() !== null) {
+                $paisAutor = $this->countryRepository->findNameById($persona->getPaisAutorId());
             }
 
             return new PersonaSummaryDto(
@@ -35,7 +41,7 @@ class ListPersonesUseCase
                 $paisAutor,
                 $grups,
                 $anys,
-                $slug
+                $persona->getSlug()->value()
             );
         }, $persones);
     }

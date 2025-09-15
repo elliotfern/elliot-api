@@ -3,46 +3,43 @@
 namespace Application\UseCase;
 
 use Application\Dto\CreatePersonaRequestDto;
-use Application\Dto\CreatePersonaResponseDto;
 use Domain\Entity\Persona;
-use Domain\Repository\PersonaRepositoryInterface;
 use Domain\ValueObject\Slug;
+use Domain\Repository\PersonaRepositoryInterface;
 
 class CreatePersonaUseCase
 {
-    public function __construct(private PersonaRepositoryInterface $personaRepository) {}
+    private PersonaRepositoryInterface $personaRepository;
 
-    public function execute(CreatePersonaRequestDto $request): CreatePersonaResponseDto
+    public function __construct(PersonaRepositoryInterface $personaRepository)
     {
-        $slug = new Slug($request->slug);
+        $this->personaRepository = $personaRepository;
+    }
 
+    public function execute(CreatePersonaRequestDto $request): Persona
+    {
         $persona = new Persona(
-            null, // el ID lo genera el value object PersonaId internamente
+            null, // genera UUID
             $request->nom,
             $request->cognoms,
-            $slug,
-            $request->visibilitat,
-            $request->sexe,
-            $request->moviment,
+            new Slug($request->slug),
+            $request->sexeId,
             $request->anyNaixement,
             $request->mesNaixement,
             $request->diaNaixement,
             $request->anyDefuncio,
             $request->mesDefuncio,
             $request->diaDefuncio,
-            $request->paisAutor,
-            $request->ciutatNaixement,
-            $request->ciutatDefuncio,
-            $request->img,
+            $request->paisAutorId,
+            $request->ciutatNaixementId,
+            $request->ciutatDefuncioId,
+            $request->imgId,
             $request->web,
-            $request->descripcio,
-            $request->descripcioCast,
-            $request->descripcioEng,
-            $request->descripcioIt
+            $request->descripcio
         );
 
         $this->personaRepository->save($persona);
 
-        return new CreatePersonaResponseDto((string) $persona->getId());
+        return $persona;
     }
 }
