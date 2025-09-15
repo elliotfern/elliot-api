@@ -24,37 +24,37 @@ class PersonaDoctrineEntity
     #[ORM\Column(type: "string", length: 255, unique: true)]
     private string $slug;
 
-    #[ORM\Column(name: "sexe_id", type: "integer", nullable: true)]
+    #[ORM\Column(name: "sexe_id", type: "smallint", nullable: true)]
     private ?int $sexeId = null;
 
     #[ORM\Column(name: "any_naixement", type: "smallint", nullable: true)]
     private ?int $anyNaixement = null;
 
-    #[ORM\Column(name: "mes_naixement", type: "tinyint", nullable: true)]
+    #[ORM\Column(name: "mes_naixement", type: "smallint", nullable: true)]
     private ?int $mesNaixement = null;
 
-    #[ORM\Column(name: "dia_naixement", type: "tinyint", nullable: true)]
+    #[ORM\Column(name: "dia_naixement", type: "smallint", nullable: true)]
     private ?int $diaNaixement = null;
 
     #[ORM\Column(name: "any_defuncio", type: "smallint", nullable: true)]
     private ?int $anyDefuncio = null;
 
-    #[ORM\Column(name: "mes_defuncio", type: "tinyint", nullable: true)]
+    #[ORM\Column(name: "mes_defuncio", type: "smallint", nullable: true)]
     private ?int $mesDefuncio = null;
 
-    #[ORM\Column(name: "dia_defuncio", type: "tinyint", nullable: true)]
+    #[ORM\Column(name: "dia_defuncio", type: "smallint", nullable: true)]
     private ?int $diaDefuncio = null;
 
-    #[ORM\Column(name: "pais_autor_id", type: "integer", nullable: true)]
+    #[ORM\Column(name: "pais_autor_id", type: "smallint", nullable: true)]
     private ?int $paisAutorId = null;
 
-    #[ORM\Column(name: "img_id", type: "integer", nullable: true)]
+    #[ORM\Column(name: "img_id", type: "smallint", nullable: true)]
     private ?int $imgId = null;
 
-    #[ORM\Column(name: "ciutat_naixement_id", type: "integer", nullable: true)]
+    #[ORM\Column(name: "ciutat_naixement_id", type: "smallint", nullable: true)]
     private ?int $ciutatNaixementId = null;
 
-    #[ORM\Column(name: "ciutat_defuncio_id", type: "integer", nullable: true)]
+    #[ORM\Column(name: "ciutat_defuncio_id", type: "smallint", nullable: true)]
     private ?int $ciutatDefuncioId = null;
 
     #[ORM\Column(type: "string", length: 255, nullable: true)]
