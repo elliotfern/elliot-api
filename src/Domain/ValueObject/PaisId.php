@@ -42,7 +42,7 @@ final class PaisId
     /** 16 bytes (para guardar en BINARY(16)) */
     public function toBinary(): string
     {
-        return Uuid::fromString($this->value)->getBytes();
+        return (string) Uuid::fromString($this->value)->getBytes();
     }
 
     public function equals(self $other): bool

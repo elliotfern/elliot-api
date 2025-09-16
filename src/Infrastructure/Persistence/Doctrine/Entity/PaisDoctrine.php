@@ -10,9 +10,10 @@ use Ramsey\Uuid\Uuid;
 #[ORM\HasLifecycleCallbacks]
 class PaisDoctrine
 {
+
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'binary', length: 16, unique: true)]
-    private string $id; // BINARY(16)
+    private string $id;
 
     #[ORM\Column(name: 'pais_en', type: 'string', length: 255)]
     private string $paisEn;
