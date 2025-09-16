@@ -5,6 +5,7 @@ namespace Interface\Http\Controller;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use OpenApi\Attributes as OA;
 
 use Application\UseCase\Pais\CreatePais;
 use Application\UseCase\Pais\UpdatePais;
@@ -27,6 +28,39 @@ final class PaisController
     ) {}
 
     #[Route('', methods: ['GET'])]
+    #[OA\Get(
+        path: '/api/paisos',
+        summary: 'Llista de països',
+        tags: ['Paisos'],
+        parameters: [
+            new OA\Parameter(name: 'q', in: 'query', description: 'Filtre de text', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'page', in: 'query', description: 'Número de pàgina', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
+            new OA\Parameter(name: 'perPage', in: 'query', description: 'Resultats per pàgina', required: false, schema: new OA\Schema(type: 'integer', default: 20))
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Llista de països',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'status', type: 'string'),
+                        new OA\Property(property: 'data', type: 'object', properties: [
+                            new OA\Property(property: 'items', type: 'array', items: new OA\Items(properties: [
+                                new OA\Property(property: 'id', type: 'string'),
+                                new OA\Property(property: 'pais_ca', type: 'string'),
+                                new OA\Property(property: 'pais_en', type: 'string')
+                            ])),
+                            new OA\Property(property: 'total', type: 'integer'),
+                            new OA\Property(property: 'page', type: 'integer'),
+                            new OA\Property(property: 'perPage', type: 'integer'),
+                            new OA\Property(property: 'pages', type: 'integer'),
+                        ])
+                    ]
+                )
+            )
+        ]
+    )]
     public function index(Request $req): JsonResponse
     {
         $q = $req->query->get('q');
@@ -55,7 +89,39 @@ final class PaisController
         ]);
     }
 
-    #[Route('', methods: ['POST'])]
+     #[Route('', methods: ['POST'])]
+    #[OA\Post(
+        path: '/api/paisos',
+        summary: 'Crear un país',
+        tags: ['Paisos'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                type: 'object',
+                properties: [
+                    new OA\Property(property: 'pais_ca', type: 'string'),
+                    new OA\Property(property: 'pais_en', type: 'string'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'País creat',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'status', type: 'string'),
+                        new OA\Property(property: 'data', type: 'object', properties: [
+                            new OA\Property(property: 'id', type: 'string'),
+                            new OA\Property(property: 'pais_ca', type: 'string'),
+                            new OA\Property(property: 'pais_en', type: 'string'),
+                        ])
+                    ]
+                )
+            )
+        ]
+    )]
     public function create(Request $req): JsonResponse
     {
         $payload = json_decode($req->getContent() ?: '[]', true);
@@ -78,7 +144,33 @@ final class PaisController
         ], 201);
     }
 
-    #[Route('/{id}', methods: ['GET'])]
+     #[Route('/{id}', methods: ['GET'])]
+    #[OA\Get(
+        path: '/api/paisos/{id}',
+        summary: 'Obtenir un país pel seu ID',
+        tags: ['Paisos'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string'))
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Detalls del país',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'status', type: 'string'),
+                        new OA\Property(property: 'data', type: 'object', properties: [
+                            new OA\Property(property: 'id', type: 'string'),
+                            new OA\Property(property: 'pais_ca', type: 'string'),
+                            new OA\Property(property: 'pais_en', type: 'string'),
+                        ])
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'País no trobat')
+        ]
+    )]
     public function show(string $id): JsonResponse
     {
         $pais = $this->getPaisById->execute($id);
@@ -96,7 +188,43 @@ final class PaisController
         ]);
     }
 
-    #[Route('/{id}', methods: ['PUT', 'PATCH'])]
+     #[Route('/{id}', methods: ['PUT', 'PATCH'])]
+    #[OA\Patch(
+        path: '/api/paisos/{id}',
+        summary: 'Actualitzar un país',
+        tags: ['Paisos'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string'))
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                type: 'object',
+                properties: [
+                    new OA\Property(property: 'pais_ca', type: 'string', nullable: true),
+                    new OA\Property(property: 'pais_en', type: 'string', nullable: true),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'País actualitzat',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'status', type: 'string'),
+                        new OA\Property(property: 'data', type: 'object', properties: [
+                            new OA\Property(property: 'id', type: 'string'),
+                            new OA\Property(property: 'pais_ca', type: 'string'),
+                            new OA\Property(property: 'pais_en', type: 'string'),
+                        ])
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'País no trobat')
+        ]
+    )]
     public function update(string $id, Request $req): JsonResponse
     {
         $payload = json_decode($req->getContent() ?: '[]', true);
@@ -122,7 +250,19 @@ final class PaisController
         ]);
     }
 
-    #[Route('/{id}', methods: ['DELETE'])]
+     #[Route('/{id}', methods: ['DELETE'])]
+    #[OA\Delete(
+        path: '/api/paisos/{id}',
+        summary: 'Eliminar un país',
+        tags: ['Paisos'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string'))
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'País eliminat correctament'),
+            new OA\Response(response: 404, description: 'País no trobat')
+        ]
+    )]
     public function delete(string $id): JsonResponse
     {
         $ok = $this->deletePais->execute($id);
