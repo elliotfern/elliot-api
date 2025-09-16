@@ -947,11 +947,6 @@ return [[
                 'name' => [
                     'Infrastructure\\Persistence\\Doctrine\\Entity\\PaisDoctrine',
                 ],
-                'length' => [
-                    1 => 16,
-                    255,
-                    266,
-                ],
                 'id' => [
                     1 => true,
                 ],
@@ -959,7 +954,7 @@ return [[
                     1 => true,
                 ],
                 'type' => [
-                    1 => 'binary',
+                    1 => 'uuid_binary',
                     'string',
                     'string',
                 ],
@@ -972,6 +967,10 @@ return [[
                     1 => 'id',
                     'pais_en',
                     'pais_ca',
+                ],
+                'length' => [
+                    2 => 255,
+                    266,
                 ],
             ],
         ],

@@ -10,11 +10,10 @@ use Ramsey\Uuid\Uuid;
 #[ORM\HasLifecycleCallbacks]
 class PaisDoctrine
 {
-
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: "uuid_binary", unique: true)]
     #[ORM\GeneratedValue(strategy: "NONE")]
-    private string $id;
+    private string $id; // aquí Doctrine guarda string UUID (lo convierte a bytes con UuidBinaryType)
 
     #[ORM\Column(name: 'pais_en', type: 'string', length: 255)]
     private string $paisEn;
@@ -26,22 +25,20 @@ class PaisDoctrine
     public function ensureUuid(): void
     {
         if (empty($this->id)) {
-            $this->id = Uuid::uuid7()->getBytes();
+            // Generamos un string UUID v7
+            $this->id = Uuid::uuid7()->toString();
         }
     }
 
-    // Getters/Setters (solo para Infra)
-    public function getIdBytes(): string
+    public function getId(): string
     {
         return $this->id;
     }
 
-    public function setIdBytes(string $bytes): void
+    public function setId(string $uuid): void
     {
-        // Forzar que nunca se cuele un resource
-        $this->id = (string) $bytes;
+        $this->id = $uuid;
     }
-
 
     public function getPaisEn(): string
     {

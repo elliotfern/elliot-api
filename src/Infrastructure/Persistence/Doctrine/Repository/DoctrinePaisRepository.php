@@ -29,7 +29,7 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
     public function update(Pais $pais): void
     {
         /** @var PaisDoctrine|null $e */
-        $e = $this->em->find(PaisDoctrine::class, $pais->getId()->toBinary());
+        $e = $this->em->find(PaisDoctrine::class, $pais->getId()->toString());
         if (!$e) {
             // Si no existe, lo tratamos como add (o lanzar excepción según tu política)
             $e = PaisDoctrineMapper::toDoctrine($pais);
@@ -44,7 +44,7 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
     public function delete(PaisId $id): void
     {
         /** @var PaisDoctrine|null $e */
-        $e = $this->em->find(PaisDoctrine::class, $id->toBinary());
+        $e = $this->em->find(PaisDoctrine::class, $id->toString());
         if ($e) {
             $this->em->remove($e);
             $this->em->flush();
@@ -54,7 +54,7 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
     public function findById(PaisId $id): ?Pais
     {
         /** @var PaisDoctrine|null $e */
-        $e = $this->em->find(PaisDoctrine::class, $id->toBinary());
+        $e = $this->em->find(PaisDoctrine::class, $id->toString());
         return $e ? PaisDoctrineMapper::toDomain($e) : null;
     }
 

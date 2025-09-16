@@ -21,14 +21,15 @@ final class UuidBinaryType extends Type
             return null;
         }
 
-        // A veces Doctrine devuelve un stream resource
+        // Si es resource, lo convertimos a string binario
         if (is_resource($value)) {
-            $value = stream_get_contents($value);
+            $value = stream_get_contents($value, -1, 0); // fuerza lectura completa
         }
 
+        // Si aún así no es un string válido de 16 bytes → error
         if (!is_string($value) || strlen($value) !== 16) {
             throw new \InvalidArgumentException(
-                "UuidBinaryType: valor inválido en DB, esperaba 16 bytes, recibido: " .
+                "UuidBinaryType: se esperaba 16 bytes, recibido: " .
                     (is_string($value) ? strlen($value) . " bytes" : gettype($value))
             );
         }
