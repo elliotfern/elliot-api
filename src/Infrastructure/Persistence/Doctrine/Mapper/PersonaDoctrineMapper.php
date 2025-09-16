@@ -2,104 +2,95 @@
 
 namespace Infrastructure\Persistence\Doctrine\Mapper;
 
-use Domain\Entity\Persona as PersonaDomain;
-use Domain\Entity\Grup as GrupDomain;
+use Domain\Entity\Persona;
+use Domain\Entity\Grup;
 use Domain\ValueObject\PersonaId;
 use Domain\ValueObject\Slug;
 use Infrastructure\Persistence\Doctrine\Entity\PersonaDoctrineEntity;
 use Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity;
+use Doctrine\ORM\EntityManagerInterface;
 
-final class PersonaDoctrineMapper
+class PersonaDoctrineMapper
 {
     /**
-     * Doctrine -> Dominio
+     * Doctrine → Dominio
      */
-    public static function toDomainEntity(PersonaDoctrineEntity $e): PersonaDomain
+    public static function toDomainEntity(PersonaDoctrineEntity $entity): Persona
     {
-        $persona = new PersonaDomain(
-            new PersonaId($e->getId()),
-            $e->getNom(),
-            $e->getCognoms(),
-            new Slug($e->getSlug()),
-            $e->getSexeId(),
-            $e->getAnyNaixement(),
-            $e->getMesNaixement(),
-            $e->getDiaNaixement(),
-            $e->getAnyDefuncio(),
-            $e->getMesDefuncio(),
-            $e->getDiaDefuncio(),
-            $e->getPaisAutorId(),
-            $e->getCiutatNaixementId(),
-            $e->getCiutatDefuncioId(),
-            $e->getImgId(),
-            $e->getWeb(),
-            $e->getDescripcio(),
-            $e->getCreatedAt() // mantiene created_at del registro
+        $persona = new Persona(
+            new PersonaId($entity->getId()),
+            $entity->getNom(),
+            $entity->getCognoms(),
+            new Slug($entity->getSlug()),
+            $entity->getSexeId(),
+            $entity->getAnyNaixement(),
+            $entity->getMesNaixement(),
+            $entity->getDiaNaixement(),
+            $entity->getAnyDefuncio(),
+            $entity->getMesDefuncio(),
+            $entity->getDiaDefuncio(),
+            $entity->getPaisAutorId(),
+            $entity->getCiutatNaixementId(),
+            $entity->getCiutatDefuncioId(),
+            $entity->getImgId(),
+            $entity->getWeb(),
+            $entity->getDescripcio(),
+            $entity->getCreatedAt()
         );
 
-        // Mapear grupos (todos)
-        foreach ($e->getGrups() as $g) {
-            /** @var GrupDoctrineEntity $g */
+        foreach ($entity->getGrups() as $grupDoctrine) {
             $persona->assignGrup(
-                new GrupDomain(
-                    $g->getId(),
-                    $g->getNomCa(),
-                    $g->getNomEs(),
-                    $g->getNomEn(),
-                    $g->getNomIt(),
-                    $g->getNomFr()
+                new Grup(
+                    (string) $grupDoctrine->getId(),
+                    $grupDoctrine->getNomCa(),
+                    $grupDoctrine->getNomEs(),
+                    $grupDoctrine->getNomEn(),
+                    $grupDoctrine->getNomIt(),
+                    $grupDoctrine->getNomFr()
                 )
             );
         }
-
-        // Si quieres, puedes “reflejar” el updatedAt en el dominio si lo necesitas:
-        // $persona->setDateModifiedFromInfra($e->getUpdatedAt());  <-- solo si tienes método
 
         return $persona;
     }
 
     /**
-     * Dominio -> Doctrine
-     *
-     * @param PersonaDomain $persona  Entidad de dominio
-     * @param PersonaDoctrineEntity|null $existing  Entidad Doctrine existente (si estás actualizando)
-     * @param GrupDoctrineEntity[] $grupEntities   Grupos (Doctrine) ya cargados y gestionados por EM
+     * Dominio → Doctrine
      */
-    public static function toDoctrineEntity(
-        PersonaDomain $persona,
-        ?PersonaDoctrineEntity $existing = null,
-        array $grupEntities = []
-    ): PersonaDoctrineEntity {
+    public static function toDoctrineEntity(Persona $domain, ?PersonaDoctrineEntity $existing = null, ?EntityManagerInterface $em = null): PersonaDoctrineEntity
+    {
         $entity = $existing ?? new PersonaDoctrineEntity();
 
-        // ID: en tu Doctrine entity el id NO es generado, así que setéalo
-        $entity->setId((string)$persona->getId());
+        $entity->setId($domain->getId()->value());
+        $entity->setNom($domain->getNom());
+        $entity->setCognoms($domain->getCognoms());
+        $entity->setSlug($domain->getSlug()->value());
+        $entity->setSexeId($domain->getSexeId());
+        $entity->setAnyNaixement($domain->getAnyNaixement());
+        $entity->setMesNaixement($domain->getMesNaixement());
+        $entity->setDiaNaixement($domain->getDiaNaixement());
+        $entity->setAnyDefuncio($domain->getAnyDefuncio());
+        $entity->setMesDefuncio($domain->getMesDefuncio());
+        $entity->setDiaDefuncio($domain->getDiaDefuncio());
+        $entity->setPaisAutorId($domain->getPaisAutorId());
+        $entity->setCiutatNaixementId($domain->getCiutatNaixementId());
+        $entity->setCiutatDefuncioId($domain->getCiutatDefuncioId());
+        $entity->setImgId($domain->getImgId());
+        $entity->setWeb($domain->getWeb());
+        $entity->setDescripcio($domain->getDescripcio());
+        $entity->setCreatedAt($domain->getDateCreated());
+        $entity->setUpdatedAt($domain->getDateModified());
 
-        $entity
-            ->setNom($persona->getNom())
-            ->setCognoms($persona->getCognoms())
-            ->setSlug($persona->getSlug()->value())
-            ->setSexeId($persona->getSexeId())
-            ->setAnyNaixement($persona->getAnyNaixement())
-            ->setMesNaixement($persona->getMesNaixement())
-            ->setDiaNaixement($persona->getDiaNaixement())
-            ->setAnyDefuncio($persona->getAnyDefuncio())
-            ->setMesDefuncio($persona->getMesDefuncio())
-            ->setDiaDefuncio($persona->getDiaDefuncio())
-            ->setPaisAutorId($persona->getPaisAutorId())
-            ->setCiutatNaixementId($persona->getCiutatNaixementId())
-            ->setCiutatDefuncioId($persona->getCiutatDefuncioId())
-            ->setImgId($persona->getImgId())
-            ->setWeb($persona->getWeb())
-            ->setDescripcio($persona->getDescripcio())
-            ->setCreatedAt($persona->getDateCreated())
-            ->setUpdatedAt($persona->getDateModified()); // puede ser null
-
-        // Reemplazo completo de grupos en Doctrine (tabla puente)
+        // --- reemplazo completo de grupos ---
         $entity->getGrups()->clear();
-        foreach ($grupEntities as $gr) {
-            // $gr es un GrupDoctrineEntity gestionado por el EM
-            $entity->addGrup($gr);
+
+        foreach ($domain->getGrups() as $grupDomain) {
+            if ($em) {
+                $grupDoctrine = $em->getRepository(GrupDoctrineEntity::class)->find($grupDomain->getId());
+                if ($grupDoctrine) {
+                    $entity->addGrup($grupDoctrine);
+                }
+            }
         }
 
         return $entity;

@@ -24,27 +24,20 @@ class DoctrinePersonaRepository implements PersonaRepositoryInterface
 
     public function save(Persona $persona): void
     {
-        // --- 1) Buscar si ya existe
+        // Buscar existente
         $existing = $this->em->getRepository(PersonaDoctrineEntity::class)
-            ->find((string) $persona->getId());
+            ->find($persona->getId()->value());
 
-        // --- 2) Resolver grupos Doctrine (por id)
-        $grupIds = array_map(fn($g) => $g->getId(), $persona->getGrups());
-        $grupEntities = [];
-        if (!empty($grupIds)) {
-            $grupEntities = $this->em->getRepository(\Infrastructure\Persistence\Doctrine\Entity\GrupDoctrineEntity::class)
-                ->createQueryBuilder('g')
-                ->where('g.id IN (:ids)')
-                ->setParameter('ids', $grupIds)
-                ->getQuery()
-                ->getResult();
+        if ($existing) {
+            // Update
+            PersonaDoctrineMapper::toDoctrineEntity($persona, $existing, $this->em);
+            $this->em->persist($existing);
+        } else {
+            // Insert
+            $entity = PersonaDoctrineMapper::toDoctrineEntity($persona, null, $this->em);
+            $this->em->persist($entity);
         }
 
-        // --- 3) Mapear dominio → Doctrine entity (con grupos)
-        $entity = PersonaDoctrineMapper::toDoctrineEntity($persona, $existing, $grupEntities);
-
-        // --- 4) Persistir
-        $this->em->persist($entity);
         $this->em->flush();
     }
 

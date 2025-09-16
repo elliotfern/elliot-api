@@ -24,7 +24,25 @@ class CreatePersonaController
                 ], 400);
             }
 
-            $dto = CreatePersonaRequestDto::fromArray($data);
+            $dto = new CreatePersonaRequestDto(
+                $data['nom'],
+                $data['cognoms'] ?? null,
+                $data['slug'],
+                $data['sexeId'] ?? null,
+                $data['anyNaixement'] ?? null,
+                $data['mesNaixement'] ?? null,
+                $data['diaNaixement'] ?? null,
+                $data['anyDefuncio'] ?? null,
+                $data['mesDefuncio'] ?? null,
+                $data['diaDefuncio'] ?? null,
+                $data['paisAutorId'] ?? null,
+                $data['ciutatNaixementId'] ?? null,
+                $data['ciutatDefuncioId'] ?? null,
+                $data['imgId'] ?? null,
+                $data['web'] ?? null,
+                $data['descripcio'] ?? null,
+                $data['grupIds'] ?? []
+            );
 
             $persona = $this->useCase->execute($dto);
 

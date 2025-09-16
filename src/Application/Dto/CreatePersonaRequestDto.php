@@ -7,6 +7,7 @@ class CreatePersonaRequestDto
     public string $nom;
     public ?string $cognoms;
     public string $slug;
+
     public ?int $sexeId;
     public ?int $anyNaixement;
     public ?int $mesNaixement;
@@ -14,108 +15,65 @@ class CreatePersonaRequestDto
     public ?int $anyDefuncio;
     public ?int $mesDefuncio;
     public ?int $diaDefuncio;
+
     public ?int $paisAutorId;
     public ?int $ciutatNaixementId;
     public ?int $ciutatDefuncioId;
     public ?int $imgId;
+
     public ?string $web;
     public ?string $descripcio;
+
+    /** @var string[] UUIDs de grups a asignar (reemplazo completo) */
+    public array $grupIds;
 
     public function __construct(
         string $nom,
         ?string $cognoms,
         string $slug,
-        ?int $sexeId,
-        ?int $anyNaixement,
-        ?int $mesNaixement,
-        ?int $diaNaixement,
-        ?int $anyDefuncio,
-        ?int $mesDefuncio,
-        ?int $diaDefuncio,
-        ?int $paisAutorId,
-        ?int $ciutatNaixementId,
-        ?int $ciutatDefuncioId,
-        ?int $imgId,
-        ?string $web,
-        ?string $descripcio
+        mixed $sexeId = null,
+        mixed $anyNaixement = null,
+        mixed $mesNaixement = null,
+        mixed $diaNaixement = null,
+        mixed $anyDefuncio = null,
+        mixed $mesDefuncio = null,
+        mixed $diaDefuncio = null,
+        mixed $paisAutorId = null,
+        mixed $ciutatNaixementId = null,
+        mixed $ciutatDefuncioId = null,
+        mixed $imgId = null,
+        ?string $web = null,
+        ?string $descripcio = null,
+        array $grupIds = []
     ) {
         $this->nom = $nom;
         $this->cognoms = $cognoms;
         $this->slug = $slug;
-        $this->sexeId = $sexeId;
-        $this->anyNaixement = $anyNaixement;
-        $this->mesNaixement = $mesNaixement;
-        $this->diaNaixement = $diaNaixement;
-        $this->anyDefuncio = $anyDefuncio;
-        $this->mesDefuncio = $mesDefuncio;
-        $this->diaDefuncio = $diaDefuncio;
-        $this->paisAutorId = $paisAutorId;
-        $this->ciutatNaixementId = $ciutatNaixementId;
-        $this->ciutatDefuncioId = $ciutatDefuncioId;
-        $this->imgId = $imgId;
+
+        $this->sexeId = $this->normalizeInt($sexeId);
+        $this->anyNaixement = $this->normalizeInt($anyNaixement);
+        $this->mesNaixement = $this->normalizeInt($mesNaixement);
+        $this->diaNaixement = $this->normalizeInt($diaNaixement);
+        $this->anyDefuncio = $this->normalizeInt($anyDefuncio);
+        $this->mesDefuncio = $this->normalizeInt($mesDefuncio);
+        $this->diaDefuncio = $this->normalizeInt($diaDefuncio);
+
+        $this->paisAutorId = $this->normalizeInt($paisAutorId);
+        $this->ciutatNaixementId = $this->normalizeInt($ciutatNaixementId);
+        $this->ciutatDefuncioId = $this->normalizeInt($ciutatDefuncioId);
+        $this->imgId = $this->normalizeInt($imgId);
+
         $this->web = $web;
         $this->descripcio = $descripcio;
+
+        // Aseguramos array plano de strings
+        $this->grupIds = array_values(array_map('strval', $grupIds));
     }
 
-    public static function fromArray(array $data): self
+    private function normalizeInt(mixed $value): ?int
     {
-        if (!isset($data['nom'], $data['slug'])) {
-            throw new \InvalidArgumentException("Els camps 'nom' i 'slug' són obligatoris.");
-        }
-
-        $nom      = trim((string)$data['nom']);
-        $cognoms  = array_key_exists('cognoms', $data) ? self::nullIfEmpty($data['cognoms']) : null;
-        $slug     = trim((string)$data['slug']);
-
-        $sexeId             = self::intOrNull($data['sexeId']            ?? null);
-        $anyNaixement       = self::intOrNull($data['anyNaixement']      ?? null);
-        $mesNaixement       = self::intOrNull($data['mesNaixement']      ?? null);
-        $diaNaixement       = self::intOrNull($data['diaNaixement']      ?? null);
-        $anyDefuncio        = self::intOrNull($data['anyDefuncio']       ?? null);
-        $mesDefuncio        = self::intOrNull($data['mesDefuncio']       ?? null);
-        $diaDefuncio        = self::intOrNull($data['diaDefuncio']       ?? null);
-        $paisAutorId        = self::intOrNull($data['paisAutorId']       ?? null);
-        $ciutatNaixementId  = self::intOrNull($data['ciutatNaixementId'] ?? null);
-        $ciutatDefuncioId   = self::intOrNull($data['ciutatDefuncioId']  ?? null);
-        $imgId              = self::intOrNull($data['imgId']             ?? null);
-        $web                = array_key_exists('web', $data) ? self::nullIfEmpty($data['web']) : null;
-        $descripcio         = array_key_exists('descripcio', $data) ? self::nullIfEmpty($data['descripcio']) : null;
-
-        return new self(
-            $nom,
-            $cognoms,
-            $slug,
-            $sexeId,
-            $anyNaixement,
-            $mesNaixement,
-            $diaNaixement,
-            $anyDefuncio,
-            $mesDefuncio,
-            $diaDefuncio,
-            $paisAutorId,
-            $ciutatNaixementId,
-            $ciutatDefuncioId,
-            $imgId,
-            $web,
-            $descripcio
-        );
-    }
-
-    private static function intOrNull($value): ?int
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-        if (is_numeric($value)) {
-            return (int) $value;
-        }
-        throw new \InvalidArgumentException('Valor numèric invàlid: ' . print_r($value, true));
-    }
-
-    private static function nullIfEmpty($value): ?string
-    {
-        if ($value === null) return null;
-        $v = is_string($value) ? trim($value) : (string)$value;
-        return $v === '' ? null : $v;
+        return ($value === null || $value === '' || !is_numeric($value))
+            ? null
+            : (int) $value;
     }
 }

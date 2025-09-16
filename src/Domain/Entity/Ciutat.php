@@ -2,7 +2,7 @@
 
 namespace Domain\Entity;
 
-class City
+class Ciutat
 {
     public function __construct(private int $id, private string $name) {}
 

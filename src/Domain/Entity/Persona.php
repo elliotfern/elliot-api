@@ -176,6 +176,12 @@ class Persona
         $this->touch();
     }
 
+    public function clearGrups(): void
+    {
+        $this->grups = [];
+        $this->touch();
+    }
+
     public function removeGrup(string $grupId): void
     {
         $this->grups = array_filter(
