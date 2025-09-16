@@ -1,4 +1,5 @@
 <?php
+
 namespace Infrastructure\Persistence\Doctrine\Type;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -9,21 +10,38 @@ final class UuidBinaryType extends Type
 {
     public const NAME = 'uuid_binary';
 
-    public function getSQLDeclaration(array $fieldDeclaration, AbstractPlatform $platform)
+    public function getSQLDeclaration(array $fieldDeclaration, AbstractPlatform $platform): string
     {
         return 'BINARY(16)';
     }
 
-    public function convertToPHPValue($value, AbstractPlatform $platform)
+    public function convertToPHPValue($value, AbstractPlatform $platform): ?string
     {
-        if ($value === null || $value === '') return null;
-        // DB -> PHP (string UUID)
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        // A veces Doctrine devuelve un stream resource
+        if (is_resource($value)) {
+            $value = stream_get_contents($value);
+        }
+
+        if (!is_string($value) || strlen($value) !== 16) {
+            throw new \InvalidArgumentException(
+                "UuidBinaryType: valor inválido en DB, esperaba 16 bytes, recibido: " .
+                    (is_string($value) ? strlen($value) . " bytes" : gettype($value))
+            );
+        }
+
         return Uuid::fromBytes($value)->toString();
     }
 
-    public function convertToDatabaseValue($value, AbstractPlatform $platform)
+    public function convertToDatabaseValue($value, AbstractPlatform $platform): ?string
     {
-        if ($value === null || $value === '') return null;
+        if ($value === null || $value === '') {
+            return null;
+        }
+
         // PHP (string UUID) -> DB (bytes)
         return Uuid::fromString($value)->getBytes();
     }
