@@ -11,9 +11,9 @@ use Application\UseCase\Pais\UpdatePais;
 use Application\UseCase\Pais\DeletePais;
 use Application\UseCase\Pais\GetPaisById;
 use Application\UseCase\Pais\ListPaisos;
-use Application\DTO\Pais\CreatePaisInput;
-use Application\DTO\Pais\UpdatePaisInput;
-use Application\DTO\Pais\ListPaisosQuery;
+use Application\Dto\Pais\CreatePaisInput;
+use Application\Dto\Pais\UpdatePaisInput;
+use Application\Dto\Pais\ListPaisosQuery;
 
 #[Route('/api/paisos')]
 final class PaisController
