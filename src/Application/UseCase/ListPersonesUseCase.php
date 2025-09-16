@@ -4,13 +4,13 @@ namespace Application\UseCase;
 
 use Application\Dto\PersonaSummaryDto;
 use Domain\Repository\PersonaRepositoryInterface;
-use Domain\Repository\CountryRepositoryInterface;
+use Domain\Repository\PaisRepositoryInterface;
 
 class ListPersonesUseCase
 {
     public function __construct(
         private PersonaRepositoryInterface $personaRepository,
-        private CountryRepositoryInterface $countryRepository
+        private PaisRepositoryInterface $countryRepository
     ) {}
 
     /**

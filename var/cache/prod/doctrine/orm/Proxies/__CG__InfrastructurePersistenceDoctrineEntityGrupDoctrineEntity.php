@@ -28,14 +28,14 @@ class GrupDoctrineEntity extends \Infrastructure\Persistence\Doctrine\Entity\Gru
         "\0".parent::class."\0".'nom_es' => [parent::class, 'nom_es', null, 16],
         "\0".parent::class."\0".'nom_fr' => [parent::class, 'nom_fr', null, 16],
         "\0".parent::class."\0".'nom_it' => [parent::class, 'nom_it', null, 16],
-        "\0".parent::class."\0".'personas' => [parent::class, 'personas', null, 16],
+        "\0".parent::class."\0".'persones' => [parent::class, 'persones', null, 16],
         'id' => [parent::class, 'id', null, 16],
         'nom_ca' => [parent::class, 'nom_ca', null, 16],
         'nom_en' => [parent::class, 'nom_en', null, 16],
         'nom_es' => [parent::class, 'nom_es', null, 16],
         'nom_fr' => [parent::class, 'nom_fr', null, 16],
         'nom_it' => [parent::class, 'nom_it', null, 16],
-        'personas' => [parent::class, 'personas', null, 16],
+        'persones' => [parent::class, 'persones', null, 16],
     ];
 
     public function __isInitialized(): bool

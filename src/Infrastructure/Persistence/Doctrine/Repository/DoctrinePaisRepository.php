@@ -10,7 +10,7 @@ use Domain\ValueObject\PaisId;
 use Infrastructure\Persistence\Doctrine\Entity\PaisDoctrine;
 use Infrastructure\Persistence\Doctrine\Mapper\PaisDoctrineMapper;
 
-final class PaisDoctrineRepository implements PaisRepositoryInterface
+final class DoctrinePaisRepository implements PaisRepositoryInterface
 {
     public function __construct(private EntityManagerInterface $em) {}
 

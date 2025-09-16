@@ -7,11 +7,11 @@ return [[
 'Infrastructure__Persistence__Doctrine__Entity__PersonaDoctrineEntity__CLASSMETADATA__' => 0,
 'Infrastructure__Persistence__Doctrine__Entity__GrupDoctrineEntity__CLASSMETADATA__' => 1,
 'Infrastructure__Persistence__Doctrine__Entity__UserDoctrineEntity__CLASSMETADATA__' => 2,
-'Infrastructure__Persistence__Doctrine__Entity__CountryDoctrine__CLASSMETADATA__' => 3,
-'Infrastructure__Persistence__Doctrine__Entity__CityDoctrine__CLASSMETADATA__' => 4,
-'Infrastructure__Persistence__Doctrine__Entity__ImageDoctrine__CLASSMETADATA__' => 5,
-'Infrastructure__Persistence__Doctrine__Entity__GenderDoctrine__CLASSMETADATA__' => 6,
-'Infrastructure__Persistence__Doctrine__Entity__MovimentDoctrine__CLASSMETADATA__' => 7,
+'Infrastructure__Persistence__Doctrine__Entity__CityDoctrine__CLASSMETADATA__' => 3,
+'Infrastructure__Persistence__Doctrine__Entity__ImageDoctrine__CLASSMETADATA__' => 4,
+'Infrastructure__Persistence__Doctrine__Entity__GenderDoctrine__CLASSMETADATA__' => 5,
+'Infrastructure__Persistence__Doctrine__Entity__MovimentDoctrine__CLASSMETADATA__' => 6,
+'Infrastructure__Persistence__Doctrine__Entity__PaisDoctrine__CLASSMETADATA__' => 7,
 
 ], [
 
@@ -160,17 +160,17 @@ return [[
                     'string',
                     'string',
                     'string',
-                    'integer',
                     'smallint',
-                    'tinyint',
-                    'tinyint',
                     'smallint',
-                    'tinyint',
-                    'tinyint',
-                    'integer',
-                    'integer',
-                    'integer',
-                    'integer',
+                    'smallint',
+                    'smallint',
+                    'smallint',
+                    'smallint',
+                    'smallint',
+                    'smallint',
+                    'smallint',
+                    'smallint',
+                    'smallint',
                     'string',
                     'text',
                     'datetime_immutable',
@@ -374,7 +374,7 @@ return [[
                 ],
                 'associationMappings' => [
                     [
-                        'personas' => $o[7],
+                        'persones' => $o[7],
                     ],
                 ],
                 'idGenerator' => [
@@ -438,7 +438,7 @@ return [[
             ],
             'Doctrine\\ORM\\Mapping\\AssociationMapping' => [
                 'fieldName' => [
-                    7 => 'personas',
+                    7 => 'persones',
                 ],
                 'targetEntity' => [
                     7 => 'Infrastructure\\Persistence\\Doctrine\\Entity\\PersonaDoctrineEntity',
@@ -588,84 +588,6 @@ return [[
                     'Infrastructure\\Persistence\\Doctrine\\Entity',
                 ],
                 'rootEntityName' => [
-                    'Infrastructure\\Persistence\\Doctrine\\Entity\\CountryDoctrine',
-                ],
-                'identifier' => [
-                    [
-                        'id',
-                    ],
-                ],
-                'generatorType' => [
-                    4,
-                ],
-                'fieldMappings' => [
-                    [
-                        'id' => $o[1],
-                        'paisCat' => $o[2],
-                    ],
-                ],
-                'fieldNames' => [
-                    [
-                        'id' => 'id',
-                        'pais_cat' => 'paisCat',
-                    ],
-                ],
-                'columnNames' => [
-                    [
-                        'id' => 'id',
-                        'paisCat' => 'pais_cat',
-                    ],
-                ],
-                'table' => [
-                    [
-                        'name' => 'db_countries',
-                    ],
-                ],
-                'idGenerator' => [
-                    $o[3],
-                ],
-                'name' => [
-                    'Infrastructure\\Persistence\\Doctrine\\Entity\\CountryDoctrine',
-                ],
-                'id' => [
-                    1 => true,
-                ],
-                'type' => [
-                    1 => 'integer',
-                    'string',
-                ],
-                'fieldName' => [
-                    1 => 'id',
-                    'paisCat',
-                ],
-                'columnName' => [
-                    1 => 'id',
-                    'pais_cat',
-                ],
-                'length' => [
-                    2 => 255,
-                ],
-            ],
-        ],
-        $o[0],
-        []
-    );
-},
-4 => static function () {
-    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
-        $o = [
-            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
-            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
-            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
-            clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
-        ],
-        null,
-        [
-            'stdClass' => [
-                'namespace' => [
-                    'Infrastructure\\Persistence\\Doctrine\\Entity',
-                ],
-                'rootEntityName' => [
                     'Infrastructure\\Persistence\\Doctrine\\Entity\\CityDoctrine',
                 ],
                 'identifier' => [
@@ -729,7 +651,7 @@ return [[
         []
     );
 },
-5 => static function () {
+4 => static function () {
     return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
         $o = [
             clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
@@ -807,7 +729,7 @@ return [[
         []
     );
 },
-6 => static function () {
+5 => static function () {
     return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
         $o = [
             clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
@@ -885,7 +807,7 @@ return [[
         []
     );
 },
-7 => static function () {
+6 => static function () {
     return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
         $o = [
             clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
@@ -956,6 +878,100 @@ return [[
                 ],
                 'length' => [
                     2 => 255,
+                ],
+            ],
+        ],
+        $o[0],
+        []
+    );
+},
+7 => static function () {
+    return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+        $o = [
+            clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+            clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone ($p['Doctrine\\ORM\\Id\\AssignedGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\AssignedGenerator')),
+        ],
+        null,
+        [
+            'stdClass' => [
+                'namespace' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity',
+                ],
+                'rootEntityName' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\PaisDoctrine',
+                ],
+                'identifier' => [
+                    [
+                        'id',
+                    ],
+                ],
+                'fieldMappings' => [
+                    [
+                        'id' => $o[1],
+                        'paisEn' => $o[2],
+                        'paisCa' => $o[3],
+                    ],
+                ],
+                'fieldNames' => [
+                    [
+                        'id' => 'id',
+                        'pais_en' => 'paisEn',
+                        'pais_ca' => 'paisCa',
+                    ],
+                ],
+                'columnNames' => [
+                    [
+                        'id' => 'id',
+                        'paisEn' => 'pais_en',
+                        'paisCa' => 'pais_ca',
+                    ],
+                ],
+                'table' => [
+                    [
+                        'name' => 'db_geo_paisos',
+                    ],
+                ],
+                'lifecycleCallbacks' => [
+                    [
+                        'prePersist' => [
+                            'ensureUuid',
+                        ],
+                    ],
+                ],
+                'idGenerator' => [
+                    $o[4],
+                ],
+                'name' => [
+                    'Infrastructure\\Persistence\\Doctrine\\Entity\\PaisDoctrine',
+                ],
+                'length' => [
+                    1 => 16,
+                    255,
+                    266,
+                ],
+                'id' => [
+                    1 => true,
+                ],
+                'unique' => [
+                    1 => true,
+                ],
+                'type' => [
+                    1 => 'binary',
+                    'string',
+                    'string',
+                ],
+                'fieldName' => [
+                    1 => 'id',
+                    'paisEn',
+                    'paisCa',
+                ],
+                'columnName' => [
+                    1 => 'id',
+                    'pais_en',
+                    'pais_ca',
                 ],
             ],
         ],

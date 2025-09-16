@@ -61,12 +61,19 @@ services:
     # Aliases (interfaces → implementaciones)
     Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
     Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
-    Application\Service\PasswordHasherInterface: '@Infrastructure\Service\NativePasswordHasher'
+    Application\Service\PasswordHasherInterface:
+        '@Infrastructure\Service\NativePasswordHasher'
 
+        # --- PersonaRepository
     Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
+
     Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
-    Domain\Repository\UserRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'
-    Domain\Repository\CountryRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineCountryRepository'
+    Domain\Repository\UserRepositoryInterface:
+        '@Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'
+
+        # --- PaisRepository
+    Domain\Repository\PaisRepositoryInterface:
+        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository
 
     # --- CityRepository
     Domain\Repository\CityRepositoryInterface:

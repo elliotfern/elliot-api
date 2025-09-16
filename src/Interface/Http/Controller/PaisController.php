@@ -1,6 +1,6 @@
 <?php
 
-namespace Infrastructure\Symfony\Controller;
+namespace Interface\Http\Controller;
 
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;

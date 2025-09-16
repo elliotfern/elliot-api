@@ -4,7 +4,7 @@ namespace Application\UseCase;
 
 use Application\Dto\PersonaDetailDto;
 use Domain\Repository\PersonaRepositoryInterface;
-use Domain\Repository\CountryRepositoryInterface;
+use Domain\Repository\PaisRepositoryInterface;
 use Domain\Repository\CityRepositoryInterface;
 use Domain\Repository\GenderRepositoryInterface;
 use Domain\Repository\ImageRepositoryInterface;
@@ -14,7 +14,7 @@ class GetPersonaDetailUseCase
 {
     public function __construct(
         private PersonaRepositoryInterface $personaRepository,
-        private CountryRepositoryInterface $countryRepository,
+        private PaisRepositoryInterface $countryRepository,
         private CityRepositoryInterface $cityRepository,
         private GenderRepositoryInterface $genderRepository,
         private ImageRepositoryInterface $imageRepository,
