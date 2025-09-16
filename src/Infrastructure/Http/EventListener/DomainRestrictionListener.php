@@ -13,9 +13,15 @@ class DomainRestrictionListener
     public function onKernelRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
+        $path = $request->getPathInfo();
 
         // Solo aplicar la lógica a rutas que empiezan con /api
         if (!str_starts_with($request->getPathInfo(), '/api')) {
+            return;
+        }
+
+        // ⚠️ Excluir la doc OpenAPI (/api/doc, /api/doc.json, /api/doc.yaml)
+        if (preg_match('#^/api/doc#', $path)) {
             return;
         }
 
