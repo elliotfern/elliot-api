@@ -1,6 +1,6 @@
 <?php
 
-namespace Application\DTO\Pais;
+namespace Application\Dto\Pais;
 
 final class UpdatePaisInput
 {
