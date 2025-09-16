@@ -4,7 +4,7 @@ namespace Application\UseCase\Pais;
 
 use Domain\Repository\PaisRepositoryInterface;
 use Domain\ValueObject\PaisId;
-use Application\DTO\Pais\UpdatePaisInput;
+use Application\Dto\Pais\UpdatePaisInput;
 use Domain\Entity\Pais;
 
 final class UpdatePais

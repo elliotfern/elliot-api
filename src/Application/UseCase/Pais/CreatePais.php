@@ -5,7 +5,7 @@ namespace Application\UseCase\Pais;
 use Domain\Repository\PaisRepositoryInterface;
 use Domain\Entity\Pais;
 use Domain\ValueObject\PaisId;
-use Application\DTO\Pais\CreatePaisInput;
+use Application\Dto\Pais\CreatePaisInput;
 
 final class CreatePais
 {

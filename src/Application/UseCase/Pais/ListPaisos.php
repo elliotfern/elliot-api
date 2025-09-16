@@ -3,7 +3,7 @@
 namespace Application\UseCase\Pais;
 
 use Domain\Repository\PaisRepositoryInterface;
-use Application\DTO\Pais\ListPaisosQuery;
+use Application\Dto\Pais\ListPaisosQuery;
 
 final class ListPaisos
 {
