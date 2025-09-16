@@ -15,6 +15,7 @@ use Application\UseCase\Pais\ListPaisos;
 use Application\Dto\Pais\CreatePaisInput;
 use Application\Dto\Pais\UpdatePaisInput;
 use Application\Dto\Pais\ListPaisosQuery;
+use Infrastructure\Http\ApiResponse;
 
 #[Route('/api/paisos')]
 final class PaisController
@@ -63,33 +64,33 @@ final class PaisController
     )]
     public function index(Request $req): JsonResponse
     {
-        $q = $req->query->get('q');
-        $page = (int)($req->query->get('page', 1));
-        $perPage = (int)($req->query->get('perPage', 20));
+        try {
+            $q = $req->query->get('q');
+            $page = (int)($req->query->get('page', 1));
+            $perPage = (int)($req->query->get('perPage', 20));
 
-        $result = $this->listPaisos->execute(new ListPaisosQuery($q, $page, $perPage));
+            $result = $this->listPaisos->execute(new ListPaisosQuery($q, $page, $perPage));
 
-        $items = array_map(function ($p) {
-            return [
+            $items = array_map(fn($p) => [
                 'id' => $p->getId()->toString(),
                 'pais_ca' => $p->getNomCa(),
                 'pais_en' => $p->getNomEn(),
-            ];
-        }, $result['items']);
+            ], $result['items']);
 
-        return new JsonResponse([
-            'status' => 'success',
-            'data' => [
+            return ApiResponse::success('Llista de països obtinguda correctament.', [
                 'items' => $items,
                 'total' => $result['total'],
                 'page' => $result['page'],
                 'perPage' => $result['perPage'],
                 'pages' => $result['pages'],
-            ],
-        ]);
+            ]);
+        } catch (\Throwable $e) {
+            return ApiResponse::error('No s\'ha pogut obtenir la llista de països.', [$e->getMessage()], 500);
+        }
     }
 
-     #[Route('', methods: ['POST'])]
+
+    #[Route('', methods: ['POST'])]
     #[OA\Post(
         path: '/api/paisos',
         summary: 'Crear un país',
@@ -124,27 +125,28 @@ final class PaisController
     )]
     public function create(Request $req): JsonResponse
     {
-        $payload = json_decode($req->getContent() ?: '[]', true);
-        $paisCa = trim((string)($payload['pais_ca'] ?? ''));
-        $paisEn = trim((string)($payload['pais_en'] ?? ''));
+        try {
+            $payload = json_decode($req->getContent() ?: '[]', true);
+            $paisCa = trim((string)($payload['pais_ca'] ?? ''));
+            $paisEn = trim((string)($payload['pais_en'] ?? ''));
 
-        if ($paisCa === '' || $paisEn === '') {
-            return new JsonResponse(['status' => 'error', 'message' => 'pais_ca i pais_en són obligatoris'], 422);
-        }
+            if ($paisCa === '' || $paisEn === '') {
+                return ApiResponse::error('pais_ca i pais_en són obligatoris.', [], 422);
+            }
 
-        $pais = $this->createPais->execute(new CreatePaisInput($paisCa, $paisEn));
+            $pais = $this->createPais->execute(new CreatePaisInput($paisCa, $paisEn));
 
-        return new JsonResponse([
-            'status' => 'success',
-            'data' => [
+            return ApiResponse::success('País creat correctament.', [
                 'id' => $pais->getId()->toString(),
                 'pais_ca' => $pais->getNomCa(),
                 'pais_en' => $pais->getNomEn(),
-            ],
-        ], 201);
+            ], 201);
+        } catch (\Throwable $e) {
+            return ApiResponse::error('No s\'ha pogut crear el país.', [$e->getMessage()], 500);
+        }
     }
 
-     #[Route('/{id}', methods: ['GET'])]
+    #[Route('/{id}', methods: ['GET'])]
     #[OA\Get(
         path: '/api/paisos/{id}',
         summary: 'Obtenir un país pel seu ID',
@@ -173,22 +175,23 @@ final class PaisController
     )]
     public function show(string $id): JsonResponse
     {
-        $pais = $this->getPaisById->execute($id);
-        if (!$pais) {
-            return new JsonResponse(['status' => 'error', 'message' => 'Not found'], 404);
-        }
+        try {
+            $pais = $this->getPaisById->execute($id);
+            if (!$pais) {
+                return ApiResponse::error('País no trobat.', [], 404);
+            }
 
-        return new JsonResponse([
-            'status' => 'success',
-            'data' => [
+            return ApiResponse::success('País obtingut correctament.', [
                 'id' => $pais->getId()->toString(),
                 'pais_ca' => $pais->getNomCa(),
                 'pais_en' => $pais->getNomEn(),
-            ],
-        ]);
+            ]);
+        } catch (\Throwable $e) {
+            return ApiResponse::error('No s\'ha pogut obtenir el país.', [$e->getMessage()], 500);
+        }
     }
 
-     #[Route('/{id}', methods: ['PUT', 'PATCH'])]
+    #[Route('/{id}', methods: ['PUT', 'PATCH'])]
     #[OA\Patch(
         path: '/api/paisos/{id}',
         summary: 'Actualitzar un país',
@@ -227,30 +230,31 @@ final class PaisController
     )]
     public function update(string $id, Request $req): JsonResponse
     {
-        $payload = json_decode($req->getContent() ?: '[]', true);
-        $nomCa = array_key_exists('pais_ca', $payload) ? (string)$payload['pais_ca'] : null;
-        $nomEn = array_key_exists('pais_en', $payload) ? (string)$payload['pais_en'] : null;
+        try {
+            $payload = json_decode($req->getContent() ?: '[]', true);
+            $nomCa = array_key_exists('pais_ca', $payload) ? (string)$payload['pais_ca'] : null;
+            $nomEn = array_key_exists('pais_en', $payload) ? (string)$payload['pais_en'] : null;
 
-        if ($nomCa === null && $nomEn === null) {
-            return new JsonResponse(['status' => 'error', 'message' => 'Nada que actualizar'], 400);
-        }
+            if ($nomCa === null && $nomEn === null) {
+                return ApiResponse::error('Cal indicar algun camp a actualitzar.', [], 400);
+            }
 
-        $pais = $this->updatePais->execute(new UpdatePaisInput($id, $nomCa, $nomEn));
-        if (!$pais) {
-            return new JsonResponse(['status' => 'error', 'message' => 'Not found'], 404);
-        }
+            $pais = $this->updatePais->execute(new UpdatePaisInput($id, $nomCa, $nomEn));
+            if (!$pais) {
+                return ApiResponse::error('País no trobat.', [], 404);
+            }
 
-        return new JsonResponse([
-            'status' => 'success',
-            'data' => [
+            return ApiResponse::success('País actualitzat correctament.', [
                 'id' => $pais->getId()->toString(),
                 'pais_ca' => $pais->getNomCa(),
                 'pais_en' => $pais->getNomEn(),
-            ],
-        ]);
+            ]);
+        } catch (\Throwable $e) {
+            return ApiResponse::error('No s\'ha pogut actualitzar el país.', [$e->getMessage()], 500);
+        }
     }
 
-     #[Route('/{id}', methods: ['DELETE'])]
+    #[Route('/{id}', methods: ['DELETE'])]
     #[OA\Delete(
         path: '/api/paisos/{id}',
         summary: 'Eliminar un país',
@@ -265,10 +269,14 @@ final class PaisController
     )]
     public function delete(string $id): JsonResponse
     {
-        $ok = $this->deletePais->execute($id);
-        if (!$ok) {
-            return new JsonResponse(['status' => 'error', 'message' => 'Not found'], 404);
+        try {
+            $ok = $this->deletePais->execute($id);
+            if (!$ok) {
+                return ApiResponse::error('País no trobat.', [], 404);
+            }
+            return ApiResponse::success('País eliminat correctament.', []);
+        } catch (\Throwable $e) {
+            return ApiResponse::error('No s\'ha pogut eliminar el país.', [$e->getMessage()], 500);
         }
-        return new JsonResponse(['status' => 'success', 'message' => 'Deleted']);
     }
 }
