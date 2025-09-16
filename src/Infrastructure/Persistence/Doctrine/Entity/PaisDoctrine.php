@@ -34,10 +34,13 @@ class PaisDoctrine
     {
         return $this->id;
     }
+
     public function setIdBytes(string $bytes): void
     {
-        $this->id = $bytes;
+        // Forzar que nunca se cuele un resource
+        $this->id = (string) $bytes;
     }
+
 
     public function getPaisEn(): string
     {

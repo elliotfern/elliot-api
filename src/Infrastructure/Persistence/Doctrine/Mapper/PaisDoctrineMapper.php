@@ -18,7 +18,7 @@ final class PaisDoctrineMapper
     public static function toDoctrine(Pais $p, ?PaisDoctrine $e = null): PaisDoctrine
     {
         $e ??= new PaisDoctrine();
-        $e->setIdBytes($p->getId()->toBinary());
+        $e->setIdBytes((string) $p->getId()->toBinary());
         $e->setPaisCa($p->getNomCa());
         $e->setPaisEn($p->getNomEn());
         return $e;
