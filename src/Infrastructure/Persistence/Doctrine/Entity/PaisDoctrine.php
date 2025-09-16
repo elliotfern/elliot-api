@@ -12,7 +12,8 @@ class PaisDoctrine
 {
 
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: 'binary', length: 16, unique: true)]
+    #[ORM\Column(name: 'id', type: "uuid_binary", unique: true)]
+    #[ORM\GeneratedValue(strategy: "NONE")]
     private string $id;
 
     #[ORM\Column(name: 'pais_en', type: 'string', length: 255)]
