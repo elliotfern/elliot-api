@@ -2,25 +2,31 @@
 
 namespace Infrastructure\Persistence\Doctrine\Mapper;
 
+use Infrastructure\Persistence\Doctrine\Entity\PaisDoctrine;
 use Domain\Entity\Pais;
 use Domain\ValueObject\PaisId;
-use Infrastructure\Persistence\Doctrine\Entity\PaisDoctrine;
 
 final class PaisDoctrineMapper
 {
     public static function toDomain(PaisDoctrine $e): Pais
     {
-        // Doctrine ya entrega string UUID gracias a UuidBinaryType
-        $id = PaisId::fromString($e->getId());
-        return new Pais($id, $e->getPaisCa(), $e->getPaisEn());
+        return Pais::rehydrate(
+            PaisId::fromString($e->getId()),
+            $e->getPaisCa(),
+            $e->getPaisEn(),
+            $e->getCreatedAt(),   // DateTimeImmutable en tu entidad Doctrine
+            $e->getUpdatedAt()
+        );
     }
 
-    public static function toDoctrine(Pais $p, ?PaisDoctrine $e = null): PaisDoctrine
+    // Si necesitas mapear de dominio a Doctrine:
+    public static function toDoctrine(Pais $d, ?PaisDoctrine $e = null): PaisDoctrine
     {
         $e ??= new PaisDoctrine();
-        $e->setId($p->getId()->toString()); // el VO expone string UUID
-        $e->setPaisCa($p->getNomCa());
-        $e->setPaisEn($p->getNomEn());
+        $e->setId($d->getId()->toString());
+        $e->setPaisCa($d->getNomCa());
+        $e->setPaisEn($d->getNomEn());
+        // created_at/updated_at los gestiona Doctrine via callbacks (o la BD)
         return $e;
     }
 }

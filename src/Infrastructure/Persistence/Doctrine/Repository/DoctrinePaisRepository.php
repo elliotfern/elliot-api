@@ -14,6 +14,7 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
 {
     public function __construct(private EntityManagerInterface $em) {}
 
+    /** @return ObjectRepository<PaisDoctrine> */
     private function repo(): ObjectRepository
     {
         return $this->em->getRepository(PaisDoctrine::class);
@@ -31,12 +32,12 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
         /** @var PaisDoctrine|null $e */
         $e = $this->em->find(PaisDoctrine::class, $pais->getId()->toString());
         if (!$e) {
-            // Si no existe, lo tratamos como add (o lanzar excepción según tu política)
             $e = PaisDoctrineMapper::toDoctrine($pais);
             $this->em->persist($e);
         } else {
             $e->setPaisCa($pais->getNomCa());
             $e->setPaisEn($pais->getNomEn());
+            // created_at / updated_at los gestiona Doctrine via callbacks en la entity
         }
         $this->em->flush();
     }
@@ -59,26 +60,6 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
     }
 
     /** @return Pais[] */
-    public function listPaginated(?string $q, int $limit, int $offset): array
-    {
-        $qb = $this->em->createQueryBuilder()
-            ->select('p')
-            ->from(PaisDoctrine::class, 'p')
-            ->orderBy('p.paisCa', 'ASC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit);
-
-        if ($q !== null && $q !== '') {
-            $qb->andWhere('LOWER(p.paisCa) LIKE :q OR LOWER(p.paisEn) LIKE :q')
-                ->setParameter('q', '%' . mb_strtolower($q) . '%');
-        }
-
-        /** @var PaisDoctrine[] $rows */
-        $rows = $qb->getQuery()->getResult();
-
-        return array_map(fn($e) => PaisDoctrineMapper::toDomain($e), $rows);
-    }
-
     public function listAll(?string $q = null): array
     {
         $qb = $this->em->createQueryBuilder()
@@ -91,8 +72,10 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
                 ->setParameter('q', '%' . mb_strtolower($q) . '%');
         }
 
-        $rows = $qb->getQuery()->getResult(); // sin LIMIT/OFFSET
-        return array_map(fn($e) => PaisDoctrineMapper::toDomain($e), $rows);
+        /** @var PaisDoctrine[] $rows */
+        $rows = $qb->getQuery()->getResult();
+
+        return array_map(static fn(PaisDoctrine $e) => PaisDoctrineMapper::toDomain($e), $rows);
     }
 
     public function countTotal(?string $q): int

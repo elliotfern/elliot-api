@@ -14,7 +14,6 @@ interface PaisRepositoryInterface
     public function findById(PaisId $id): ?Pais;
 
     /** @return Pais[] */
-    public function listPaginated(?string $q, int $limit, int $offset): array;
     public function listAll(?string $q): array;
 
     public function countTotal(?string $q): int;

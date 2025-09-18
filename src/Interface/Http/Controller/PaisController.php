@@ -52,10 +52,6 @@ final class PaisController
                                 new OA\Property(property: 'pais_ca', type: 'string'),
                                 new OA\Property(property: 'pais_en', type: 'string')
                             ])),
-                            new OA\Property(property: 'total', type: 'integer'),
-                            new OA\Property(property: 'page', type: 'integer'),
-                            new OA\Property(property: 'perPage', type: 'integer'),
-                            new OA\Property(property: 'pages', type: 'integer'),
                         ])
                     ]
                 )
@@ -74,6 +70,8 @@ final class PaisController
                 'id'      => $p->getId()->toString(),
                 'pais_ca' => $p->getNomCa(),
                 'pais_en' => $p->getNomEn(),
+                'created_at' => $p->getCreatedAt()->format(DATE_ATOM),
+                'updated_at' => $p->getUpdatedAt()->format(DATE_ATOM),
             ], $result); // ahora $result es solo array de Pais
 
             return ApiResponse::success('Llista de països obtinguda correctament.', [
@@ -180,6 +178,8 @@ final class PaisController
                 'id' => $pais->getId()->toString(),
                 'pais_ca' => $pais->getNomCa(),
                 'pais_en' => $pais->getNomEn(),
+                'created_at' => $pais->getCreatedAt()->format(DATE_ATOM),
+                'updated_at' => $pais->getUpdatedAt()->format(DATE_ATOM),
             ]);
         } catch (\Throwable $e) {
             return ApiResponse::error('No s\'ha pogut obtenir el país.', [$e->getMessage()], 500);

@@ -9,14 +9,66 @@ final class Pais
     private PaisId $id;
     private string $nomCa;
     private string $nomEn;
+    private \DateTimeImmutable $createdAt;
+    private \DateTimeImmutable $updatedAt;
 
-    public function __construct(PaisId $id, string $nomCa, string $nomEn)
+    private function __construct() {}
+
+    /** Para crear un país nuevo (caso de uso Create): created=updated=now */
+    public static function create(PaisId $id, string $nomCa, string $nomEn, \DateTimeImmutable $now): self
     {
-        $this->id = $id;
-        $this->renameCa($nomCa);
-        $this->renameEn($nomEn);
+        $self = new self();
+        $self->id = $id;
+        $self->renameCa($nomCa);
+        $self->renameEn($nomEn);
+        $self->createdAt = $now;
+        $self->updatedAt = $now;
+        return $self;
     }
 
+    /** Para rehidratar desde BD (casos Get/List o tras guardar) */
+    public static function rehydrate(
+        PaisId $id,
+        string $nomCa,
+        string $nomEn,
+        \DateTimeImmutable $createdAt,
+        \DateTimeImmutable $updatedAt
+    ): self {
+        $self = new self();
+        $self->id = $id;
+        $self->renameCa($nomCa);
+        $self->renameEn($nomEn);
+        $self->createdAt = $createdAt;
+        $self->updatedAt = $updatedAt;
+        return $self;
+    }
+
+    /** Lógica de dominio */
+    public function renameCa(string $nouNom): void
+    {
+        $s = trim($nouNom);
+        if ($s === '') {
+            throw new \InvalidArgumentException('nomCa no pot ser buit');
+        }
+        $this->nomCa = $s;
+    }
+
+    public function renameEn(string $nouNom): void
+    {
+        $s = trim($nouNom);
+        if ($s === '') {
+            throw new \InvalidArgumentException('nomEn no pot ser buit');
+        }
+        $this->nomEn = $s;
+    }
+
+    /** Marca actualizado (úsalo en Update si quieres reflejarlo en dominio) */
+    public function touch(\DateTimeImmutable $now): void
+    {
+        $this->updatedAt = $now;
+    }
+
+    /** Getters */
     public function getId(): PaisId
     {
         return $this->id;
@@ -29,13 +81,12 @@ final class Pais
     {
         return $this->nomEn;
     }
-
-    public function renameCa(string $nouNom): void
+    public function getCreatedAt(): \DateTimeImmutable
     {
-        $this->nomCa = trim($nouNom);
+        return $this->createdAt;
     }
-    public function renameEn(string $nouNom): void
+    public function getUpdatedAt(): \DateTimeImmutable
     {
-        $this->nomEn = trim($nouNom);
+        return $this->updatedAt;
     }
 }
