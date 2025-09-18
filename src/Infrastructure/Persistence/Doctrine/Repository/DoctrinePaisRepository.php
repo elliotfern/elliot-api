@@ -79,6 +79,22 @@ final class DoctrinePaisRepository implements PaisRepositoryInterface
         return array_map(fn($e) => PaisDoctrineMapper::toDomain($e), $rows);
     }
 
+    public function listAll(?string $q = null): array
+    {
+        $qb = $this->em->createQueryBuilder()
+            ->select('p')
+            ->from(PaisDoctrine::class, 'p')
+            ->orderBy('p.paisCa', 'ASC');
+
+        if ($q) {
+            $qb->andWhere('LOWER(p.paisCa) LIKE :q OR LOWER(p.paisEn) LIKE :q')
+                ->setParameter('q', '%' . mb_strtolower($q) . '%');
+        }
+
+        $rows = $qb->getQuery()->getResult(); // sin LIMIT/OFFSET
+        return array_map(fn($e) => PaisDoctrineMapper::toDomain($e), $rows);
+    }
+
     public function countTotal(?string $q): int
     {
         $qb = $this->em->createQueryBuilder()

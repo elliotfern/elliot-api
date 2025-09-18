@@ -66,23 +66,18 @@ final class PaisController
     {
         try {
             $q = $req->query->get('q');
-            $page = (int)($req->query->get('page', 1));
-            $perPage = (int)($req->query->get('perPage', 20));
 
-            $result = $this->listPaisos->execute(new ListPaisosQuery($q, $page, $perPage));
+            // UseCase sin paginación
+            $result = $this->listPaisos->execute(new ListPaisosQuery($q));
 
             $items = array_map(fn($p) => [
-                'id' => $p->getId()->toString(),
+                'id'      => $p->getId()->toString(),
                 'pais_ca' => $p->getNomCa(),
                 'pais_en' => $p->getNomEn(),
-            ], $result['items']);
+            ], $result); // ahora $result es solo array de Pais
 
             return ApiResponse::success('Llista de països obtinguda correctament.', [
-                'items' => $items,
-                'total' => $result['total'],
-                'page' => $result['page'],
-                'perPage' => $result['perPage'],
-                'pages' => $result['pages'],
+                'items' => $items
             ]);
         } catch (\Throwable $e) {
             return ApiResponse::error('No s\'ha pogut obtenir la llista de països.', [$e->getMessage()], 500);
@@ -191,7 +186,7 @@ final class PaisController
         }
     }
 
-    #[Route('/{id}', methods: ['PUT', 'PATCH'])]
+    #[Route('/{id}', methods: ['PUT'])]
     #[OA\Patch(
         path: '/api/paisos/{id}',
         summary: 'Actualitzar un país',

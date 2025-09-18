@@ -1,4 +1,5 @@
 <?php
+
 namespace Domain\Repository;
 
 use Domain\Entity\Pais;
@@ -14,6 +15,7 @@ interface PaisRepositoryInterface
 
     /** @return Pais[] */
     public function listPaginated(?string $q, int $limit, int $offset): array;
+    public function listAll(?string $q): array;
 
     public function countTotal(?string $q): int;
 }
