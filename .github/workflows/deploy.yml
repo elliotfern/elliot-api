@@ -55,9 +55,6 @@ jobs:
                   mysql -h 127.0.0.1 -u root -proot -e "GRANT ALL PRIVILEGES ON test.* TO 'symfony'@'%';"
                   mysql -h 127.0.0.1 -u root -proot -e "FLUSH PRIVILEGES;"
 
-            - name: Show env vars (debug)
-              run: env | grep DATABASE_URL
-
             - name: Create DB Schema
               env:
                   DATABASE_URL: ${{ env.DATABASE_URL }}
@@ -70,7 +67,6 @@ jobs:
 
             - name: Run PHPUnit
               env:
-                  TOKEN: ${{ env.TOKEN }}
                   DATABASE_URL: ${{ env.DATABASE_URL }}
               run: ./vendor/bin/phpunit --testdox
 
@@ -80,16 +76,6 @@ jobs:
     deploy:
         needs: tests
         runs-on: ubuntu-latest
-        env:
-            APP_ENV: ${{ secrets.APP_ENV }}
-            DATABASE_URL: ${{ secrets.DATABASE_URL }}
-            APP_DEBUG: ${{ secrets.APP_DEBUG }}
-            DOCTRINE_MIGRATIONS_AUTO: ${{ secrets.DOCTRINE_MIGRATIONS_AUTO }}
-            MESSENGER_TRANSPORT_DSN: ${{ secrets.MESSENGER_TRANSPORT_DSN }}
-            ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
-            CORS_ALLOW_ORIGIN: ${{ secrets.CORS_ALLOW_ORIGIN }}
-            ENCRYPTATION_TOKEN: ${{ secrets.ENCRYPTATION_TOKEN }}
-            TOKEN: ${{ secrets.TOKEN }}
 
         steps:
             - name: Checkout code
@@ -103,6 +89,7 @@ jobs:
             - name: Deploy to server via SSH
               run: |
                   ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 bash -s << 'EOF'
+                    set -e
 
                     cd /home/epgylzqu/symfony_elliot_cat_backend
 
@@ -111,34 +98,9 @@ jobs:
                     git clean -fd -e .env.local
                     git pull origin main --ff-only
 
-                    # Instalar dependencias
                     composer install --no-interaction --no-dev --optimize-autoloader
 
-                    # Definir variables con fallback si están vacías
-                    : "${APP_ENV:=prod}"
-                    : "${DATABASE_URL:=mysql://user:pass@127.0.0.1:3306/dbname}"
-                    : "${APP_DEBUG:=0}"
-                    : "${DOCTRINE_MIGRATIONS_AUTO:=1}"
-                    : "${MESSENGER_TRANSPORT_DSN:=sync://}"
-                    : "${ALLOWED_API_DOMAINS:=*}"
-                    : "${CORS_ALLOW_ORIGIN:=*}"
-                    : "${ENCRYPTATION_TOKEN:=changeme}"
-                    : "${TOKEN:=changemetoo}"
-
-                   # Crear .env.local solo si no existe
-                    if [ ! -f .env.local ]; then
-                      echo "APP_ENV=$APP_ENV" > .env.local
-                      echo "DATABASE_URL=$DATABASE_URL" >> .env.local
-                      echo "APP_DEBUG=$APP_DEBUG" >> .env.local
-                      echo "DOCTRINE_MIGRATIONS_AUTO=$DOCTRINE_MIGRATIONS_AUTO" >> .env.local
-                      echo "MESSENGER_TRANSPORT_DSN=$MESSENGER_TRANSPORT_DSN" >> .env.local
-                      echo "ALLOWED_API_DOMAINS=$ALLOWED_API_DOMAINS" >> .env.local
-                      echo "CORS_ALLOW_ORIGIN=$CORS_ALLOW_ORIGIN" >> .env.local
-                      echo "ENCRYPTATION_TOKEN=$ENCRYPTATION_TOKEN" >> .env.local
-                      echo "TOKEN=$TOKEN" >> .env.local
-                    else
-                      echo ".env.local ya existe. No se sobrescribirá."
-                    fi
-
-                    # Limpiar caché Symfony
                     php bin/console cache:clear --env=prod
+                    # Opcional:
+                    # php bin/console cache:warmup --env=prod
+                  EOF

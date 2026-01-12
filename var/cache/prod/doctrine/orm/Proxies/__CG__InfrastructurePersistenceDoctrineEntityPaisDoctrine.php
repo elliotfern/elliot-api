@@ -22,12 +22,16 @@ class PaisDoctrine extends \Infrastructure\Persistence\Doctrine\Entity\PaisDoctr
     
 
     private const LAZY_OBJECT_PROPERTY_SCOPES = [
+        "\0".parent::class."\0".'createdAt' => [parent::class, 'createdAt', null, 16],
         "\0".parent::class."\0".'id' => [parent::class, 'id', null, 16],
         "\0".parent::class."\0".'paisCa' => [parent::class, 'paisCa', null, 16],
         "\0".parent::class."\0".'paisEn' => [parent::class, 'paisEn', null, 16],
+        "\0".parent::class."\0".'updatedAt' => [parent::class, 'updatedAt', null, 16],
+        'createdAt' => [parent::class, 'createdAt', null, 16],
         'id' => [parent::class, 'id', null, 16],
         'paisCa' => [parent::class, 'paisCa', null, 16],
         'paisEn' => [parent::class, 'paisEn', null, 16],
+        'updatedAt' => [parent::class, 'updatedAt', null, 16],
     ];
 
     public function __isInitialized(): bool

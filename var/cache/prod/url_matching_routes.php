@@ -51,7 +51,7 @@ return [
         69 => [[['_route' => 'update_persona', '_controller' => 'Interface\\Http\\Controller\\UpdatePersonaController'], ['id'], ['PUT' => 0, 'PATCH' => 1], null, false, true, null]],
         94 => [
             [['_route' => 'interface_http_pais_show', '_controller' => 'Interface\\Http\\Controller\\PaisController::show'], ['id'], ['GET' => 0], null, false, true, null],
-            [['_route' => 'interface_http_pais_update', '_controller' => 'Interface\\Http\\Controller\\PaisController::update'], ['id'], ['PUT' => 0, 'PATCH' => 1], null, false, true, null],
+            [['_route' => 'interface_http_pais_update', '_controller' => 'Interface\\Http\\Controller\\PaisController::update'], ['id'], ['PUT' => 0], null, false, true, null],
             [['_route' => 'interface_http_pais_delete', '_controller' => 'Interface\\Http\\Controller\\PaisController::delete'], ['id'], ['DELETE' => 0], null, false, true, null],
             [null, null, null, null, false, false, 0],
         ],

@@ -10,12 +10,12 @@ final class PaisDoctrineMapper
 {
     public static function toDomain(PaisDoctrine $e): Pais
     {
-        return Pais::rehydrate(
+        return Pais::fromState(
             PaisId::fromString($e->getId()),
             $e->getPaisCa(),
             $e->getPaisEn(),
-            $e->getCreatedAt(),   // DateTimeImmutable en tu entidad Doctrine
-            $e->getUpdatedAt()
+            $e->getCreatedAt(),   // \DateTimeImmutable
+            $e->getUpdatedAt()    // \DateTimeImmutable
         );
     }
 

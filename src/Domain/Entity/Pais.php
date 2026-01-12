@@ -14,57 +14,48 @@ final class Pais
 
     private function __construct() {}
 
-    /** Para crear un país nuevo (caso de uso Create): created=updated=now */
+    /** Nuevo país: created=updated=now (inyectado por el caso de uso) */
     public static function create(PaisId $id, string $nomCa, string $nomEn, \DateTimeImmutable $now): self
     {
         $self = new self();
         $self->id = $id;
-        $self->renameCa($nomCa);
-        $self->renameEn($nomEn);
+        $self->nomCa = self::sanitizeName($nomCa);
+        $self->nomEn = self::sanitizeName($nomEn);
         $self->createdAt = $now;
         $self->updatedAt = $now;
         return $self;
     }
 
-    /** Para rehidratar desde BD (casos Get/List o tras guardar) */
-    public static function rehydrate(
+    /** Reconstrucción desde estado persistido (p. ej. mapper) */
+    public static function fromState(
         PaisId $id,
         string $nomCa,
         string $nomEn,
         \DateTimeImmutable $createdAt,
         \DateTimeImmutable $updatedAt
     ): self {
+        if ($updatedAt < $createdAt) {
+            throw new \InvalidArgumentException('updatedAt no pot ser anterior a createdAt');
+        }
         $self = new self();
         $self->id = $id;
-        $self->renameCa($nomCa);
-        $self->renameEn($nomEn);
+        $self->nomCa = self::sanitizeName($nomCa);
+        $self->nomEn = self::sanitizeName($nomEn);
         $self->createdAt = $createdAt;
         $self->updatedAt = $updatedAt;
         return $self;
     }
 
-    /** Lógica de dominio */
-    public function renameCa(string $nouNom): void
+    /** Reglas de dominio */
+    public function renameCa(string $nouNom, \DateTimeImmutable $now): void
     {
-        $s = trim($nouNom);
-        if ($s === '') {
-            throw new \InvalidArgumentException('nomCa no pot ser buit');
-        }
-        $this->nomCa = $s;
+        $this->nomCa = self::sanitizeName($nouNom);
+        $this->updatedAt = $now;
     }
 
-    public function renameEn(string $nouNom): void
+    public function renameEn(string $nouNom, \DateTimeImmutable $now): void
     {
-        $s = trim($nouNom);
-        if ($s === '') {
-            throw new \InvalidArgumentException('nomEn no pot ser buit');
-        }
-        $this->nomEn = $s;
-    }
-
-    /** Marca actualizado (úsalo en Update si quieres reflejarlo en dominio) */
-    public function touch(\DateTimeImmutable $now): void
-    {
+        $this->nomEn = self::sanitizeName($nouNom);
         $this->updatedAt = $now;
     }
 
@@ -88,5 +79,14 @@ final class Pais
     public function getUpdatedAt(): \DateTimeImmutable
     {
         return $this->updatedAt;
+    }
+
+    /** Normalización/validación de nombre (dominio, no UI) */
+    private static function sanitizeName(string $v): string
+    {
+        $s = trim($v);
+        if ($s === '') throw new \InvalidArgumentException('El nom no pot ser buit');
+        if (mb_strlen($s) > 255) throw new \InvalidArgumentException('El nom excedeix 255 caràcters');
+        return $s;
     }
 }

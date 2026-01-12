@@ -29,58 +29,31 @@ final class PaisController
     ) {}
 
     #[Route('', methods: ['GET'])]
-    #[OA\Get(
-        path: '/api/paisos',
-        summary: 'Llista de països',
-        tags: ['Paisos'],
-        parameters: [
-            new OA\Parameter(name: 'q', in: 'query', description: 'Filtre de text', required: false, schema: new OA\Schema(type: 'string')),
-            new OA\Parameter(name: 'page', in: 'query', description: 'Número de pàgina', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
-            new OA\Parameter(name: 'perPage', in: 'query', description: 'Resultats per pàgina', required: false, schema: new OA\Schema(type: 'integer', default: 20))
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: 'Llista de països',
-                content: new OA\JsonContent(
-                    type: 'object',
-                    properties: [
-                        new OA\Property(property: 'status', type: 'string'),
-                        new OA\Property(property: 'data', type: 'object', properties: [
-                            new OA\Property(property: 'items', type: 'array', items: new OA\Items(properties: [
-                                new OA\Property(property: 'id', type: 'string'),
-                                new OA\Property(property: 'pais_ca', type: 'string'),
-                                new OA\Property(property: 'pais_en', type: 'string')
-                            ])),
-                        ])
-                    ]
-                )
-            )
-        ]
-    )]
     public function index(Request $req): JsonResponse
     {
-        try {
-            $q = $req->query->get('q');
+        $q = $req->query->get('q');
 
-            // UseCase sin paginación
-            $result = $this->listPaisos->execute(new ListPaisosQuery($q));
+        $result = $this->listPaisos->execute(
+            new ListPaisosQuery(is_string($q) ? $q : null)
+        );
 
-            $items = array_map(fn($p) => [
-                'id'      => $p->getId()->toString(),
-                'pais_ca' => $p->getNomCa(),
-                'pais_en' => $p->getNomEn(),
-                'created_at' => $p->getCreatedAt()->format(DATE_ATOM),
-                'updated_at' => $p->getUpdatedAt()->format(DATE_ATOM),
-            ], $result); // ahora $result es solo array de Pais
-
-            return ApiResponse::success('Llista de països obtinguda correctament.', [
-                'items' => $items
-            ]);
-        } catch (\Throwable $e) {
-            return ApiResponse::error('No s\'ha pogut obtenir la llista de països.', [$e->getMessage()], 500);
-        }
+        return ApiResponse::success(
+            'Llista de països obtinguda correctament.',
+            [
+                'items' => array_map(
+                    static fn($dto) => [
+                        'id' => $dto->id,
+                        'pais_ca' => $dto->pais_ca,
+                        'pais_en' => $dto->pais_en,
+                        'created_at' => $dto->created_at,
+                        'updated_at' => $dto->updated_at,
+                    ],
+                    $result->items
+                ),
+            ]
+        );
     }
+
 
 
     #[Route('', methods: ['POST'])]
@@ -186,7 +159,7 @@ final class PaisController
         }
     }
 
-    #[Route('/{id}', methods: ['PUT'])]
+    #[Route('/{id}', methods: ['PATCH'])]
     #[OA\Patch(
         path: '/api/paisos/{id}',
         summary: 'Actualitzar un país',

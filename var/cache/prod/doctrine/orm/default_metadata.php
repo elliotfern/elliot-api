@@ -892,6 +892,8 @@ return [[
             clone ($p['Doctrine\\ORM\\Mapping\\FieldMapping'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\FieldMapping')),
             clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
             clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
+            clone $p['Doctrine\\ORM\\Mapping\\FieldMapping'],
             clone ($p['Doctrine\\ORM\\Id\\AssignedGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\AssignedGenerator')),
         ],
         null,
@@ -913,6 +915,8 @@ return [[
                         'id' => $o[1],
                         'paisEn' => $o[2],
                         'paisCa' => $o[3],
+                        'createdAt' => $o[4],
+                        'updatedAt' => $o[5],
                     ],
                 ],
                 'fieldNames' => [
@@ -920,6 +924,8 @@ return [[
                         'id' => 'id',
                         'pais_en' => 'paisEn',
                         'pais_ca' => 'paisCa',
+                        'created_at' => 'createdAt',
+                        'updated_at' => 'updatedAt',
                     ],
                 ],
                 'columnNames' => [
@@ -927,6 +933,8 @@ return [[
                         'id' => 'id',
                         'paisEn' => 'pais_en',
                         'paisCa' => 'pais_ca',
+                        'createdAt' => 'created_at',
+                        'updatedAt' => 'updated_at',
                     ],
                 ],
                 'table' => [
@@ -938,11 +946,15 @@ return [[
                     [
                         'prePersist' => [
                             'ensureUuid',
+                            'onPrePersist',
+                        ],
+                        'preUpdate' => [
+                            'onPreUpdate',
                         ],
                     ],
                 ],
                 'idGenerator' => [
-                    $o[4],
+                    $o[6],
                 ],
                 'name' => [
                     'Infrastructure\\Persistence\\Doctrine\\Entity\\PaisDoctrine',
@@ -957,20 +969,26 @@ return [[
                     1 => 'uuid_binary',
                     'string',
                     'string',
+                    'datetime_immutable',
+                    'datetime_immutable',
                 ],
                 'fieldName' => [
                     1 => 'id',
                     'paisEn',
                     'paisCa',
+                    'createdAt',
+                    'updatedAt',
                 ],
                 'columnName' => [
                     1 => 'id',
                     'pais_en',
                     'pais_ca',
+                    'created_at',
+                    'updated_at',
                 ],
                 'length' => [
                     2 => 255,
-                    266,
+                    255,
                 ],
             ],
         ],
