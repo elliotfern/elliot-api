@@ -1,34 +1,44 @@
 <?php
-// src/EventListener/ApiExceptionListener.php
+
 namespace Infrastructure\Http\EventListener;
 
-use Symfony\Component\HttpFoundation\JsonResponse;
+use Application\Exception\NotFoundException;
+use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-class ApiExceptionListener
+final class ApiExceptionListener
 {
-    public function onKernelException(ExceptionEvent $event)
+    public function onKernelException(ExceptionEvent $event): void
     {
         $request = $event->getRequest();
 
-        // Solo para rutas que empiecen con /api o si el cliente espera JSON
+        // Solo para rutas /api
         if (strpos($request->getPathInfo(), '/api') !== 0) {
             return;
         }
 
         $exception = $event->getThrowable();
 
-        $statusCode = $exception instanceof HttpExceptionInterface
-            ? $exception->getStatusCode()
-            : JsonResponse::HTTP_INTERNAL_SERVER_ERROR;
+        // 1) Excepcions d'Application -> 404
+        if ($exception instanceof NotFoundException) {
+            $event->setResponse(
+                ApiResponse::error($exception->getMessage(), [], 404)
+            );
+            return;
+        }
 
-        $data = [
-            'error' => true,
-            'message' => $exception->getMessage(),
-        ];
+        // 2) Excepcions HTTP de Symfony (si les uses en algun lloc)
+        if ($exception instanceof HttpExceptionInterface) {
+            $event->setResponse(
+                ApiResponse::error($exception->getMessage(), [], $exception->getStatusCode())
+            );
+            return;
+        }
 
-        $response = new JsonResponse($data, $statusCode);
-        $event->setResponse($response);
+        // 3) Default: 500
+        $event->setResponse(
+            ApiResponse::error('Error intern del servidor.', [$exception->getMessage()], 500)
+        );
     }
 }

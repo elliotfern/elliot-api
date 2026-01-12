@@ -17,6 +17,8 @@ use Application\Dto\Pais\UpdatePaisInput;
 use Application\Dto\Pais\ListPaisosQuery;
 use Infrastructure\Http\ApiResponse;
 
+use Application\Dto\Pais\GetPaisByIdQuery;
+
 #[Route('/api/paisos')]
 final class PaisController
 {
@@ -132,6 +134,8 @@ final class PaisController
                             new OA\Property(property: 'id', type: 'string'),
                             new OA\Property(property: 'pais_ca', type: 'string'),
                             new OA\Property(property: 'pais_en', type: 'string'),
+                            new OA\Property(property: 'created_at', type: 'string'),
+                            new OA\Property(property: 'updated_at', type: 'string'),
                         ])
                     ]
                 )
@@ -141,23 +145,19 @@ final class PaisController
     )]
     public function show(string $id): JsonResponse
     {
-        try {
-            $pais = $this->getPaisById->execute($id);
-            if (!$pais) {
-                return ApiResponse::error('País no trobat.', [], 404);
-            }
+        $result = $this->getPaisById->execute(
+            new \Application\Dto\Pais\GetPaisByIdQuery($id)
+        );
 
-            return ApiResponse::success('País obtingut correctament.', [
-                'id' => $pais->getId()->toString(),
-                'pais_ca' => $pais->getNomCa(),
-                'pais_en' => $pais->getNomEn(),
-                'created_at' => $pais->getCreatedAt()->format(DATE_ATOM),
-                'updated_at' => $pais->getUpdatedAt()->format(DATE_ATOM),
-            ]);
-        } catch (\Throwable $e) {
-            return ApiResponse::error('No s\'ha pogut obtenir el país.', [$e->getMessage()], 500);
-        }
+        return ApiResponse::success('País obtingut correctament.', [
+            'id' => $result->id,
+            'pais_ca' => $result->pais_ca,
+            'pais_en' => $result->pais_en,
+            'created_at' => $result->created_at,
+            'updated_at' => $result->updated_at,
+        ]);
     }
+
 
     #[Route('/{id}', methods: ['PATCH'])]
     #[OA\Patch(
