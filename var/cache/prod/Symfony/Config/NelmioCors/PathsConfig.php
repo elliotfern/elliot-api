@@ -76,7 +76,7 @@ class PathsConfig
     }
 
     /**
-     * @default false
+     * @default null
      * @param ParamConfigurator|bool $value
      * @return $this
      */

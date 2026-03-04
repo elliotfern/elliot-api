@@ -28,7 +28,7 @@ class NelmioApiDocConfig implements \Symfony\Component\Config\Builder\ConfigBuil
 
     /**
      * Use the symfony/type-info component for determining types.
-     * @default false
+     * @default true
      * @param ParamConfigurator|bool $value
      * @return $this
      */
@@ -121,23 +121,12 @@ class NelmioApiDocConfig implements \Symfony\Component\Config\Builder\ConfigBuil
     }
 
     /**
-     * @template TValue
-     * @param TValue $value
      * Filter the routes that are documented
      * @default {"default":{"path_patterns":[],"host_patterns":[],"with_attribute":false,"documentation":[],"name_patterns":[],"disable_default_routes":false,"cache":[],"security":[]}}
-     * @return \Symfony\Config\NelmioApiDoc\AreasConfig|$this
-     * @psalm-return (TValue is array ? \Symfony\Config\NelmioApiDoc\AreasConfig : static)
-     */
-    public function areas(string $name, array $value = []): \Symfony\Config\NelmioApiDoc\AreasConfig|static
+    */
+    public function areas(string $name, array $value = []): \Symfony\Config\NelmioApiDoc\AreasConfig
     {
-        if (!\is_array($value)) {
-            $this->_usedProperties['areas'] = true;
-            $this->areas[$name] = $value;
-
-            return $this;
-        }
-
-        if (!isset($this->areas[$name]) || !$this->areas[$name] instanceof \Symfony\Config\NelmioApiDoc\AreasConfig) {
+        if (!isset($this->areas[$name])) {
             $this->_usedProperties['areas'] = true;
             $this->areas[$name] = new \Symfony\Config\NelmioApiDoc\AreasConfig($value);
         } elseif (1 < \func_num_args()) {

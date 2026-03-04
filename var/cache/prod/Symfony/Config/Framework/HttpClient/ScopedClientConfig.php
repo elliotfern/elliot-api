@@ -386,14 +386,12 @@ class ScopedClientConfig
     }
 
     /**
-     * @param ParamConfigurator|list<ParamConfigurator|mixed> $value
-     *
      * @return $this
      */
-    public function extra(ParamConfigurator|array $value): static
+    public function extra(string $name, mixed $value): static
     {
         $this->_usedProperties['extra'] = true;
-        $this->extra = $value;
+        $this->extra[$name] = $value;
 
         return $this;
     }
@@ -413,7 +411,7 @@ class ScopedClientConfig
     }
 
     /**
-     * @template TValue
+     * @template TValue of mixed
      * @param TValue $value
      * @default {"enabled":false,"retry_strategy":null,"http_codes":[],"max_retries":3,"delay":1000,"multiplier":2,"max_delay":0,"jitter":0.1}
      * @return \Symfony\Config\Framework\HttpClient\ScopedClientConfig\RetryFailedConfig|$this
