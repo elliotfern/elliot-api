@@ -16,7 +16,7 @@ if (!\class_exists(App_KernelProdContainer::class, false)) {
 
 return new \ContainerVCOSO5v\App_KernelProdContainer([
     'container.build_hash' => 'VCOSO5v',
-    'container.build_id' => 'eaaa9cac',
-    'container.build_time' => 1772610585,
+    'container.build_id' => 'a49b0067',
+    'container.build_time' => 1772629589,
     'container.runtime_mode' => \in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true) ? 'web=0' : 'web=1',
 ], __DIR__.\DIRECTORY_SEPARATOR.'ContainerVCOSO5v');
