@@ -65,7 +65,7 @@
         <parameter key="namespace">Symfony\Bundle\SecurityBundle</parameter>
       </parameter>
       <parameter key="MonologBundle" type="collection">
-        <parameter key="path">/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/symfony/monolog-bundle</parameter>
+        <parameter key="path">/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/symfony/monolog-bundle/src</parameter>
         <parameter key="namespace">Symfony\Bundle\MonologBundle</parameter>
       </parameter>
       <parameter key="NelmioApiDocBundle" type="collection">
@@ -86,6 +86,7 @@
     <parameter key="allowed_api_domains">%env(string:ALLOWED_API_DOMAINS)%</parameter>
     <parameter key="env">null</parameter>
     <parameter key="ALLOWED_API_DOMAINS">${{ secrets.ALLOWED_API_DOMAINS }}</parameter>
+    <parameter key="token">%env(TOKEN)%</parameter>
     <parameter key="event_dispatcher.event_aliases" type="collection">
       <parameter key="Symfony\Component\Console\Event\ConsoleCommandEvent">console.command</parameter>
       <parameter key="Symfony\Component\Console\Event\ConsoleErrorEvent">console.error</parameter>
@@ -204,8 +205,8 @@
     <parameter key="doctrine.orm.metadata.annotation.class">Doctrine\ORM\Mapping\Driver\AnnotationDriver</parameter>
     <parameter key="doctrine.orm.metadata.xml.class">Doctrine\ORM\Mapping\Driver\SimplifiedXmlDriver</parameter>
     <parameter key="doctrine.orm.metadata.yml.class">Doctrine\ORM\Mapping\Driver\SimplifiedYamlDriver</parameter>
-    <parameter key="doctrine.orm.metadata.php.class">Doctrine\ORM\Mapping\Driver\PHPDriver</parameter>
-    <parameter key="doctrine.orm.metadata.staticphp.class">Doctrine\ORM\Mapping\Driver\StaticPHPDriver</parameter>
+    <parameter key="doctrine.orm.metadata.php.class">Doctrine\Persistence\Mapping\Driver\PHPDriver</parameter>
+    <parameter key="doctrine.orm.metadata.staticphp.class">Doctrine\Persistence\Mapping\Driver\StaticPHPDriver</parameter>
     <parameter key="doctrine.orm.metadata.attribute.class">Doctrine\ORM\Mapping\Driver\AttributeDriver</parameter>
     <parameter key="doctrine.orm.proxy_cache_warmer.class">Symfony\Bridge\Doctrine\CacheWarmer\ProxyCacheWarmer</parameter>
     <parameter key="form.type_guesser.doctrine.class">Symfony\Bridge\Doctrine\Form\DoctrineOrmTypeGuesser</parameter>
@@ -229,6 +230,7 @@
     <parameter key="doctrine.orm.second_level_cache.regions_configuration.class">Doctrine\ORM\Cache\RegionsConfiguration</parameter>
     <parameter key="doctrine.orm.auto_generate_proxy_classes">false</parameter>
     <parameter key="doctrine.orm.enable_lazy_ghost_objects">true</parameter>
+    <parameter key="doctrine.orm.enable_native_lazy_objects">false</parameter>
     <parameter key="doctrine.orm.proxy_dir">/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/var/cache/test/doctrine/orm/Proxies</parameter>
     <parameter key="doctrine.orm.proxy_namespace">Proxies</parameter>
     <parameter key="doctrine.migrations.preferred_em">null</parameter>
@@ -266,6 +268,8 @@
       <parameter key="^/api/" type="collection">
         <parameter key="allow_origin" type="collection">
           <parameter>https://elliot.cat</parameter>
+          <parameter>https://dev.elliot.cat</parameter>
+          <parameter>http://localhost:4200</parameter>
         </parameter>
         <parameter key="allow_methods" type="collection">
           <parameter>GET</parameter>
@@ -285,6 +289,8 @@
     <parameter key="nelmio_cors.defaults" type="collection">
       <parameter key="allow_origin" type="collection">
         <parameter>https://elliot.cat</parameter>
+        <parameter>https://dev.elliot.cat</parameter>
+        <parameter>http://localhost:4200</parameter>
       </parameter>
       <parameter key="allow_credentials">true</parameter>
       <parameter key="allow_headers" type="collection">
@@ -303,8 +309,8 @@
       <parameter key="max_age">3600</parameter>
       <parameter key="hosts" type="collection"/>
       <parameter key="origin_regex">false</parameter>
-      <parameter key="forced_allow_origin_value">null</parameter>
       <parameter key="skip_same_as_origin">true</parameter>
+      <parameter key="forced_allow_origin_value">null</parameter>
     </parameter>
     <parameter key="nelmio_cors.cors_listener.class">Nelmio\CorsBundle\EventListener\CorsListener</parameter>
     <parameter key="nelmio_cors.options_resolver.class">Nelmio\CorsBundle\Options\Resolver</parameter>
@@ -411,41 +417,74 @@
       <tag name="doctrine.fixture.orm"/>
       <argument type="service" id="security.user_password_hasher"/>
     </service>
-    <service id="Infrastructure\Service\JwtGenerator" class="Infrastructure\Service\JwtGenerator" autowire="true" autoconfigure="true"/>
-    <service id="Infrastructure\Service\JwtVerifier" class="Infrastructure\Service\JwtVerifier" autowire="true" autoconfigure="true"/>
     <service id="Infrastructure\Http\EventListener\ApiExceptionListener" class="Infrastructure\Http\EventListener\ApiExceptionListener" autowire="true" autoconfigure="true">
       <tag name="kernel.event_listener" event="kernel.exception"/>
     </service>
+    <service id="Application\UseCase\CreatePersonaUseCase" class="Application\UseCase\CreatePersonaUseCase" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository"/>
+    </service>
     <service id="Application\UseCase\CreateUserUseCase" class="Application\UseCase\CreateUserUseCase" autowire="true" autoconfigure="true">
-      <argument type="service" id="Infrastructure\Persistence\DoctrineUserRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
     </service>
     <service id="Application\UseCase\DeleteUserUseCase" class="Application\UseCase\DeleteUserUseCase" autowire="true" autoconfigure="true">
-      <argument type="service" id="Infrastructure\Persistence\DoctrineUserRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
     </service>
     <service id="Application\UseCase\GetAuthStatusUseCase" class="Application\UseCase\GetAuthStatusUseCase" autowire="true" autoconfigure="true">
       <argument type="service" id="Infrastructure\Service\JwtVerifier"/>
     </service>
+    <service id="Application\UseCase\GetPersonaDetailUseCase" class="Application\UseCase\GetPersonaDetailUseCase" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository"/>
+    </service>
     <service id="Application\UseCase\GetUserByIdUseCase" class="Application\UseCase\GetUserByIdUseCase" autowire="true" autoconfigure="true">
-      <argument type="service" id="Infrastructure\Persistence\DoctrineUserRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
+    </service>
+    <service id="Application\UseCase\ListPersonesUseCase" class="Application\UseCase\ListPersonesUseCase" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
     </service>
     <service id="Application\UseCase\ListUsersUseCase" class="Application\UseCase\ListUsersUseCase" autowire="true" autoconfigure="true">
-      <argument type="service" id="Infrastructure\Persistence\DoctrineUserRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
     </service>
     <service id="Application\UseCase\LoginUserUseCase" class="Application\UseCase\LoginUserUseCase" autowire="true" autoconfigure="true">
-      <argument type="service" id="Infrastructure\Persistence\DoctrineUserRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
       <argument type="service" id="Infrastructure\Service\JwtGenerator"/>
     </service>
-    <service id="Application\UseCase\UpdateUserUseCase" class="Application\UseCase\UpdateUserUseCase" autowire="true" autoconfigure="true">
-      <argument type="service" id="Infrastructure\Persistence\DoctrineUserRepository"/>
-      <argument type="service" id="Infrastructure\Service\NativePasswordHasher"/>
+    <service id="Application\UseCase\Pais\CreatePais" class="Application\UseCase\Pais\CreatePais" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
     </service>
-    <service id="Infrastructure\Persistence\DoctrineUserRepository" class="Infrastructure\Persistence\DoctrineUserRepository" public="true" autowire="true" autoconfigure="true">
-      <tag name="doctrine.repository_service"/>
-      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    <service id="Application\UseCase\Pais\DeletePais" class="Application\UseCase\Pais\DeletePais" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
+    </service>
+    <service id="Application\UseCase\Pais\GetPaisById" class="Application\UseCase\Pais\GetPaisById" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
+    </service>
+    <service id="Application\UseCase\Pais\ListPaisos" class="Application\UseCase\Pais\ListPaisos" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
+    </service>
+    <service id="Application\UseCase\Pais\UpdatePais" class="Application\UseCase\Pais\UpdatePais" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
+    </service>
+    <service id="Application\UseCase\UpdatePersonaUseCase" class="Application\UseCase\UpdatePersonaUseCase" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"/>
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository"/>
+    </service>
+    <service id="Application\UseCase\UpdateUserUseCase" class="Application\UseCase\UpdateUserUseCase" autowire="true" autoconfigure="true">
+      <argument type="service" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
+      <argument type="service" id="Infrastructure\Service\NativePasswordHasher"/>
     </service>
     <service id="Interface\Http\Controller\AuthStatusController" class="Interface\Http\Controller\AuthStatusController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
       <argument type="service" id="Application\UseCase\GetAuthStatusUseCase"/>
+    </service>
+    <service id="Interface\Http\Controller\CreatePersonaController" class="Interface\Http\Controller\CreatePersonaController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <argument type="service" id="Application\UseCase\CreatePersonaUseCase"/>
     </service>
     <service id="Interface\Http\Controller\CreateUserController" class="Interface\Http\Controller\CreateUserController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
@@ -456,12 +495,20 @@
       <tag name="controller.service_arguments"/>
       <argument type="service" id="Application\UseCase\DeleteUserUseCase"/>
     </service>
+    <service id="Interface\Http\Controller\GetPersonaDetailController" class="Interface\Http\Controller\GetPersonaDetailController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <argument type="service" id="Application\UseCase\GetPersonaDetailUseCase"/>
+    </service>
     <service id="Interface\Http\Controller\GetUserController" class="Interface\Http\Controller\GetUserController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
       <argument type="service" id="Application\UseCase\GetUserByIdUseCase"/>
     </service>
     <service id="Interface\Http\Controller\HomeController" class="Interface\Http\Controller\HomeController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
+    </service>
+    <service id="Interface\Http\Controller\ListPersonesController" class="Interface\Http\Controller\ListPersonesController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <argument type="service" id="Application\UseCase\ListPersonesUseCase"/>
     </service>
     <service id="Interface\Http\Controller\ListUsersController" class="Interface\Http\Controller\ListUsersController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
@@ -470,6 +517,18 @@
     <service id="Interface\Http\Controller\LoginController" class="Interface\Http\Controller\LoginController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
       <argument type="service" id="Application\UseCase\LoginUserUseCase"/>
+    </service>
+    <service id="Interface\Http\Controller\PaisController" class="Interface\Http\Controller\PaisController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <argument type="service" id="Application\UseCase\Pais\CreatePais"/>
+      <argument type="service" id="Application\UseCase\Pais\UpdatePais"/>
+      <argument type="service" id="Application\UseCase\Pais\DeletePais"/>
+      <argument type="service" id="Application\UseCase\Pais\GetPaisById"/>
+      <argument type="service" id="Application\UseCase\Pais\ListPaisos"/>
+    </service>
+    <service id="Interface\Http\Controller\UpdatePersonaController" class="Interface\Http\Controller\UpdatePersonaController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <argument type="service" id="Application\UseCase\UpdatePersonaUseCase"/>
     </service>
     <service id="Interface\Http\Controller\UpdateUserController" class="Interface\Http\Controller\UpdateUserController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
@@ -483,6 +542,32 @@
       <argument>%env(string:ALLOWED_API_DOMAINS)%</argument>
     </service>
     <service id="Infrastructure\Service\NativePasswordHasher" class="Infrastructure\Service\NativePasswordHasher" autowire="true" autoconfigure="true"/>
+    <service id="Infrastructure\Service\JwtGenerator" class="Infrastructure\Service\JwtGenerator" autowire="true" autoconfigure="true"/>
+    <service id="Infrastructure\Service\JwtVerifier" class="Infrastructure\Service\JwtVerifier" autowire="true" autoconfigure="true"/>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
+    <service id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository" class="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository" autowire="true" autoconfigure="true">
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+    </service>
     <service id="argument_metadata_factory" class="Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadataFactory"/>
     <service id="argument_resolver.backed_enum_resolver" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\BackedEnumValueResolver">
       <tag priority="100" name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\BackedEnumValueResolver">controller.argument_value_resolver</tag>
@@ -1597,7 +1682,7 @@
       <argument type="service" id="console.messenger.application"/>
     </service>
     <service id="cache.app" class="Symfony\Component\Cache\Adapter\TraceableAdapter" public="true">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable="1"/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.app.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
@@ -1607,37 +1692,37 @@
       <argument type="service" id="cache.app"/>
     </service>
     <service id="cache.system" class="Symfony\Component\Cache\Adapter\TraceableAdapter" public="true">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.system.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
     <service id="cache.validator" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.validator.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
     <service id="cache.serializer" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.serializer.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
     <service id="cache.property_info" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.property_info.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
     <service id="cache.asset_mapper" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.asset_mapper.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
     <service id="cache.messenger.restart_workers_signal" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable="1"/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.messenger.restart_workers_signal.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
@@ -1812,18 +1897,35 @@
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="Infrastructure\Persistence\Doctrine\Fixtures\UserFixture" type="service_closure" id="Infrastructure\Persistence\Doctrine\Fixtures\UserFixture" on-invalid="ignore_uninitialized"/>
-        <argument key="Infrastructure\Service\JwtGenerator" type="service_closure" id="Infrastructure\Service\JwtGenerator" on-invalid="ignore_uninitialized"/>
-        <argument key="Infrastructure\Service\JwtVerifier" type="service_closure" id="Infrastructure\Service\JwtVerifier" on-invalid="ignore_uninitialized"/>
         <argument key="Infrastructure\Http\EventListener\ApiExceptionListener" type="service_closure" id="Infrastructure\Http\EventListener\ApiExceptionListener" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\CreatePersonaUseCase" type="service_closure" id="Application\UseCase\CreatePersonaUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\CreateUserUseCase" type="service_closure" id="Application\UseCase\CreateUserUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\DeleteUserUseCase" type="service_closure" id="Application\UseCase\DeleteUserUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\GetAuthStatusUseCase" type="service_closure" id="Application\UseCase\GetAuthStatusUseCase" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\GetPersonaDetailUseCase" type="service_closure" id="Application\UseCase\GetPersonaDetailUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\GetUserByIdUseCase" type="service_closure" id="Application\UseCase\GetUserByIdUseCase" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\ListPersonesUseCase" type="service_closure" id="Application\UseCase\ListPersonesUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\ListUsersUseCase" type="service_closure" id="Application\UseCase\ListUsersUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\LoginUserUseCase" type="service_closure" id="Application\UseCase\LoginUserUseCase" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\Pais\CreatePais" type="service_closure" id="Application\UseCase\Pais\CreatePais" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\Pais\DeletePais" type="service_closure" id="Application\UseCase\Pais\DeletePais" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\Pais\GetPaisById" type="service_closure" id="Application\UseCase\Pais\GetPaisById" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\Pais\ListPaisos" type="service_closure" id="Application\UseCase\Pais\ListPaisos" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\Pais\UpdatePais" type="service_closure" id="Application\UseCase\Pais\UpdatePais" on-invalid="ignore_uninitialized"/>
+        <argument key="Application\UseCase\UpdatePersonaUseCase" type="service_closure" id="Application\UseCase\UpdatePersonaUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Application\UseCase\UpdateUserUseCase" type="service_closure" id="Application\UseCase\UpdateUserUseCase" on-invalid="ignore_uninitialized"/>
         <argument key="Infrastructure\Http\EventListener\DomainRestrictionListener" type="service_closure" id="Infrastructure\Http\EventListener\DomainRestrictionListener" on-invalid="ignore_uninitialized"/>
         <argument key="Infrastructure\Service\NativePasswordHasher" type="service_closure" id="Infrastructure\Service\NativePasswordHasher" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Service\JwtGenerator" type="service_closure" id="Infrastructure\Service\JwtGenerator" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Service\JwtVerifier" type="service_closure" id="Infrastructure\Service\JwtVerifier" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository" on-invalid="ignore_uninitialized"/>
         <argument key="argument_metadata_factory" type="service_closure" id="argument_metadata_factory" on-invalid="ignore_uninitialized"/>
         <argument key="argument_resolver.backed_enum_resolver" type="service_closure" id="argument_resolver.backed_enum_resolver" on-invalid="ignore_uninitialized"/>
         <argument key="argument_resolver.datetime" type="service_closure" id="argument_resolver.datetime" on-invalid="ignore_uninitialized"/>
@@ -1929,11 +2031,13 @@
         <argument key="assets.context" type="service_closure" id="assets.context" on-invalid="ignore_uninitialized"/>
         <argument key="assets.empty_version_strategy" type="service_closure" id="assets.empty_version_strategy" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper" type="service_closure" id="asset_mapper" on-invalid="ignore_uninitialized"/>
+        <argument key="asset_mapper.cached_mapped_asset_factory.inner" type="service_closure" id="asset_mapper.cached_mapped_asset_factory.inner" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.cached_mapped_asset_factory" type="service_closure" id="asset_mapper.cached_mapped_asset_factory" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.repository" type="service_closure" id="asset_mapper.repository" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.public_assets_path_resolver" type="service_closure" id="asset_mapper.public_assets_path_resolver" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.local_public_assets_filesystem" type="service_closure" id="asset_mapper.local_public_assets_filesystem" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.compiled_asset_mapper_config_reader" type="service_closure" id="asset_mapper.compiled_asset_mapper_config_reader" on-invalid="ignore_uninitialized"/>
+        <argument key="asset_mapper.asset_package.inner" type="service_closure" id="asset_mapper.asset_package.inner" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.asset_package" type="service_closure" id="asset_mapper.asset_package" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.dev_server_subscriber" type="service_closure" id="asset_mapper.dev_server_subscriber" on-invalid="ignore_uninitialized"/>
         <argument key="asset_mapper.command.compile" type="service_closure" id="asset_mapper.command.compile" on-invalid="ignore_uninitialized"/>
@@ -2020,8 +2124,11 @@
         <argument key="translation.provider_factory.null" type="service_closure" id="translation.provider_factory.null" on-invalid="ignore_uninitialized"/>
         <argument key="debug.debug_handlers_listener" type="service_closure" id="debug.debug_handlers_listener" on-invalid="ignore_uninitialized"/>
         <argument key="debug.file_link_formatter" type="service_closure" id="debug.file_link_formatter" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.event_dispatcher.inner" type="service_closure" id="debug.event_dispatcher.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.event_dispatcher" type="service_closure" id="debug.event_dispatcher" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.controller_resolver.inner" type="service_closure" id="debug.controller_resolver.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.controller_resolver" type="service_closure" id="debug.controller_resolver" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.argument_resolver.inner" type="service_closure" id="debug.argument_resolver.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.argument_resolver" type="service_closure" id="debug.argument_resolver" on-invalid="ignore_uninitialized"/>
         <argument key="argument_resolver.not_tagged_controller" type="service_closure" id="argument_resolver.not_tagged_controller" on-invalid="ignore_uninitialized"/>
         <argument key="debug.log_processor" type="service_closure" id="debug.log_processor" on-invalid="ignore_uninitialized"/>
@@ -2108,6 +2215,7 @@
         <argument key="security.csrf.token_storage" type="service_closure" id="security.csrf.token_storage" on-invalid="ignore_uninitialized"/>
         <argument key="twig.runtime.security_csrf" type="service_closure" id="twig.runtime.security_csrf" on-invalid="ignore_uninitialized"/>
         <argument key="twig.extension.security_csrf" type="service_closure" id="twig.extension.security_csrf" on-invalid="ignore_uninitialized"/>
+        <argument key="security.csrf.same_origin_token_manager.inner" type="service_closure" id="security.csrf.same_origin_token_manager.inner" on-invalid="ignore_uninitialized"/>
         <argument key="security.csrf.same_origin_token_manager" type="service_closure" id="security.csrf.same_origin_token_manager" on-invalid="ignore_uninitialized"/>
         <argument key="form.resolved_type_factory" type="service_closure" id="form.resolved_type_factory" on-invalid="ignore_uninitialized"/>
         <argument key="form.registry" type="service_closure" id="form.registry" on-invalid="ignore_uninitialized"/>
@@ -2215,6 +2323,7 @@
         <argument key="form.type_extension.form.data_collector" type="service_closure" id="form.type_extension.form.data_collector" on-invalid="ignore_uninitialized"/>
         <argument key="data_collector.form.extractor" type="service_closure" id="data_collector.form.extractor" on-invalid="ignore_uninitialized"/>
         <argument key="data_collector.form" type="service_closure" id="data_collector.form" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.validator.inner" type="service_closure" id="debug.validator.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.validator" type="service_closure" id="debug.validator" on-invalid="ignore_uninitialized"/>
         <argument key="data_collector.validator" type="service_closure" id="data_collector.validator" on-invalid="ignore_uninitialized"/>
         <argument key="translator.data_collector" type="service_closure" id="translator.data_collector" on-invalid="ignore_uninitialized"/>
@@ -2223,6 +2332,7 @@
         <argument key="mailer.data_collector" type="service_closure" id="mailer.data_collector" on-invalid="ignore_uninitialized"/>
         <argument key="data_collector.http_client" type="service_closure" id="data_collector.http_client" on-invalid="ignore_uninitialized"/>
         <argument key="notifier.data_collector" type="service_closure" id="notifier.data_collector" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.serializer.inner" type="service_closure" id="debug.serializer.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.serializer" type="service_closure" id="debug.serializer" on-invalid="ignore_uninitialized"/>
         <argument key="serializer.data_collector" type="service_closure" id="serializer.data_collector" on-invalid="ignore_uninitialized"/>
         <argument key="mime_types" type="service_closure" id="mime_types" on-invalid="ignore_uninitialized"/>
@@ -2276,6 +2386,7 @@
         <argument key="doctrine.schema_drop_command" type="service_closure" id="doctrine.schema_drop_command" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.clear_entity_region_command" type="service_closure" id="doctrine.clear_entity_region_command" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.mapping_info_command" type="service_closure" id="doctrine.mapping_info_command" on-invalid="ignore_uninitialized"/>
+        <argument key="doctrine.mapping_describe_command" type="service_closure" id="doctrine.mapping_describe_command" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.clear_query_region_command" type="service_closure" id="doctrine.clear_query_region_command" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.query_dql_command" type="service_closure" id="doctrine.query_dql_command" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.schema_update_command" type="service_closure" id="doctrine.schema_update_command" on-invalid="ignore_uninitialized"/>
@@ -2364,6 +2475,7 @@
         <argument key="stimulus.asset_mapper.auto_import_locator" type="service_closure" id="stimulus.asset_mapper.auto_import_locator" on-invalid="ignore_uninitialized"/>
         <argument key="stimulus.asset_mapper.loader_javascript_compiler" type="service_closure" id="stimulus.asset_mapper.loader_javascript_compiler" on-invalid="ignore_uninitialized"/>
         <argument key="turbo.id_accessor" type="service_closure" id="turbo.id_accessor" on-invalid="ignore_uninitialized"/>
+        <argument key="turbo.broadcaster.action_renderer.inner" type="service_closure" id="turbo.broadcaster.action_renderer.inner" on-invalid="ignore_uninitialized"/>
         <argument key="turbo.broadcaster.action_renderer" type="service_closure" id="turbo.broadcaster.action_renderer" on-invalid="ignore_uninitialized"/>
         <argument key="turbo.twig.extension" type="service_closure" id="turbo.twig.extension" on-invalid="ignore_uninitialized"/>
         <argument key="turbo.twig.runtime" type="service_closure" id="turbo.twig.runtime" on-invalid="ignore_uninitialized"/>
@@ -2439,6 +2551,7 @@
         <argument key="twig.extension.logout_url" type="service_closure" id="twig.extension.logout_url" on-invalid="ignore_uninitialized"/>
         <argument key="twig.extension.security" type="service_closure" id="twig.extension.security" on-invalid="ignore_uninitialized"/>
         <argument key="data_collector.security" type="service_closure" id="data_collector.security" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.security.access.decision_manager.inner" type="service_closure" id="debug.security.access.decision_manager.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.security.access.decision_manager" type="service_closure" id="debug.security.access.decision_manager" on-invalid="ignore_uninitialized"/>
         <argument key="debug.security.voter.vote_listener" type="service_closure" id="debug.security.voter.vote_listener" on-invalid="ignore_uninitialized"/>
         <argument key="debug.security.firewall" type="service_closure" id="debug.security.firewall" on-invalid="ignore_uninitialized"/>
@@ -2452,6 +2565,7 @@
         <argument key="security.context_listener.0" type="service_closure" id="security.context_listener.0" on-invalid="ignore_uninitialized"/>
         <argument key="security.listener.session.main" type="service_closure" id="security.listener.session.main" on-invalid="ignore_uninitialized"/>
         <argument key="security.authenticator.manager.main" type="service_closure" id="security.authenticator.manager.main" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.security.firewall.authenticator.main.inner" type="service_closure" id="debug.security.firewall.authenticator.main.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.security.firewall.authenticator.main" type="service_closure" id="debug.security.firewall.authenticator.main" on-invalid="ignore_uninitialized"/>
         <argument key="security.listener.user_checker.main" type="service_closure" id="security.listener.user_checker.main" on-invalid="ignore_uninitialized"/>
         <argument key="security.exception_listener.main" type="service_closure" id="security.exception_listener.main" on-invalid="ignore_uninitialized"/>
@@ -2463,6 +2577,7 @@
         <argument key="monolog.formatter.html" type="service_closure" id="monolog.formatter.html" on-invalid="ignore_uninitialized"/>
         <argument key="monolog.formatter.json" type="service_closure" id="monolog.formatter.json" on-invalid="ignore_uninitialized"/>
         <argument key="monolog.formatter.line" type="service_closure" id="monolog.formatter.line" on-invalid="ignore_uninitialized"/>
+        <argument key="monolog.formatter.syslog" type="service_closure" id="monolog.formatter.syslog" on-invalid="ignore_uninitialized"/>
         <argument key="monolog.formatter.loggly" type="service_closure" id="monolog.formatter.loggly" on-invalid="ignore_uninitialized"/>
         <argument key="monolog.formatter.normalizer" type="service_closure" id="monolog.formatter.normalizer" on-invalid="ignore_uninitialized"/>
         <argument key="monolog.formatter.scalar" type="service_closure" id="monolog.formatter.scalar" on-invalid="ignore_uninitialized"/>
@@ -2505,6 +2620,8 @@
         <argument key="nelmio_api_doc.type_describer.class" type="service_closure" id="nelmio_api_doc.type_describer.class" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.dictionary" type="service_closure" id="nelmio_api_doc.type_describer.dictionary" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.float" type="service_closure" id="nelmio_api_doc.type_describer.float" on-invalid="ignore_uninitialized"/>
+        <argument key="nelmio_api_doc.type_describer.generic_class" type="service_closure" id="nelmio_api_doc.type_describer.generic_class" on-invalid="ignore_uninitialized"/>
+        <argument key="nelmio_api_doc.type_describer.generic_collection" type="service_closure" id="nelmio_api_doc.type_describer.generic_collection" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.integer" type="service_closure" id="nelmio_api_doc.type_describer.integer" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.intersection" type="service_closure" id="nelmio_api_doc.type_describer.intersection" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.list" type="service_closure" id="nelmio_api_doc.type_describer.list" on-invalid="ignore_uninitialized"/>
@@ -2512,6 +2629,7 @@
         <argument key="nelmio_api_doc.type_describer.nullable" type="service_closure" id="nelmio_api_doc.type_describer.nullable" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.object" type="service_closure" id="nelmio_api_doc.type_describer.object" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.string" type="service_closure" id="nelmio_api_doc.type_describer.string" on-invalid="ignore_uninitialized"/>
+        <argument key="nelmio_api_doc.type_describer.template" type="service_closure" id="nelmio_api_doc.type_describer.template" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.type_describer.union" type="service_closure" id="nelmio_api_doc.type_describer.union" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.open_api.generator" type="service_closure" id="nelmio_api_doc.open_api.generator" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.describers.route.default" type="service_closure" id="nelmio_api_doc.describers.route.default" on-invalid="ignore_uninitialized"/>
@@ -2535,13 +2653,17 @@
         <argument key="doctrine.fixtures_load_command" type="service_closure" id="doctrine.fixtures_load_command" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.fixtures.loader" type="service_closure" id="doctrine.fixtures.loader" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.fixtures.purger.orm_purger_factory" type="service_closure" id="doctrine.fixtures.purger.orm_purger_factory" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.security.event_dispatcher.main.inner" type="service_closure" id="debug.security.event_dispatcher.main.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.security.event_dispatcher.main" type="service_closure" id="debug.security.event_dispatcher.main" on-invalid="ignore_uninitialized"/>
         <argument key="messenger.bus.default.middleware.traceable" type="service_closure" id="messenger.bus.default.middleware.traceable" on-invalid="ignore_uninitialized"/>
         <argument key="messenger.bus.default.middleware.add_bus_name_stamp_middleware" type="service_closure" id="messenger.bus.default.middleware.add_bus_name_stamp_middleware" on-invalid="ignore_uninitialized"/>
         <argument key="messenger.bus.default.middleware.send_message" type="service_closure" id="messenger.bus.default.middleware.send_message" on-invalid="ignore_uninitialized"/>
         <argument key="messenger.bus.default.middleware.handle_message" type="service_closure" id="messenger.bus.default.middleware.handle_message" on-invalid="ignore_uninitialized"/>
+        <argument key="debug.traced.messenger.bus.default.inner" type="service_closure" id="debug.traced.messenger.bus.default.inner" on-invalid="ignore_uninitialized"/>
         <argument key="debug.traced.messenger.bus.default" type="service_closure" id="debug.traced.messenger.bus.default" on-invalid="ignore_uninitialized"/>
         <argument key="messenger.bus.default.messenger.handlers_locator" type="service_closure" id="messenger.bus.default.messenger.handlers_locator" on-invalid="ignore_uninitialized"/>
+        <argument key="http_client.uri_template.inner" type="service_closure" id="http_client.uri_template.inner" on-invalid="ignore_uninitialized"/>
+        <argument key=".doctrine.orm.default_metadata_driver.inner" type="service_closure" id=".doctrine.orm.default_metadata_driver.inner" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.dbal.default_schema_asset_filter_manager" type="service_closure" id="doctrine.dbal.default_schema_asset_filter_manager" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.dbal.logging_middleware.default" type="service_closure" id="doctrine.dbal.logging_middleware.default" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.dbal.debug_middleware.default" type="service_closure" id="doctrine.dbal.debug_middleware.default" on-invalid="ignore_uninitialized"/>
@@ -2567,20 +2689,6 @@
         <argument key="monolog.logger.nelmio_api_doc" type="service_closure" id="monolog.logger.nelmio_api_doc" on-invalid="ignore_uninitialized"/>
         <argument key="monolog.handler.null_internal" type="service_closure" id="monolog.handler.null_internal" on-invalid="ignore_uninitialized"/>
         <argument key="nelmio_api_doc.model_describers.form" type="service_closure" id="nelmio_api_doc.model_describers.form" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.validator.inner" type="service_closure" id="debug.validator.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="http_client.uri_template.inner" type="service_closure" id="http_client.uri_template.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="asset_mapper.cached_mapped_asset_factory.inner" type="service_closure" id="asset_mapper.cached_mapped_asset_factory.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="asset_mapper.asset_package.inner" type="service_closure" id="asset_mapper.asset_package.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.event_dispatcher.inner" type="service_closure" id="debug.event_dispatcher.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.controller_resolver.inner" type="service_closure" id="debug.controller_resolver.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.argument_resolver.inner" type="service_closure" id="debug.argument_resolver.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="security.csrf.same_origin_token_manager.inner" type="service_closure" id="security.csrf.same_origin_token_manager.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.serializer.inner" type="service_closure" id="debug.serializer.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="turbo.broadcaster.action_renderer.inner" type="service_closure" id="turbo.broadcaster.action_renderer.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.security.access.decision_manager.inner" type="service_closure" id="debug.security.access.decision_manager.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.security.firewall.authenticator.main.inner" type="service_closure" id="debug.security.firewall.authenticator.main.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.security.event_dispatcher.main.inner" type="service_closure" id="debug.security.event_dispatcher.main.inner" on-invalid="ignore_uninitialized"/>
-        <argument key="debug.traced.messenger.bus.default.inner" type="service_closure" id="debug.traced.messenger.bus.default.inner" on-invalid="ignore_uninitialized"/>
         <argument key="cache.app.recorder_inner" type="service_closure" id="cache.app.recorder_inner" on-invalid="ignore_uninitialized"/>
         <argument key="cache.system.recorder_inner" type="service_closure" id="cache.system.recorder_inner" on-invalid="ignore_uninitialized"/>
         <argument key="cache.validator.recorder_inner" type="service_closure" id="cache.validator.recorder_inner" on-invalid="ignore_uninitialized"/>
@@ -2594,10 +2702,18 @@
         <argument key="cache.security_expression_language.recorder_inner" type="service_closure" id="cache.security_expression_language.recorder_inner" on-invalid="ignore_uninitialized"/>
         <argument key="cache.security_is_granted_attribute_expression_language.recorder_inner" type="service_closure" id="cache.security_is_granted_attribute_expression_language.recorder_inner" on-invalid="ignore_uninitialized"/>
         <argument key="cache.security_is_csrf_token_valid_attribute_expression_language.recorder_inner" type="service_closure" id="cache.security_is_csrf_token_valid_attribute_expression_language.recorder_inner" on-invalid="ignore_uninitialized"/>
+        <argument key="Symfony\Component\Serializer\SerializerInterface" type="service_closure" id="debug.serializer" on-invalid="ignore_uninitialized"/>
         <argument key="Application\Service\JwtGeneratorInterface" type="service_closure" id="Infrastructure\Service\JwtGenerator" on-invalid="ignore_uninitialized"/>
         <argument key="Application\Service\JwtVerifierInterface" type="service_closure" id="Infrastructure\Service\JwtVerifier" on-invalid="ignore_uninitialized"/>
-        <argument key="Symfony\Component\Serializer\SerializerInterface" type="service_closure" id="debug.serializer" on-invalid="ignore_uninitialized"/>
         <argument key="Application\Service\PasswordHasherInterface" type="service_closure" id="Infrastructure\Service\NativePasswordHasher" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\PersonaRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\GrupRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\UserRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\PaisRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\CityRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\ImageRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\GenderRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository" on-invalid="ignore_uninitialized"/>
+        <argument key="Domain\Repository\MovimentRepositoryInterface" type="service_closure" id="Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository" on-invalid="ignore_uninitialized"/>
         <argument key="Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface" type="service_closure" id="parameter_bag" on-invalid="ignore_uninitialized"/>
         <argument key="Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface" type="service_closure" id="parameter_bag" on-invalid="ignore_uninitialized"/>
         <argument key="Symfony\Component\EventDispatcher\EventDispatcherInterface" type="service_closure" id="debug.event_dispatcher" on-invalid="ignore_uninitialized"/>
@@ -2731,6 +2847,7 @@
         <argument key="Symfony\Component\Security\Core\User\UserCheckerInterface" type="service_closure" id="security.user_checker" on-invalid="ignore_uninitialized"/>
         <argument key="logger" type="service_closure" id="monolog.logger" on-invalid="ignore_uninitialized"/>
         <argument key="Psr\Log\LoggerInterface" type="service_closure" id="monolog.logger" on-invalid="ignore_uninitialized"/>
+        <argument key="doctrine.fixtures.provider" type="service_closure" id="doctrine.fixtures.loader" on-invalid="ignore_uninitialized"/>
         <argument key="twig.loader.filesystem" type="service_closure" id="twig.loader.native_filesystem" on-invalid="ignore_uninitialized"/>
         <argument key="argument_resolver.controller_locator" type="service_closure" id=".service_locator.F6vdjrP" on-invalid="ignore_uninitialized"/>
         <argument key="doctrine.id_generator_locator" type="service_closure" id=".service_locator.BxSdgVt" on-invalid="ignore_uninitialized"/>
@@ -2830,7 +2947,7 @@
       <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend</argument>
       <argument type="collection">
         <argument>#^(?=[^\.]).*\.d\.ts$#</argument>
-        <argument>#^(?=[^\.]).*.*/(?=[^\.])controllers\.json$#</argument>
+        <argument>#^(?=[^\.])/?(?=[^\.]).*.*/(?=[^\.])controllers\.json$#</argument>
       </argument>
       <argument>true</argument>
       <argument>true</argument>
@@ -3505,7 +3622,7 @@
           <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/symfony/ux-turbo/translations</argument>
           <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/twig/extra-bundle/translations</argument>
           <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/symfony/security-bundle/translations</argument>
-          <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/symfony/monolog-bundle/translations</argument>
+          <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/symfony/monolog-bundle/src/translations</argument>
           <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/nelmio/api-doc-bundle/translations</argument>
           <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/nelmio/cors-bundle/translations</argument>
           <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/vendor/doctrine/doctrine-fixtures-bundle/translations</argument>
@@ -3525,7 +3642,7 @@
             <argument>vendor/symfony/ux-turbo/translations</argument>
             <argument>vendor/twig/extra-bundle/translations</argument>
             <argument>vendor/symfony/security-bundle/translations</argument>
-            <argument>vendor/symfony/monolog-bundle/translations</argument>
+            <argument>vendor/symfony/monolog-bundle/src/translations</argument>
             <argument>vendor/nelmio/api-doc-bundle/translations</argument>
             <argument>vendor/nelmio/cors-bundle/translations</argument>
             <argument>vendor/doctrine/doctrine-fixtures-bundle/translations</argument>
@@ -3969,7 +4086,7 @@
           <argument type="service_closure" id="nelmio_cors.cacheable_response_vary_listener"/>
           <argument>onResponse</argument>
         </argument>
-        <argument>-10</argument>
+        <argument>-15</argument>
       </call>
       <call method="addListener">
         <argument>kernel.controller_arguments</argument>
@@ -5518,7 +5635,7 @@
       </call>
     </service>
     <service id="cache.validator_expression_language" class="Symfony\Component\Cache\Adapter\TraceableAdapter" public="true">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.validator_expression_language.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
@@ -6316,7 +6433,7 @@
       <argument type="collection">
         <argument key="url">%env(resolve:DATABASE_URL)%</argument>
         <argument key="use_savepoints">true</argument>
-        <argument key="charset">UTF8MB4</argument>
+        <argument key="charset">utf8mb4</argument>
         <argument key="driver">pdo_mysql</argument>
         <argument key="idle_connection_ttl">600</argument>
         <argument key="host">localhost</argument>
@@ -6325,11 +6442,16 @@
         <argument key="password">null</argument>
         <argument key="driverOptions" type="collection"/>
         <argument key="serverVersion">8.0.31</argument>
-        <argument key="defaultTableOptions" type="collection"/>
+        <argument key="defaultTableOptions" type="collection">
+          <argument key="charset">utf8mb4</argument>
+          <argument key="collate">utf8mb4_unicode_ci</argument>
+        </argument>
       </argument>
       <argument type="service" id="doctrine.dbal.default_connection.configuration"/>
       <argument type="service" id="doctrine.dbal.default_connection.event_manager"/>
-      <argument type="collection"/>
+      <argument type="collection">
+        <argument key="tinyint">integer</argument>
+      </argument>
       <call method="setNestTransactionsWithSavepoints">
         <argument>true</argument>
       </call>
@@ -6398,9 +6520,6 @@
       <tag name="doctrine.event_listener" event="onSchemaCreateTable"/>
       <argument type="tagged_iterator" tag="messenger.receiver"/>
     </service>
-    <service id=".1_ServiceLocator~ZMdaeA5" class="Symfony\Component\DependencyInjection\ServiceLocator">
-      <argument type="collection"/>
-    </service>
     <service id="doctrine.orm.proxy_cache_warmer" class="Symfony\Bridge\Doctrine\CacheWarmer\ProxyCacheWarmer">
       <tag name="kernel.cache_warmer"/>
       <argument type="service" id="doctrine"/>
@@ -6417,7 +6536,7 @@
     <service id="doctrine.orm.configuration" class="Doctrine\ORM\Configuration" abstract="true"/>
     <service id="doctrine.orm.entity_manager.abstract" class="Doctrine\ORM\EntityManager" lazy="true" abstract="true"/>
     <service id="doctrine.orm.container_repository_factory" class="Doctrine\Bundle\DoctrineBundle\Repository\ContainerRepositoryFactory">
-      <argument type="service" id=".service_locator.hdq24VX"/>
+      <argument type="service" id=".service_locator.GIuJv7e"/>
     </service>
     <service id="doctrine.orm.manager_configurator.abstract" class="Doctrine\Bundle\DoctrineBundle\ManagerConfigurator" abstract="true">
       <argument type="collection"/>
@@ -6472,7 +6591,7 @@
       <argument type="service" id="doctrine"/>
     </service>
     <service id="doctrine.orm.entity_value_resolver" class="Symfony\Bridge\Doctrine\ArgumentResolver\EntityValueResolver">
-      <tag name="Symfony\Bridge\Doctrine\ArgumentResolver\EntityValueResolver" priority="110">controller.argument_value_resolver</tag>
+      <tag priority="110" name="Symfony\Bridge\Doctrine\ArgumentResolver\EntityValueResolver">controller.argument_value_resolver</tag>
       <argument type="service" id="doctrine"/>
       <argument type="service" id="doctrine.orm.entity_value_resolver.expression_language" on-invalid="ignore"/>
       <argument type="service">
@@ -6555,6 +6674,14 @@
         <argument>doctrine:mapping:info</argument>
       </call>
     </service>
+    <service id="doctrine.mapping_describe_command" class="Doctrine\ORM\Tools\Console\Command\MappingDescribeCommand">
+      <tag name="console.command" command="doctrine:mapping:describe"/>
+      <tag name="container.no_preload"/>
+      <argument type="service" id="doctrine.orm.command.entity_manager_provider"/>
+      <call method="setName">
+        <argument>doctrine:mapping:describe</argument>
+      </call>
+    </service>
     <service id="doctrine.clear_query_region_command" class="Doctrine\ORM\Tools\Console\Command\ClearCache\QueryRegionCommand">
       <tag name="console.command" command="doctrine:cache:clear-query-region"/>
       <tag name="container.no_preload"/>
@@ -6592,7 +6719,7 @@
       <call method="setEntityNamespaces">
         <argument type="collection">
           <argument key="App">Domain\Entity</argument>
-          <argument key="InfrastructureDoctrine">Infrastructure\Persistence\Doctrine</argument>
+          <argument key="Infrastructure">Infrastructure\Persistence\Doctrine\Entity</argument>
         </argument>
       </call>
       <call method="setMetadataCache">
@@ -6653,18 +6780,18 @@
     <service id="doctrine.orm.default_attribute_metadata_driver" class="Doctrine\ORM\Mapping\Driver\AttributeDriver">
       <argument type="collection">
         <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/src/Domain/Entity</argument>
-        <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/src/Infrastructure/Persistence/Doctrine</argument>
+        <argument>/home/elliot/Documents/01.Webs/01.Elliot.cat/api_backend/src/Infrastructure/Persistence/Doctrine/Entity</argument>
       </argument>
       <argument>true</argument>
     </service>
     <service id="cache.doctrine.orm.default.metadata" class="Symfony\Component\Cache\Adapter\ArrayAdapter"/>
     <service id="cache.doctrine.orm.default.result" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <argument type="service" id="cache.doctrine.orm.default.result.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
     <service id="cache.doctrine.orm.default.query" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <argument type="service" id="cache.doctrine.orm.default.query.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
     </service>
@@ -7547,7 +7674,7 @@
       <argument type="service" id="security.password_hasher_factory"/>
     </service>
     <service id="cache.security_expression_language" class="Symfony\Component\Cache\Adapter\TraceableAdapter">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.security_expression_language.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
@@ -7562,7 +7689,7 @@
       <argument type="service" id="cache.security_is_granted_attribute_expression_language" on-invalid="null"/>
     </service>
     <service id="cache.security_is_granted_attribute_expression_language" class="Symfony\Component\Cache\Adapter\TraceableAdapter" public="true">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.security_is_granted_attribute_expression_language.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
@@ -7571,7 +7698,7 @@
       <argument type="service" id="cache.security_is_csrf_token_valid_attribute_expression_language" on-invalid="null"/>
     </service>
     <service id="cache.security_is_csrf_token_valid_attribute_expression_language" class="Symfony\Component\Cache\Adapter\TraceableAdapter" public="true">
-      <tag name="cache.pool"/>
+      <tag name="cache.pool" pruneable=""/>
       <tag name="kernel.reset" method="reset"/>
       <argument type="service" id="cache.security_is_csrf_token_valid_attribute_expression_language.recorder_inner"/>
       <argument type="service" id="profiler.is_disabled_state_checker" on-invalid="ignore"/>
@@ -8122,6 +8249,7 @@
       </call>
     </service>
     <service id="monolog.logger" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>app</argument>
       <call method="useMicrosecondTimestamps">
         <argument>true</argument>
@@ -8132,16 +8260,21 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger_prototype" class="Monolog\Logger" abstract="true">
-      <argument></argument>
+      <argument type="abstract">channel</argument>
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
-    <service id="monolog.activation_strategy.not_found" class="Symfony\Bridge\Monolog\Handler\FingersCrossed\NotFoundActivationStrategy" abstract="true"/>
-    <service id="monolog.handler.fingers_crossed.error_level_activation_strategy" class="Monolog\Handler\FingersCrossed\ErrorLevelActivationStrategy" abstract="true"/>
+    <service id="monolog.activation_strategy.not_found" class="Symfony\Bridge\Monolog\Handler\FingersCrossed\NotFoundActivationStrategy" abstract="true">
+      <deprecated package="symfony/monolog-bundle" version="3.11">The "%service_id%" service is deprecated.</deprecated>
+    </service>
+    <service id="monolog.handler.fingers_crossed.error_level_activation_strategy" class="Monolog\Handler\FingersCrossed\ErrorLevelActivationStrategy" abstract="true">
+      <deprecated package="symfony/monolog-bundle" version="3.11">The "%service_id%" service is deprecated.</deprecated>
+    </service>
     <service id="monolog.formatter.chrome_php" class="Monolog\Formatter\ChromePHPFormatter"/>
     <service id="monolog.formatter.gelf_message" class="Monolog\Formatter\GelfMessageFormatter"/>
     <service id="monolog.formatter.html" class="Monolog\Formatter\HtmlFormatter"/>
     <service id="monolog.formatter.json" class="Monolog\Formatter\JsonFormatter"/>
     <service id="monolog.formatter.line" class="Monolog\Formatter\LineFormatter"/>
+    <service id="monolog.formatter.syslog" class="Monolog\Formatter\SyslogFormatter"/>
     <service id="monolog.formatter.loggly" class="Monolog\Formatter\LogglyFormatter"/>
     <service id="monolog.formatter.normalizer" class="Monolog\Formatter\NormalizerFormatter"/>
     <service id="monolog.formatter.scalar" class="Monolog\Formatter\ScalarFormatter"/>
@@ -8191,7 +8324,7 @@
       </call>
     </service>
     <service id="nelmio_api_doc.command.dump" class="Nelmio\ApiDocBundle\Command\DumpCommand" public="true">
-      <tag name="console.command" command="nelmio:apidoc:dump"/>
+      <tag name="console.command"/>
       <tag name="container.no_preload"/>
       <argument type="service" id="nelmio_api_doc.render_docs"/>
       <call method="setName">
@@ -8250,6 +8383,11 @@
 </argument>
           <argument key="version">1.0.0</argument>
         </argument>
+        <argument key="servers" type="collection">
+          <argument type="collection">
+            <argument key="url">https://api.elliot.cat</argument>
+          </argument>
+        </argument>
       </argument>
     </service>
     <service id="nelmio_api_doc.describers.default" class="Nelmio\ApiDocBundle\Describer\DefaultDescriber">
@@ -8265,7 +8403,7 @@
     <service id="nelmio_api_doc.model_describers.object" class="Nelmio\ApiDocBundle\ModelDescriber\ObjectModelDescriber">
       <tag name="nelmio_api_doc.model_describer"/>
       <argument type="service" id="property_info"/>
-      <argument type="service" id="nelmio_api_doc.object_model.property_describer"/>
+      <argument type="service" id="nelmio_api_doc.type_describer.chain"/>
       <argument type="collection">
         <argument>json</argument>
       </argument>
@@ -8317,7 +8455,7 @@
       <tag name="nelmio_api_doc.object_model.property_describer"/>
     </service>
     <service id="nelmio_api_doc.form.documentation_extension" class="Nelmio\ApiDocBundle\Form\Extension\DocumentationExtension">
-      <tag name="form.type_extension" extended_type="Symfony\Component\Form\Extension\Core\Type\FormType" extended-type="Symfony\Component\Form\Extension\Core\Type\FormType"/>
+      <tag name="form.type_extension" extended_type="Symfony\Component\Form\Extension\Core\Type\FormType"/>
     </service>
     <service id="nelmio_api_doc.swagger.processor.nullable_property" class="Nelmio\ApiDocBundle\Processor\NullablePropertyProcessor">
       <tag name="nelmio_api_doc.swagger.processor"/>
@@ -8341,6 +8479,12 @@
     <service id="nelmio_api_doc.type_describer.float" class="Nelmio\ApiDocBundle\TypeDescriber\FloatDescriber">
       <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
     </service>
+    <service id="nelmio_api_doc.type_describer.generic_class" class="Nelmio\ApiDocBundle\TypeDescriber\GenericClassDescriber">
+      <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
+    </service>
+    <service id="nelmio_api_doc.type_describer.generic_collection" class="Nelmio\ApiDocBundle\TypeDescriber\GenericCollectionDescriber">
+      <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
+    </service>
     <service id="nelmio_api_doc.type_describer.integer" class="Nelmio\ApiDocBundle\TypeDescriber\IntegerDescriber">
       <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
     </service>
@@ -8361,6 +8505,10 @@
     </service>
     <service id="nelmio_api_doc.type_describer.string" class="Nelmio\ApiDocBundle\TypeDescriber\StringDescriber">
       <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
+    </service>
+    <service id="nelmio_api_doc.type_describer.template" class="Nelmio\ApiDocBundle\TypeDescriber\TemplateDescriber">
+      <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
+      <argument type="service" id="nelmio_api_doc.type_describer.chain"/>
     </service>
     <service id="nelmio_api_doc.type_describer.union" class="Nelmio\ApiDocBundle\TypeDescriber\UnionDescriber">
       <tag name="nelmio_api_doc.type_describer" priority="-1000"/>
@@ -8497,7 +8645,7 @@
       <argument>%nelmio_cors.defaults%</argument>
     </service>
     <service id="nelmio_cors.cacheable_response_vary_listener" class="Nelmio\CorsBundle\EventListener\CacheableResponseVaryListener">
-      <tag name="kernel.event_listener" event="kernel.response" method="onResponse" priority="-10"/>
+      <tag name="kernel.event_listener" event="kernel.response" method="onResponse" priority="-15"/>
       <tag name="container.hot_path"/>
     </service>
     <service id="doctrine.fixtures_load_command" class="Doctrine\Bundle\FixturesBundle\Command\LoadDataFixturesDoctrineCommand">
@@ -8513,7 +8661,6 @@
       </call>
     </service>
     <service id="doctrine.fixtures.loader" class="Doctrine\Bundle\FixturesBundle\Loader\SymfonyFixturesLoader">
-      <argument type="service" id="service_container"/>
       <call method="addFixtures">
         <argument type="collection">
           <argument type="collection">
@@ -8985,11 +9132,9 @@
         <argument key="turbo.doctrine.event_listener" type="service_closure" id="turbo.doctrine.event_listener"/>
       </argument>
     </service>
-    <service id=".service_locator.hdq24VX" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.GIuJv7e" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
-      <argument type="collection">
-        <argument key="Infrastructure\Persistence\DoctrineUserRepository" type="service_closure" id="Infrastructure\Persistence\DoctrineUserRepository"/>
-      </argument>
+      <argument type="collection"/>
     </service>
     <service id=".service_locator.BxSdgVt" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
@@ -9062,6 +9207,7 @@
       <argument type="collection"/>
     </service>
     <service id="monolog.logger.request" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>request</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9069,6 +9215,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.console" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>console</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9076,6 +9223,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.messenger" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>messenger</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9083,6 +9231,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.cache" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>cache</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9090,6 +9239,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.asset_mapper" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>asset_mapper</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9097,6 +9247,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.http_client" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>http_client</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9104,6 +9255,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.mailer" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>mailer</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9111,6 +9263,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.translation" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>translation</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9118,6 +9271,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.php" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>php</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9125,6 +9279,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.event" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>event</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.null_internal"/>
@@ -9132,6 +9287,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.router" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>router</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9139,6 +9295,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.profiler" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>profiler</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9146,6 +9303,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.doctrine" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>doctrine</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9153,6 +9311,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.security" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>security</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9160,6 +9319,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.nelmio_api_doc" class="Monolog\Logger">
+      <tag name="monolog.channel_logger"/>
       <argument>nelmio_api_doc</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9167,6 +9327,7 @@
       <configurator service="debug.debug_logger_configurator" method="pushDebugLogger"/>
     </service>
     <service id="monolog.logger.deprecation" class="Monolog\Logger" public="true">
+      <tag name="monolog.channel_logger"/>
       <argument>deprecation</argument>
       <call method="pushHandler">
         <argument type="service" id="monolog.handler.main"/>
@@ -9271,10 +9432,6 @@
       <argument type="collection">
         <argument key="reverse_container" type="service_closure" id="reverse_container" on-invalid="ignore_uninitialized"/>
       </argument>
-    </service>
-    <service id=".service_locator.GIuJv7e" class="Symfony\Component\DependencyInjection\ServiceLocator">
-      <tag name="container.service_locator"/>
-      <argument type="collection"/>
     </service>
     <service id=".service_locator.DOrA4Nm" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
@@ -9389,12 +9546,17 @@
         <argument type="collection">
           <argument>App\Kernel</argument>
           <argument>Interface\Http\Controller\AuthStatusController</argument>
+          <argument>Interface\Http\Controller\CreatePersonaController</argument>
           <argument>Interface\Http\Controller\CreateUserController</argument>
           <argument>Interface\Http\Controller\DeleteUserController</argument>
+          <argument>Interface\Http\Controller\GetPersonaDetailController</argument>
           <argument>Interface\Http\Controller\GetUserController</argument>
           <argument>Interface\Http\Controller\HomeController</argument>
+          <argument>Interface\Http\Controller\ListPersonesController</argument>
           <argument>Interface\Http\Controller\ListUsersController</argument>
           <argument>Interface\Http\Controller\LoginController</argument>
+          <argument>Interface\Http\Controller\PaisController</argument>
+          <argument>Interface\Http\Controller\UpdatePersonaController</argument>
           <argument>Interface\Http\Controller\UpdateUserController</argument>
           <argument>Doctrine\Bundle\DoctrineBundle\Controller\ProfilerController</argument>
         </argument>
@@ -9615,7 +9777,7 @@
       </call>
       <call method="addDriver">
         <argument type="service" id="doctrine.orm.default_attribute_metadata_driver"/>
-        <argument>Infrastructure\Persistence\Doctrine</argument>
+        <argument>Infrastructure\Persistence\Doctrine\Entity</argument>
       </call>
     </service>
     <service id=".errored..service_locator.zHyJIs5.Symfony\Component\Config\Loader\LoaderInterface" class="Symfony\Component\Config\Loader\LoaderInterface">
@@ -10120,7 +10282,7 @@
     </service>
     <service id="console.command_loader" class="Symfony\Component\Console\CommandLoader\ContainerCommandLoader" public="true">
       <tag name="container.no_preload"/>
-      <argument type="service" id=".service_locator.9KtVBXU"/>
+      <argument type="service" id=".service_locator.3RF0Qrg"/>
       <argument type="collection">
         <argument key="about">console.command.about</argument>
         <argument key="assets:install">console.command.assets_install</argument>
@@ -10188,6 +10350,7 @@
         <argument key="doctrine:schema:drop">doctrine.schema_drop_command</argument>
         <argument key="doctrine:cache:clear-entity-region">doctrine.clear_entity_region_command</argument>
         <argument key="doctrine:mapping:info">doctrine.mapping_info_command</argument>
+        <argument key="doctrine:mapping:describe">doctrine.mapping_describe_command</argument>
         <argument key="doctrine:cache:clear-query-region">doctrine.clear_query_region_command</argument>
         <argument key="doctrine:query:dql">doctrine.query_dql_command</argument>
         <argument key="doctrine:schema:update">doctrine.schema_update_command</argument>
@@ -10213,7 +10376,7 @@
         <argument key="doctrine:fixtures:load">doctrine.fixtures_load_command</argument>
       </argument>
     </service>
-    <service id=".service_locator.9KtVBXU" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.3RF0Qrg" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="console.command.about" type="service_closure" id=".console.command.about.lazy"/>
@@ -10282,6 +10445,7 @@
         <argument key="doctrine.schema_drop_command" type="service_closure" id="doctrine.schema_drop_command"/>
         <argument key="doctrine.clear_entity_region_command" type="service_closure" id="doctrine.clear_entity_region_command"/>
         <argument key="doctrine.mapping_info_command" type="service_closure" id="doctrine.mapping_info_command"/>
+        <argument key="doctrine.mapping_describe_command" type="service_closure" id="doctrine.mapping_describe_command"/>
         <argument key="doctrine.clear_query_region_command" type="service_closure" id="doctrine.clear_query_region_command"/>
         <argument key="doctrine.query_dql_command" type="service_closure" id="doctrine.query_dql_command"/>
         <argument key="doctrine.schema_update_command" type="service_closure" id="doctrine.schema_update_command"/>
@@ -10411,11 +10575,18 @@
         <argument key="Symfony\UX\Turbo\Twig\TurboRuntime" type="service_closure" id="turbo.twig.runtime"/>
       </argument>
     </service>
+    <service id="Symfony\Component\Serializer\SerializerInterface" alias="debug.serializer"/>
     <service id="Application\Service\JwtGeneratorInterface" alias="Infrastructure\Service\JwtGenerator"/>
     <service id="Application\Service\JwtVerifierInterface" alias="Infrastructure\Service\JwtVerifier"/>
-    <service id="Domain\Repository\UserRepositoryInterface" alias="Infrastructure\Persistence\DoctrineUserRepository" public="true"/>
-    <service id="Symfony\Component\Serializer\SerializerInterface" alias="debug.serializer"/>
     <service id="Application\Service\PasswordHasherInterface" alias="Infrastructure\Service\NativePasswordHasher"/>
+    <service id="Domain\Repository\PersonaRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository"/>
+    <service id="Domain\Repository\GrupRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository"/>
+    <service id="Domain\Repository\UserRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository"/>
+    <service id="Domain\Repository\PaisRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository"/>
+    <service id="Domain\Repository\CityRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository"/>
+    <service id="Domain\Repository\ImageRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository"/>
+    <service id="Domain\Repository\GenderRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository"/>
+    <service id="Domain\Repository\MovimentRepositoryInterface" alias="Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository"/>
     <service id="App\Kernel" alias="kernel" public="true"/>
     <service id="Symfony\Component\DependencyInjection\ParameterBag\ContainerBagInterface" alias="parameter_bag"/>
     <service id="Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface" alias="parameter_bag"/>
@@ -10563,29 +10734,43 @@
     <service id="Psr\Log\LoggerInterface" alias="monolog.logger"/>
     <service id="nelmio_api_doc.controller.swagger" alias="nelmio_api_doc.controller.swagger_json" public="true"/>
     <service id="nelmio_api_doc.generator" alias="nelmio_api_doc.generator.default" public="true"/>
+    <service id="doctrine.fixtures.provider" alias="doctrine.fixtures.loader"/>
     <service id="container.env_var_processors_locator" alias=".service_locator.pRu6x_4" public="true"/>
     <service id="twig.loader.filesystem" alias="twig.loader.native_filesystem"/>
     <service id="argument_resolver.controller_locator" alias=".service_locator.F6vdjrP"/>
     <service id="doctrine.id_generator_locator" alias=".service_locator.BxSdgVt"/>
     <service id="twig.loader" alias="twig.loader.native_filesystem"/>
+    <service id=".Psr\Log\LoggerInterface $request.logger" alias="monolog.logger.request"/>
     <service id="Psr\Log\LoggerInterface $requestLogger" alias="monolog.logger.request"/>
+    <service id=".Psr\Log\LoggerInterface $console.logger" alias="monolog.logger.console"/>
     <service id="Psr\Log\LoggerInterface $consoleLogger" alias="monolog.logger.console"/>
+    <service id=".Psr\Log\LoggerInterface $messenger.logger" alias="monolog.logger.messenger"/>
     <service id="Psr\Log\LoggerInterface $messengerLogger" alias="monolog.logger.messenger"/>
+    <service id=".Psr\Log\LoggerInterface $cache.logger" alias="monolog.logger.cache"/>
     <service id="Psr\Log\LoggerInterface $cacheLogger" alias="monolog.logger.cache"/>
-    <service id=".Psr\Log\LoggerInterface $asset_mapperLogger" alias="monolog.logger.asset_mapper"/>
+    <service id=".Psr\Log\LoggerInterface $asset_mapper.logger" alias="monolog.logger.asset_mapper"/>
     <service id="Psr\Log\LoggerInterface $assetMapperLogger" alias="monolog.logger.asset_mapper"/>
-    <service id=".Psr\Log\LoggerInterface $http_clientLogger" alias="monolog.logger.http_client"/>
+    <service id=".Psr\Log\LoggerInterface $http_client.logger" alias="monolog.logger.http_client"/>
     <service id="Psr\Log\LoggerInterface $httpClientLogger" alias="monolog.logger.http_client"/>
+    <service id=".Psr\Log\LoggerInterface $mailer.logger" alias="monolog.logger.mailer"/>
     <service id="Psr\Log\LoggerInterface $mailerLogger" alias="monolog.logger.mailer"/>
+    <service id=".Psr\Log\LoggerInterface $translation.logger" alias="monolog.logger.translation"/>
     <service id="Psr\Log\LoggerInterface $translationLogger" alias="monolog.logger.translation"/>
+    <service id=".Psr\Log\LoggerInterface $php.logger" alias="monolog.logger.php"/>
     <service id="Psr\Log\LoggerInterface $phpLogger" alias="monolog.logger.php"/>
+    <service id=".Psr\Log\LoggerInterface $event.logger" alias="monolog.logger.event"/>
     <service id="Psr\Log\LoggerInterface $eventLogger" alias="monolog.logger.event"/>
+    <service id=".Psr\Log\LoggerInterface $router.logger" alias="monolog.logger.router"/>
     <service id="Psr\Log\LoggerInterface $routerLogger" alias="monolog.logger.router"/>
+    <service id=".Psr\Log\LoggerInterface $profiler.logger" alias="monolog.logger.profiler"/>
     <service id="Psr\Log\LoggerInterface $profilerLogger" alias="monolog.logger.profiler"/>
+    <service id=".Psr\Log\LoggerInterface $doctrine.logger" alias="monolog.logger.doctrine"/>
     <service id="Psr\Log\LoggerInterface $doctrineLogger" alias="monolog.logger.doctrine"/>
+    <service id=".Psr\Log\LoggerInterface $security.logger" alias="monolog.logger.security"/>
     <service id="Psr\Log\LoggerInterface $securityLogger" alias="monolog.logger.security"/>
-    <service id=".Psr\Log\LoggerInterface $nelmio_api_docLogger" alias="monolog.logger.nelmio_api_doc"/>
+    <service id=".Psr\Log\LoggerInterface $nelmio_api_doc.logger" alias="monolog.logger.nelmio_api_doc"/>
     <service id="Psr\Log\LoggerInterface $nelmioApiDocLogger" alias="monolog.logger.nelmio_api_doc"/>
+    <service id=".Psr\Log\LoggerInterface $deprecation.logger" alias="monolog.logger.deprecation"/>
     <service id="Psr\Log\LoggerInterface $deprecationLogger" alias="monolog.logger.deprecation"/>
     <service id=".service_locator.xqODiDp" alias="messenger.receiver_locator"/>
     <service id=".service_locator.kVuTj7R" alias="messenger.retry_strategy_locator"/>

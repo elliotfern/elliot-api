@@ -27,7 +27,6 @@ class EntityManagerConfig
     private $classMetadataFactoryName;
     private $defaultRepositoryClass;
     private $autoMapping;
-    private $enableNativeLazyObjects;
     private $namingStrategy;
     private $quoteStrategy;
     private $typedFieldMapper;
@@ -46,7 +45,7 @@ class EntityManagerConfig
     private $_usedProperties = [];
 
     /**
-     * @template TValue
+     * @template TValue of string|array
      * @param TValue $value
      * @default {"type":null}
      * @return \Symfony\Config\Doctrine\Orm\EntityManagerConfig\QueryCacheDriverConfig|$this
@@ -72,7 +71,7 @@ class EntityManagerConfig
     }
 
     /**
-     * @template TValue
+     * @template TValue of string|array
      * @param TValue $value
      * @return \Symfony\Config\Doctrine\Orm\EntityManagerConfig\MetadataCacheDriverConfig|$this
      * @psalm-return (TValue is array ? \Symfony\Config\Doctrine\Orm\EntityManagerConfig\MetadataCacheDriverConfig : static)
@@ -97,7 +96,7 @@ class EntityManagerConfig
     }
 
     /**
-     * @template TValue
+     * @template TValue of string|array
      * @param TValue $value
      * @default {"type":null}
      * @return \Symfony\Config\Doctrine\Orm\EntityManagerConfig\ResultCacheDriverConfig|$this
@@ -123,7 +122,7 @@ class EntityManagerConfig
     }
 
     /**
-     * @template TValue
+     * @template TValue of mixed
      * @param TValue $value
      * @return \Symfony\Config\Doctrine\Orm\EntityManagerConfig\EntityListenersConfig|$this
      * @psalm-return (TValue is array ? \Symfony\Config\Doctrine\Orm\EntityManagerConfig\EntityListenersConfig : static)
@@ -195,20 +194,6 @@ class EntityManagerConfig
     {
         $this->_usedProperties['autoMapping'] = true;
         $this->autoMapping = $value;
-
-        return $this;
-    }
-
-    /**
-     * Enables the new native implementation of PHP lazy objects instead of generated proxies
-     * @default false
-     * @param ParamConfigurator|bool $value
-     * @return $this
-     */
-    public function enableNativeLazyObjects($value): static
-    {
-        $this->_usedProperties['enableNativeLazyObjects'] = true;
-        $this->enableNativeLazyObjects = $value;
 
         return $this;
     }
@@ -319,7 +304,7 @@ class EntityManagerConfig
     }
 
     /**
-     * Set to "true" to opt-in to the new mapping driver mode that was added in Doctrine ORM 2.14 and will be mandatory in ORM 3.0. See https://github.com/doctrine/orm/pull/6728.
+     * Set to "true" to opt-in to the new mapping driver mode that was added in Doctrine ORM 2.14. See https://github.com/doctrine/orm/pull/6728.
      * @default false
      * @param ParamConfigurator|bool $value
      * @return $this
@@ -356,7 +341,7 @@ class EntityManagerConfig
     }
 
     /**
-     * @template TValue
+     * @template TValue of string|array
      * @param TValue $value
      * @return \Symfony\Config\Doctrine\Orm\EntityManagerConfig\MappingConfig|$this
      * @psalm-return (TValue is array ? \Symfony\Config\Doctrine\Orm\EntityManagerConfig\MappingConfig : static)
@@ -393,7 +378,7 @@ class EntityManagerConfig
     }
 
     /**
-     * @template TValue
+     * @template TValue of mixed
      * @param TValue $value
      * Register SQL Filters in the entity manager
      * @return \Symfony\Config\Doctrine\Orm\EntityManagerConfig\FilterConfig|$this
@@ -477,12 +462,6 @@ class EntityManagerConfig
             $this->_usedProperties['autoMapping'] = true;
             $this->autoMapping = $value['auto_mapping'];
             unset($value['auto_mapping']);
-        }
-
-        if (array_key_exists('enable_native_lazy_objects', $value)) {
-            $this->_usedProperties['enableNativeLazyObjects'] = true;
-            $this->enableNativeLazyObjects = $value['enable_native_lazy_objects'];
-            unset($value['enable_native_lazy_objects']);
         }
 
         if (array_key_exists('naming_strategy', $value)) {
@@ -606,9 +585,6 @@ class EntityManagerConfig
         }
         if (isset($this->_usedProperties['autoMapping'])) {
             $output['auto_mapping'] = $this->autoMapping;
-        }
-        if (isset($this->_usedProperties['enableNativeLazyObjects'])) {
-            $output['enable_native_lazy_objects'] = $this->enableNativeLazyObjects;
         }
         if (isset($this->_usedProperties['namingStrategy'])) {
             $output['naming_strategy'] = $this->namingStrategy;
