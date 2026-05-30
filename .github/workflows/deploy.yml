@@ -43,41 +43,32 @@ jobs:
             - name: Install Composer dependencies
               run: composer install --no-interaction --prefer-dist
 
-            - name: Wait for MySQL to be ready
+            - name: Wait for MySQL
               run: |
                   until mysqladmin ping -h 127.0.0.1 -u symfony -psecret --silent; do
                     echo "Waiting for MySQL..."; sleep 5;
                   done
 
-            - name: Create and grant permissions to test DB
-              run: |
-                  mysql -h 127.0.0.1 -u root -proot -e "CREATE DATABASE IF NOT EXISTS test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-                  mysql -h 127.0.0.1 -u root -proot -e "GRANT ALL PRIVILEGES ON test.* TO 'symfony'@'%';"
-                  mysql -h 127.0.0.1 -u root -proot -e "FLUSH PRIVILEGES;"
-
-            - name: Drop & create test DB (fresh)
+            - name: Prepare test DB (clean)
               run: |
                   mysql -h 127.0.0.1 -u root -proot -e "DROP DATABASE IF EXISTS test;"
                   mysql -h 127.0.0.1 -u root -proot -e "CREATE DATABASE test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
                   mysql -h 127.0.0.1 -u root -proot -e "GRANT ALL PRIVILEGES ON test.* TO 'symfony'@'%'; FLUSH PRIVILEGES;"
 
-            - name: Run migrations (test)
-              env:
-                  DATABASE_URL: ${{ env.DATABASE_URL }}
+            - name: Run migrations
               run: php bin/console doctrine:migrations:migrate --no-interaction --env=test
 
+            - name: Validate schema
+              run: php bin/console doctrine:schema:validate --env=test
+
             - name: Load Fixtures
-              env:
-                  DATABASE_URL: ${{ env.DATABASE_URL }}
               run: php bin/console doctrine:fixtures:load --no-interaction --env=test
 
             - name: Run PHPUnit
-              env:
-                  DATABASE_URL: ${{ env.DATABASE_URL }}
               run: ./vendor/bin/phpunit --testdox
 
-            - name: Mostrar logs Symfony test
-              run: cat var/log/test.log || echo "No se encontró el archivo de log"
+            - name: Show migration status (debug)
+              run: php bin/console doctrine:migrations:status --env=test
 
     deploy:
         needs: tests
@@ -92,7 +83,7 @@ jobs:
               with:
                   ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-            - name: Deploy to server via SSH
+            - name: Deploy via SSH
               shell: bash
               run: |
                   set -euo pipefail
@@ -107,8 +98,7 @@ jobs:
                     git clean -fd -e .env.local
                     git pull origin main --ff-only
 
-                    composer install --no-interaction --no-dev --optimize-autoloader
+                    composer install --no-dev --optimize-autoloader
 
                     php bin/console cache:clear --env=prod
-                    # php bin/console cache:warmup --env=prod
                   '
