@@ -11,19 +11,24 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v3
+              uses: actions/checkout@v4
 
-            - name: Set up SSH key
-              uses: webfactory/ssh-agent@v0.5.0
+            - name: Setup SSH
+              uses: webfactory/ssh-agent@v0.9.0
               with:
                   ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
+            - name: Add GitHub to known hosts
+              run: |
+                  mkdir -p ~/.ssh
+                  ssh-keyscan github.com >> ~/.ssh/known_hosts
+
             - name: Deploy via SSH
-              shell: bash
               run: |
                   set -euo pipefail
 
-                  ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 '
+                  ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
+
                     set -euo pipefail
 
                     cd /home/epgylzqu/symfony_elliot_cat_backend
@@ -36,4 +41,5 @@ jobs:
                     composer install --no-dev --optimize-autoloader
 
                     php bin/console cache:clear --env=prod
-                  '
+
+                  EOF
