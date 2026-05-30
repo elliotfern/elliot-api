@@ -37,16 +37,19 @@ class LoginController
             'full_name' => $responseDto->fullName
         ]);
 
-        // Establecer cookie del JWT en la respuesta HTTP
+
+        $isLocal = in_array($_SERVER['HTTP_HOST'], ['localhost', '127.0.0.1']);
+
         if ($responseDto->jwt) {
+
             $cookie = Cookie::create('token')
                 ->withValue($responseDto->jwt)
                 ->withExpires(time() + 10 * 24 * 60 * 60) // 10 días
-                ->withPath('/') // Asegúrate de que el path esté configurado como "/"
-                ->withDomain('.elliot.cat') // Asegúrate de que el dominio esté configurado con el punto
-                ->withSecure(true) // Solo si tu sitio usa HTTPS
-                ->withHttpOnly(true) // Solo accesible por HTTP (no JavaScript)
-                ->withSameSite('None'); // Permite la cookie entre subdominios
+                ->withPath('/')
+                ->withHttpOnly(true)
+                ->withSecure(!$isLocal)
+                ->withSameSite($isLocal ? 'Lax' : 'None')
+                ->withDomain($isLocal ? null : '.elliot.cat');
 
             $response->headers->setCookie($cookie);
         }
