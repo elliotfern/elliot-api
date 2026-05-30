@@ -1,4 +1,4 @@
-name: Deploy Symfony (no Git dependency)
+name: CI/CD Symfony Backend (PRO)
 
 on:
     push:
@@ -10,24 +10,43 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
+            # 1. Checkout
             - name: Checkout code
               uses: actions/checkout@v4
 
+            # 2. Setup PHP
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
                   php-version: 8.2
                   extensions: mbstring, intl, pdo_mysql
+                  tools: composer:v2
 
-            - name: Install dependencies
+            # 3. Install dependencies (BUILD STEP)
+            - name: Install Composer dependencies
               run: |
-                  composer install --no-dev --optimize-autoloader
+                  composer install --no-dev --optimize-autoloader --no-interaction
 
-            - name: Create build package
+            # 4. Create clean build folder (IMPORTANT FIX)
+            - name: Prepare clean build folder
               run: |
-                  tar -czf app.tar.gz . --exclude=.git
+                  mkdir build
 
-            - name: Copy to server
+                  rsync -av \
+                    --exclude='.git' \
+                    --exclude='node_modules' \
+                    --exclude='var/cache' \
+                    --exclude='var/log' \
+                    --exclude='build' \
+                    ./ build/
+
+            # 5. Create stable archive (NO FILE CHANGED ERRORS)
+            - name: Create deployment archive
+              run: |
+                  tar -czf app.tar.gz -C build .
+
+            # 6. Upload artifact to server
+            - name: Copy build to server
               uses: appleboy/scp-action@v0.1.7
               with:
                   host: 87.98.230.129
@@ -36,6 +55,7 @@ jobs:
                   source: "app.tar.gz"
                   target: "/home/epgylzqu/deploy"
 
+            # 7. Deploy on server (NO GIT HERE ANYMORE)
             - name: Deploy on server
               uses: appleboy/ssh-action@v1.0.3
               with:
@@ -45,15 +65,23 @@ jobs:
                   script: |
                       set -euo pipefail
 
-                      cd /home/epgylzqu/deploy
+                      DEPLOY_DIR="/home/epgylzqu/deploy"
+                      APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend"
 
-                      rm -rf current
-                      mkdir current
-                      tar -xzf app.tar.gz -C current
+                      cd $DEPLOY_DIR
 
-                      cd current
+                      # 1. Extract new release
+                      rm -rf release
+                      mkdir release
+                      tar -xzf app.tar.gz -C release
 
+                      # 2. Move into app folder
+                      rsync -a --delete release/ $APP_DIR/
+
+                      cd $APP_DIR
+
+                      # 3. Symfony cache + cleanup
                       php bin/console cache:clear --env=prod
                       php bin/console cache:warmup --env=prod
 
-                      echo "DEPLOY OK"
+                      echo "✅ DEPLOY COMPLETED SUCCESSFULLY"
