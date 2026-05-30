@@ -1,4 +1,4 @@
-name: CI/CD Symfony Backend
+name: Deploy Symfony (no Git dependency)
 
 on:
     push:
@@ -13,33 +13,47 @@ jobs:
             - name: Checkout code
               uses: actions/checkout@v4
 
-            - name: Setup SSH
-              uses: webfactory/ssh-agent@v0.9.0
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
               with:
-                  ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+                  php-version: 8.2
+                  extensions: mbstring, intl, pdo_mysql
 
-            - name: Add GitHub to known hosts
+            - name: Install dependencies
               run: |
-                  mkdir -p ~/.ssh
-                  ssh-keyscan github.com >> ~/.ssh/known_hosts
+                  composer install --no-dev --optimize-autoloader
 
-            - name: Deploy via SSH
+            - name: Create build package
               run: |
-                  set -euo pipefail 
+                  tar -czf app.tar.gz . --exclude=.git
 
-                  ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
+            - name: Copy to server
+              uses: appleboy/scp-action@v0.1.7
+              with:
+                  host: 87.98.230.129
+                  username: epgylzqu
+                  key: ${{ secrets.SSH_PRIVATE_KEY }}
+                  source: "app.tar.gz"
+                  target: "/home/epgylzqu/deploy"
 
-                    set -euo pipefail
+            - name: Deploy on server
+              uses: appleboy/ssh-action@v1.0.3
+              with:
+                  host: 87.98.230.129
+                  username: epgylzqu
+                  key: ${{ secrets.SSH_PRIVATE_KEY }}
+                  script: |
+                      set -euo pipefail
 
-                    cd /home/epgylzqu/symfony_elliot_cat_backend
+                      cd /home/epgylzqu/deploy
 
-                    git remote set-url origin git@github.com:elliotfern/elliot_cat_api.git
-                    git reset --hard
-                    git clean -fd -e .env.local
-                    git pull origin main --ff-only
+                      rm -rf current
+                      mkdir current
+                      tar -xzf app.tar.gz -C current
 
-                    composer install --no-dev --optimize-autoloader
+                      cd current
 
-                    php bin/console cache:clear --env=prod
+                      php bin/console cache:clear --env=prod
+                      php bin/console cache:warmup --env=prod
 
-                  EOF
+                      echo "DEPLOY OK"
