@@ -25,7 +25,7 @@ jobs:
 
             - name: Deploy via SSH
               run: |
-                  set -euo pipefail 
+                  set -euo pipefail
 
                   ssh -o StrictHostKeyChecking=no epgylzqu@87.98.230.129 << 'EOF'
 
