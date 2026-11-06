@@ -6,7 +6,7 @@ use Application\UseCase\ListPersonesUseCase;
 use Application\Dto\PersonaSummaryDto;
 use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
 
 class ListPersonesController

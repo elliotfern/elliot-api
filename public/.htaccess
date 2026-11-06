@@ -1,6 +1,3 @@
-SetEnv APP_ENV prod
-SetEnv APP_DEBUG 0
-
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} !-f

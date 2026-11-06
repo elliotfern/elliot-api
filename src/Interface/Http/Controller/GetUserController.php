@@ -3,7 +3,7 @@
 namespace Interface\Http\Controller;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Application\UseCase\GetUserByIdUseCase;
 use Infrastructure\Http\ApiResponse;
 

@@ -7,7 +7,7 @@ use Application\Dto\UpdatePersonaRequestDto;
 use Infrastructure\Http\ApiResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use OpenApi\Attributes as OA;
 
 class UpdatePersonaController
