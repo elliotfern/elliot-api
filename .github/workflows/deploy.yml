@@ -18,7 +18,7 @@ jobs:
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
-                  php-version: 8.2
+                  php-version: 8.5
                   extensions: mbstring, intl, pdo_mysql
                   tools: composer:v2
 
@@ -68,20 +68,24 @@ jobs:
                       DEPLOY_DIR="/home/epgylzqu/deploy"
                       APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend"
 
-                      cd $DEPLOY_DIR
+                      cd "$DEPLOY_DIR"
 
                       # 1. Extract new release
                       rm -rf release
                       mkdir release
                       tar -xzf app.tar.gz -C release
 
-                      # 2. Move into app folder
-                      rsync -a --delete release/ $APP_DIR/
+                      # 2. Synchronize application, preserving server data
+                      rsync -a --delete \
+                        --exclude='.env*' \
+                        --exclude='.ftpquota' \
+                        --exclude='/var/***' \
+                        release/ "$APP_DIR/"
 
-                      cd $APP_DIR
+                      cd "$APP_DIR"
 
-                      # 3. Symfony cache + cleanup
+                      # 3. Symfony cache
                       php bin/console cache:clear --env=prod
                       php bin/console cache:warmup --env=prod
 
-                      echo "✅ DEPLOY COMPLETED SUCCESSFULLY"
+                      echo "DEPLOY COMPLETED SUCCESSFULLY"
