@@ -60,6 +60,7 @@ final class LoginUsuariController
             $cookie = Cookie::create('token')
                 ->withValue($result['token'])
                 ->withExpires(new \DateTimeImmutable('+7 days'))
+                ->withDomain('.elliot.cat')
                 ->withPath('/')
                 ->withHttpOnly(true)
                 ->withSecure($request->isSecure())
