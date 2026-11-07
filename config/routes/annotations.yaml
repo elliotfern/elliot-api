@@ -1,3 +1,0 @@
-controllers:
-    resource: ../../src/Interface/Http/Controller/
-    type: attribute

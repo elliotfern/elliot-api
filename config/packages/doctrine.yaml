@@ -1,64 +1,17 @@
 doctrine:
     dbal:
-        types:
-            uuid_binary: Infrastructure\Persistence\Doctrine\Type\UuidBinaryType
-
         url: "%env(DATABASE_URL)%"
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
-
         profiling_collect_backtrace: "%kernel.debug%"
-        server_version: "8.0.31" # Asegúrate de que esté bien configurada la versión del servidor.
+        server_version: "8.0.31"
         charset: UTF8MB4
-        # Desactiva la actualización automática del esquema (que podría estar borrando tablas)
-        schema_filter: ~ # Esto asegura que no se hace actualización de esquema automáticamente
-
-    orm:
-        # Asegúrate de que no se estén generando esquemas nuevos automáticamente
-        auto_mapping: true
-        # No habilitar la actualización automática de esquema
-
-        mappings:
-            App:
-                type: attribute
-                is_bundle: false
-                dir: "%kernel.project_dir%/src/Domain/Entity"
-                prefix: 'Domain\Entity'
-                alias: App
-            InfrastructurePersistenceDoctrine:
-                is_bundle: false
-                type: attribute
-                dir: "%kernel.project_dir%/src/Infrastructure/Persistence/Doctrine/Entity"
-                prefix: 'Infrastructure\Persistence\Doctrine\Entity'
-                alias: Infrastructure
+        schema_filter: ~
 
 when@test:
     doctrine:
         dbal:
-            # "TEST_TOKEN" is typically set by ParaTest
-            # dbname_suffix: "_test%env(default::TEST_TOKEN)%"
             mapping_types:
                 tinyint: integer
             charset: utf8mb4
             default_table_options:
                 charset: utf8mb4
                 collate: utf8mb4_unicode_ci
-
-when@prod:
-    doctrine:
-        orm:
-            query_cache_driver:
-                type: pool
-                pool: doctrine.system_cache_pool
-            result_cache_driver:
-                type: pool
-                pool: doctrine.result_cache_pool
-
-    framework:
-        cache:
-            pools:
-                doctrine.result_cache_pool:
-                    adapter: cache.app
-                doctrine.system_cache_pool:
-                    adapter: cache.system

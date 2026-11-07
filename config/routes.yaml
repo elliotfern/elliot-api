@@ -1,3 +1,3 @@
 api_controllers:
-    resource: ../src/Interface/Http/Controller/
+    resource: ../src/Presentation/Http/Controller/
     type: attribute

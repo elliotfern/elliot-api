@@ -1,92 +1,34 @@
-# config/services.yaml
-
-parameters:
-    # aquí tus parámetros si tienes
-    allowed_api_domains: "%env(string:ALLOWED_API_DOMAINS)%"
-
-    env:
-    ALLOWED_API_DOMAINS: ${{ secrets.ALLOWED_API_DOMAINS }}
-
-    token: "%env(TOKEN)%"
-
 services:
     _defaults:
         autowire: true
         autoconfigure: true
         public: false
 
-    Infrastructure\Persistence\Doctrine\Fixtures\:
-        resource: "../src/Infrastructure/Persistence/Doctrine/Fixtures/*"
-        tags: ["doctrine.fixture.orm"]
+    App\Application\:
+        resource: "../src/Application/"
 
-    Infrastructure\Http\EventListener\ApiExceptionListener:
-        tags:
-            - { name: kernel.event_listener, event: kernel.exception }
+    App\Infrastructure\Security\NativePasswordHasher: ~
 
-    Application\UseCase\:
-        resource: "../src/Application/UseCase/"
-        autowire: true
-        autoconfigure: true
-
-    Interface\Http\Controller\:
-        resource: "../src/Interface/Http/Controller"
-        tags: ["controller.service_arguments"]
-        autowire: true
-        autoconfigure: true
-        public: true
-
-    Infrastructure\Http\EventListener\DomainRestrictionListener:
+    App\Infrastructure\Security\FirebaseTokenService:
         arguments:
-            $allowedDomains: "%allowed_api_domains%"
-        tags:
-            - {
-                  name: kernel.event_listener,
-                  event: kernel.request,
-                  priority: 10,
-              }
+            $secret: "%env(string:TOKEN)%"
 
-    Symfony\Component\Serializer\SerializerInterface: "@serializer"
+    App\Infrastructure\Shared\RamseyUuidGenerator: ~
 
-    Infrastructure\Service\NativePasswordHasher:
-        public: false
+    App\Application\Security\PasswordHasher:
+        alias: App\Infrastructure\Security\NativePasswordHasher
 
-    Infrastructure\Service\JwtGenerator: ~
-    Infrastructure\Service\JwtVerifier: ~
+    App\Application\Security\TokenService:
+        alias: App\Infrastructure\Security\FirebaseTokenService
 
-    Infrastructure\Persistence\Doctrine\Repository\:
-        resource: "../src/Infrastructure/Persistence/Doctrine/Repository/*"
-        autowire: true
-        autoconfigure: true
+    App\Application\Shared\UuidGenerator:
+        alias: App\Infrastructure\Shared\RamseyUuidGenerator
 
-    # Aliases (interfaces → implementaciones)
-    Application\Service\JwtGeneratorInterface: '@Infrastructure\Service\JwtGenerator'
-    Application\Service\JwtVerifierInterface: '@Infrastructure\Service\JwtVerifier'
-    Application\Service\PasswordHasherInterface:
-        '@Infrastructure\Service\NativePasswordHasher'
+    App\Infrastructure\Persistence\Usuari\DbalUsuariRepository: ~
 
-        # --- PersonaRepository
-    Domain\Repository\PersonaRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrinePersonaRepository'
+    App\Domain\Usuari\Repository\UsuariRepository:
+        alias: App\Infrastructure\Persistence\Usuari\DbalUsuariRepository
 
-    Domain\Repository\GrupRepositoryInterface: '@Infrastructure\Persistence\Doctrine\Repository\DoctrineGrupRepository'
-    Domain\Repository\UserRepositoryInterface:
-        '@Infrastructure\Persistence\Doctrine\Repository\DoctrineUserRepository'
-
-        # --- PaisRepository
-    Domain\Repository\PaisRepositoryInterface:
-        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrinePaisRepository
-
-    # --- CityRepository
-    Domain\Repository\CityRepositoryInterface:
-        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineCityRepository
-
-    # --- ImageRepository
-    Domain\Repository\ImageRepositoryInterface:
-        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineImageRepository
-
-    # --- GenderRepository
-    Domain\Repository\GenderRepositoryInterface:
-        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineGenderRepository
-
-    # --- MovimentRepository
-    Domain\Repository\MovimentRepositoryInterface:
-        alias: Infrastructure\Persistence\Doctrine\Repository\DoctrineMovimentRepository
+    App\Presentation\:
+        resource: "../src/Presentation/"
+        tags: ["controller.service_arguments"]

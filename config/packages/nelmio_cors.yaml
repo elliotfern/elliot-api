@@ -4,6 +4,7 @@ nelmio_cors:
             [
                 "https://elliot.cat",
                 "https://dev.elliot.cat",
+                "https://elliot.local",
                 "http://localhost:4200",
             ]
         allow_methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE"]
@@ -16,6 +17,7 @@ nelmio_cors:
                 [
                     "https://elliot.cat",
                     "https://dev.elliot.cat",
+                    "https://elliot.local",
                     "http://localhost:4200",
                 ]
             allow_methods: ["GET", "OPTIONS", "POST", "PUT", "DELETE"]
