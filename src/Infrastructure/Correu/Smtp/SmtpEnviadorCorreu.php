@@ -71,7 +71,13 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         try {
             $registrar('Abans de MailerInterface::send()');
 
-            $this->mailer->send($email);
+            $sentMessage = $this->transport->send($email);
+
+            $registrar('Transport send() finalitzat correctament');
+
+            $registrar(
+                'Transport debug: ' . $sentMessage->getDebug()
+            );
 
             $registrar('MailerInterface::send() finalitzat correctament');
         } catch (\Throwable $exception) {
