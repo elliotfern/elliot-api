@@ -51,20 +51,28 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             $email->text(strip_tags($missatge->contingutHtml));
         }
 
-        error_log('[CORREU SMTP] Entrada en SmtpEnviadorCorreu::enviar()');
+        // Registre temporal de diagnòstic SMTP.
+        $fitxerLog = '/home/epgylzqu/symfony_elliot_cat_backend/var/correu_smtp_debug.log';
+
+        $registrar = static function (string $missatgeLog) use ($fitxerLog): void {
+            file_put_contents(
+                $fitxerLog,
+                date('Y-m-d H:i:s') . ' ' . $missatgeLog . PHP_EOL,
+                FILE_APPEND | LOCK_EX
+            );
+        };
+
+        $registrar('Entrada en SmtpEnviadorCorreu::enviar()');
 
         try {
-            error_log('[CORREU SMTP] Antes de ejecutar MailerInterface::send()');
+            $registrar('Abans de MailerInterface::send()');
 
             $this->mailer->send($email);
 
-            error_log('[CORREU SMTP] MailerInterface::send() finalizado correctamente');
+            $registrar('MailerInterface::send() finalitzat correctament');
         } catch (\Throwable $exception) {
-            error_log(
-                '[CORREU SMTP] Error al enviar: '
-                    . $exception::class
-                    . ' - '
-                    . $exception->getMessage()
+            $registrar(
+                'Error: ' . $exception::class . ' - ' . $exception->getMessage()
             );
 
             throw $exception;
