@@ -64,9 +64,17 @@ services:
     App\Infrastructure\Security\JwtCookieAuthenticator: ~
     App\Infrastructure\Security\ApiAccessDeniedHandler: ~
 
+    App\Infrastructure\Correu\Smtp\SmtpEnviadorCorreu:
+        arguments:
+            $adrecaRemitent: "%mail.smtp.username%"
+
+    App\Domain\Correu\Service\EnviadorCorreuInterface:
+        alias: App\Infrastructure\Correu\Smtp\SmtpEnviadorCorreu
+
 parameters:
     mail.imap.host: "%env(MAIL_IMAP_HOST)%"
     mail.imap.port: "%env(int:MAIL_IMAP_PORT)%"
     mail.imap.username: "%env(MAIL_IMAP_USERNAME)%"
     mail.imap.password: "%env(MAIL_IMAP_PASSWORD)%"
     mail.imap.encryption: "%env(MAIL_IMAP_ENCRYPTION)%"
+    mail.smtp.username: "%env(MAIL_SMTP_USERNAME)%"
