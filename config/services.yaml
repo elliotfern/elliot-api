@@ -4,6 +4,10 @@ services:
         autoconfigure: true
         public: false
 
+    App\Command\:
+        resource: "../src/Command/"
+        tags: ["console.command"]
+
     App\Application\:
         resource: "../src/Application/"
 
@@ -32,3 +36,37 @@ services:
     App\Presentation\:
         resource: "../src/Presentation/"
         tags: ["controller.service_arguments"]
+
+    App\Infrastructure\Correu\Imap\ImapConfigFactory:
+        arguments:
+            $host: "%mail.imap.host%"
+            $port: "%mail.imap.port%"
+            $username: "%mail.imap.username%"
+            $password: "%mail.imap.password%"
+            $encryption: "%mail.imap.encryption%"
+
+    App\Infrastructure\Correu\Imap\ImapMailboxFactory: ~
+
+    App\Infrastructure\Correu\Imap\ImapMissatgeReader: ~
+
+    App\Infrastructure\Correu\Imap\ImapCorreuRepository: ~
+
+    App\Domain\Correu\Repository\CorreuRepositoryInterface:
+        alias: App\Infrastructure\Correu\Imap\ImapCorreuRepository
+
+    App\Infrastructure\Correu\Imap\ImapEsborranyRepository: ~
+
+    App\Domain\Correu\Repository\EsborranyRepositoryInterface:
+        alias: App\Infrastructure\Correu\Imap\ImapEsborranyRepository
+
+    App\Infrastructure\Correu\Imap\ImapFolderReader: ~
+
+    App\Infrastructure\Security\JwtCookieAuthenticator: ~
+    App\Infrastructure\Security\ApiAccessDeniedHandler: ~
+
+parameters:
+    mail.imap.host: "%env(MAIL_IMAP_HOST)%"
+    mail.imap.port: "%env(int:MAIL_IMAP_PORT)%"
+    mail.imap.username: "%env(MAIL_IMAP_USERNAME)%"
+    mail.imap.password: "%env(MAIL_IMAP_PASSWORD)%"
+    mail.imap.encryption: "%env(MAIL_IMAP_ENCRYPTION)%"

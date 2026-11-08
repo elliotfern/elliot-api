@@ -57,14 +57,29 @@ final class LoginUsuariController
                 ],
             ]);
 
+            $host = $request->getHost();
+
+            $cookieDomain = match (true) {
+                $host === 'elliot.local' || str_ends_with($host, '.elliot.local')
+                => '.elliot.local',
+
+                $host === 'elliot.cat' || str_ends_with($host, '.elliot.cat')
+                => '.elliot.cat',
+
+                default => null,
+            };
+
             $cookie = Cookie::create('token')
                 ->withValue($result['token'])
                 ->withExpires(new \DateTimeImmutable('+7 days'))
-                ->withDomain('.elliot.cat')
                 ->withPath('/')
                 ->withHttpOnly(true)
                 ->withSecure($request->isSecure())
                 ->withSameSite(Cookie::SAMESITE_LAX);
+
+            if ($cookieDomain !== null) {
+                $cookie = $cookie->withDomain($cookieDomain);
+            }
 
             $response->headers->setCookie($cookie);
 
