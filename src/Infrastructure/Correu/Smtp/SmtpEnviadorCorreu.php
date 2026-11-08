@@ -51,6 +51,23 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             $email->text(strip_tags($missatge->contingutHtml));
         }
 
-        $this->mailer->send($email);
+        error_log('[CORREU SMTP] Entrada en SmtpEnviadorCorreu::enviar()');
+
+        try {
+            error_log('[CORREU SMTP] Antes de ejecutar MailerInterface::send()');
+
+            $this->mailer->send($email);
+
+            error_log('[CORREU SMTP] MailerInterface::send() finalizado correctamente');
+        } catch (\Throwable $exception) {
+            error_log(
+                '[CORREU SMTP] Error al enviar: '
+                    . $exception::class
+                    . ' - '
+                    . $exception->getMessage()
+            );
+
+            throw $exception;
+        }
     }
 }
