@@ -7,6 +7,7 @@ namespace App\Infrastructure\Correu\Smtp;
 use App\Domain\Correu\Entity\MissatgePerEnviar;
 use App\Domain\Correu\Service\EnviadorCorreuInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
@@ -14,6 +15,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
     public function __construct(
         private MailerInterface $mailer,
+        private TransportInterface $transport,
         private string $adrecaRemitent,
     ) {}
 
@@ -64,21 +66,10 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 
         $registrar('Entrada en SmtpEnviadorCorreu::enviar()');
         $registrar('Mailer class: ' . get_debug_type($this->mailer));
-
-        $registrar(
-            'SMTP host: ' . (getenv('MAIL_SMTP_HOST') ?: 'NO DEFINIDO')
-        );
-
-        $registrar(
-            'SMTP port: ' . (getenv('MAIL_SMTP_PORT') ?: 'NO DEFINIDO')
-        );
-
-        $registrar(
-            'SMTP username: ' . (getenv('MAIL_SMTP_USERNAME') ?: 'NO DEFINIDO')
-        );
+        $registrar('Transport class: ' . get_debug_type($this->transport));
 
         try {
-            $registrar('Antes de MailerInterface::send()');
+            $registrar('Abans de MailerInterface::send()');
 
             $this->mailer->send($email);
 
