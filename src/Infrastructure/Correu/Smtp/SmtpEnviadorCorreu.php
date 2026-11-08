@@ -9,7 +9,6 @@ use App\Domain\Correu\Service\EnviadorCorreuInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
-use Symfony\Component\Mailer\Transport\TransportInterface;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
@@ -52,7 +51,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             $email->text(strip_tags($missatge->contingutHtml));
         }
 
-        // Registre temporal de diagnòstic SMTP.
+        // Diagnòstic temporal.
         $fitxerLog = '/home/epgylzqu/symfony_elliot_cat_backend/var/correu_smtp_debug.log';
 
         $registrar = static function (string $missatgeLog) use ($fitxerLog): void {
@@ -64,10 +63,23 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         };
 
         $registrar('Entrada en SmtpEnviadorCorreu::enviar()');
+        $registrar('Mailer class: ' . get_debug_type($this->mailer));
+
+        $registrar(
+            'SMTP host: ' . (getenv('MAIL_SMTP_HOST') ?: 'NO DEFINIDO')
+        );
+
+        $registrar(
+            'SMTP port: ' . (getenv('MAIL_SMTP_PORT') ?: 'NO DEFINIDO')
+        );
+
+        $registrar(
+            'SMTP username: ' . (getenv('MAIL_SMTP_USERNAME') ?: 'NO DEFINIDO')
+        );
 
         try {
-            $registrar('Abans de MailerInterface::send()');
-            $registrar('Mailer class: ' . get_debug_type($this->mailer));
+            $registrar('Antes de MailerInterface::send()');
+
             $this->mailer->send($email);
 
             $registrar('MailerInterface::send() finalitzat correctament');
