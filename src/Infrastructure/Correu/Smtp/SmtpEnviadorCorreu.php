@@ -9,6 +9,7 @@ use App\Domain\Correu\Service\EnviadorCorreuInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
@@ -66,7 +67,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 
         try {
             $registrar('Abans de MailerInterface::send()');
-
+            $registrar('Mailer class: ' . get_debug_type($this->mailer));
             $this->mailer->send($email);
 
             $registrar('MailerInterface::send() finalitzat correctament');
