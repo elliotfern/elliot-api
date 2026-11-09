@@ -11,13 +11,32 @@ services:
     App\Application\:
         resource: "../src/Application/"
 
-    App\Infrastructure\Security\NativePasswordHasher: ~
+    App\Infrastructure\:
+        resource: "../src/Infrastructure/"
+
+    App\Presentation\:
+        resource: "../src/Presentation/"
+        tags: ["controller.service_arguments"]
+
+    # Configuracions específiques
 
     App\Infrastructure\Security\FirebaseTokenService:
         arguments:
             $secret: "%env(string:TOKEN)%"
 
-    App\Infrastructure\Shared\RamseyUuidGenerator: ~
+    App\Infrastructure\Correu\Imap\ImapConfigFactory:
+        arguments:
+            $host: "%mail.imap.host%"
+            $port: "%mail.imap.port%"
+            $username: "%mail.imap.username%"
+            $password: "%mail.imap.password%"
+            $encryption: "%mail.imap.encryption%"
+
+    App\Infrastructure\Correu\Smtp\SmtpEnviadorCorreu:
+        arguments:
+            $adrecaRemitent: "%mail.smtp.username%"
+
+    # Aliases de les interfícies
 
     App\Application\Security\PasswordHasher:
         alias: App\Infrastructure\Security\NativePasswordHasher
@@ -28,45 +47,14 @@ services:
     App\Application\Shared\UuidGenerator:
         alias: App\Infrastructure\Shared\RamseyUuidGenerator
 
-    App\Infrastructure\Persistence\Usuari\DbalUsuariRepository: ~
-
     App\Domain\Usuari\Repository\UsuariRepository:
         alias: App\Infrastructure\Persistence\Usuari\DbalUsuariRepository
-
-    App\Presentation\:
-        resource: "../src/Presentation/"
-        tags: ["controller.service_arguments"]
-
-    App\Infrastructure\Correu\Imap\ImapConfigFactory:
-        arguments:
-            $host: "%mail.imap.host%"
-            $port: "%mail.imap.port%"
-            $username: "%mail.imap.username%"
-            $password: "%mail.imap.password%"
-            $encryption: "%mail.imap.encryption%"
-
-    App\Infrastructure\Correu\Imap\ImapMailboxFactory: ~
-
-    App\Infrastructure\Correu\Imap\ImapMissatgeReader: ~
-
-    App\Infrastructure\Correu\Imap\ImapCorreuRepository: ~
 
     App\Domain\Correu\Repository\CorreuRepositoryInterface:
         alias: App\Infrastructure\Correu\Imap\ImapCorreuRepository
 
-    App\Infrastructure\Correu\Imap\ImapEsborranyRepository: ~
-
     App\Domain\Correu\Repository\EsborranyRepositoryInterface:
         alias: App\Infrastructure\Correu\Imap\ImapEsborranyRepository
-
-    App\Infrastructure\Correu\Imap\ImapFolderReader: ~
-
-    App\Infrastructure\Security\JwtCookieAuthenticator: ~
-    App\Infrastructure\Security\ApiAccessDeniedHandler: ~
-
-    App\Infrastructure\Correu\Smtp\SmtpEnviadorCorreu:
-        arguments:
-            $adrecaRemitent: "%mail.smtp.username%"
 
     App\Domain\Correu\Service\EnviadorCorreuInterface:
         alias: App\Infrastructure\Correu\Smtp\SmtpEnviadorCorreu
