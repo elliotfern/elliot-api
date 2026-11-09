@@ -6,6 +6,8 @@ namespace App\Infrastructure\Correu\Smtp;
 
 use App\Domain\Correu\Entity\MissatgePerEnviar;
 use App\Domain\Correu\Service\EnviadorCorreuInterface;
+use App\Infrastructure\Correu\Signatura\GeneradorSignaturaCorreu;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -15,6 +17,8 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
     public function __construct(
         private TransportInterface $transport,
         private string $adrecaRemitent,
+        private GeneradorSignaturaCorreu $generadorSignatura,
+        private KernelInterface $kernel,
     ) {}
 
     public function enviar(MissatgePerEnviar $missatge): void
@@ -41,16 +45,49 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             );
         }
 
-        if ($missatge->contingutHtml !== null) {
-            $email->html($missatge->contingutHtml);
-        }
-
-        if ($missatge->contingutText !== null) {
-            $email->text($missatge->contingutText);
-        } elseif ($missatge->contingutHtml !== null) {
-            $email->text(strip_tags($missatge->contingutHtml));
-        }
+        $this->afegirContingut($email, $missatge);
 
         $this->transport->send($email);
+    }
+
+    private function afegirContingut(
+        Email $email,
+        MissatgePerEnviar $missatge,
+    ): void {
+        $contingutHtml = $missatge->contingutHtml;
+        $contingutText = $missatge->contingutText;
+
+        if ($contingutHtml !== null) {
+            $logoPath = $this->kernel->getProjectDir()
+                . '/assets/images/hispantic.png';
+
+            $logoDisponible = is_file($logoPath);
+
+            if ($logoDisponible) {
+                $email->embedFromPath(
+                    $logoPath,
+                    $this->generadorSignatura->obtenirCidLogo(),
+                    'image/png',
+                );
+            }
+
+            $signaturaHtml = $this->generadorSignatura
+                ->generarHtml($logoDisponible);
+
+            $email->html(
+                $contingutHtml . '<br><br>' . $signaturaHtml
+            );
+        }
+
+        if ($contingutText !== null) {
+            $contingutText .= $this->generadorSignatura->generarText();
+        } elseif ($contingutHtml !== null) {
+            $contingutText = strip_tags($contingutHtml)
+                . $this->generadorSignatura->generarText();
+        }
+
+        if ($contingutText !== null) {
+            $email->text($contingutText);
+        }
     }
 }
