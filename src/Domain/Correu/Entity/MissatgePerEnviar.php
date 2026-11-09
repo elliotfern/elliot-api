@@ -83,6 +83,9 @@ final readonly class MissatgePerEnviar
 
     private function esIdentificadorMissatgeValid(string $identificador): bool
     {
-        return preg_match('/^<[^<>\s]+>$/D', $identificador) === 1;
+        return preg_match(
+            '/^(?:<[^<>\s]+>|[^<>\s]+)$/D',
+            $identificador,
+        ) === 1;
     }
 }
