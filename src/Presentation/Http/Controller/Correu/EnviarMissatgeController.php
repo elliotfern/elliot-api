@@ -35,22 +35,34 @@ final class EnviarMissatgeController
             );
 
             if (!is_array($payload)) {
-                return $this->error('El contenido de la petición no es válido.', 400);
+                return $this->error(
+                    'El contenido de la petición no es válido.',
+                    400
+                );
             }
 
             $assumpte = $payload['assumpte'] ?? null;
             $contingutText = $payload['contingut_text'] ?? null;
             $contingutHtml = $payload['contingut_html'] ?? null;
+            $inReplyTo = $payload['in_reply_to'] ?? null;
+            $contingutCitatText = $payload['contingut_citat_text'] ?? null;
+            $contingutCitatHtml = $payload['contingut_citat_html'] ?? null;
 
             if (!is_string($assumpte) || trim($assumpte) === '') {
                 return $this->error('El asunto es obligatorio.', 400);
             }
 
             if (
-                $contingutText !== null && !is_string($contingutText)
-                || $contingutHtml !== null && !is_string($contingutHtml)
+                ($contingutText !== null && !is_string($contingutText))
+                || ($contingutHtml !== null && !is_string($contingutHtml))
+                || ($contingutCitatText !== null && !is_string($contingutCitatText))
+                || ($contingutCitatHtml !== null && !is_string($contingutCitatHtml))
+                || ($inReplyTo !== null && !is_string($inReplyTo))
             ) {
-                return $this->error('El contenido del mensaje no es válido.', 400);
+                return $this->error(
+                    'El contenido del mensaje no es válido.',
+                    400
+                );
             }
 
             $missatge = new MissatgePerEnviar(
@@ -69,6 +81,12 @@ final class EnviarMissatgeController
                     $payload['copia_oculta'] ?? [],
                     'copia_oculta'
                 ),
+                inReplyTo: $inReplyTo,
+                referencies: $this->crearReferencies(
+                    $payload['referencies'] ?? []
+                ),
+                contingutCitatText: $contingutCitatText,
+                contingutCitatHtml: $contingutCitatHtml,
             );
 
             $this->enviarMissatgeUseCase->execute($missatge);
@@ -81,7 +99,10 @@ final class EnviarMissatgeController
                 'data' => null,
             ]);
         } catch (\JsonException) {
-            return $this->error('El JSON de la petición no es válido.', 400);
+            return $this->error(
+                'El JSON de la petición no es válido.',
+                400
+            );
         } catch (\InvalidArgumentException $exception) {
             return $this->error($exception->getMessage(), 400);
         } catch (\Throwable $exception) {
@@ -102,9 +123,12 @@ final class EnviarMissatgeController
      */
     private function crearAdreces(mixed $adreces, string $camp): array
     {
-        if (!is_array($adreces)) {
+        if (!is_array($adreces) || !array_is_list($adreces)) {
             throw new \InvalidArgumentException(
-                sprintf('El campo %s debe ser una lista de direcciones.', $camp)
+                sprintf(
+                    'El campo %s debe ser una lista de direcciones.',
+                    $camp
+                )
             );
         }
 
@@ -117,7 +141,10 @@ final class EnviarMissatgeController
                 || !is_string($adreca['email'])
             ) {
                 throw new \InvalidArgumentException(
-                    sprintf('Una dirección del campo %s no es válida.', $camp)
+                    sprintf(
+                        'Una dirección del campo %s no es válida.',
+                        $camp
+                    )
                 );
             }
 
@@ -125,7 +152,10 @@ final class EnviarMissatgeController
 
             if ($nom !== null && !is_string($nom)) {
                 throw new \InvalidArgumentException(
-                    sprintf('El nombre de una dirección del campo %s no es válido.', $camp)
+                    sprintf(
+                        'El nombre de una dirección del campo %s no es válido.',
+                        $camp
+                    )
                 );
             }
 
@@ -136,6 +166,28 @@ final class EnviarMissatgeController
         }
 
         return $resultat;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function crearReferencies(mixed $referencies): array
+    {
+        if (!is_array($referencies) || !array_is_list($referencies)) {
+            throw new \InvalidArgumentException(
+                'El campo referencies debe ser una lista de identificadores.'
+            );
+        }
+
+        foreach ($referencies as $referencia) {
+            if (!is_string($referencia)) {
+                throw new \InvalidArgumentException(
+                    'Una referencia del mensaje no es válida.'
+                );
+            }
+        }
+
+        return $referencies;
     }
 
     private function error(string $message, int $status): JsonResponse

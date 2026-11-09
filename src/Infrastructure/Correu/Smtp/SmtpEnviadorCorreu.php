@@ -48,9 +48,49 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             );
         }
 
+        $this->afegirCapcaleresConversacio($email, $missatge);
+
         $this->afegirContingut($email, $missatge);
 
         $this->transport->send($email);
+    }
+
+    private function afegirCapcaleresConversacio(
+        Email $email,
+        MissatgePerEnviar $missatge,
+    ): void {
+        if ($missatge->inReplyTo !== null) {
+            $email->getHeaders()->addIdHeader(
+                'In-Reply-To',
+                $this->normalitzarIdentificador($missatge->inReplyTo),
+            );
+        }
+
+        $referencies = $missatge->referencies;
+
+        if ($missatge->inReplyTo !== null) {
+            $referencies[] = $missatge->inReplyTo;
+        }
+
+        $referenciesNormalitzades = [];
+
+        foreach ($referencies as $referencia) {
+            $identificador = $this->normalitzarIdentificador($referencia);
+
+            $referenciesNormalitzades[$identificador] = $identificador;
+        }
+
+        if ($referenciesNormalitzades !== []) {
+            $email->getHeaders()->addIdHeader(
+                'References',
+                array_values($referenciesNormalitzades),
+            );
+        }
+    }
+
+    private function normalitzarIdentificador(string $identificador): string
+    {
+        return trim($identificador, '<>');
     }
 
     private function afegirContingut(
@@ -59,6 +99,9 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
     ): void {
         $contingutHtml = $missatge->contingutHtml;
         $contingutText = $missatge->contingutText;
+
+        $contingutCitatHtml = $missatge->contingutCitatHtml;
+        $contingutCitatText = $missatge->contingutCitatText;
 
         if ($contingutHtml !== null) {
             $logoPath = $this->kernel->getProjectDir()
@@ -77,19 +120,56 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             $signaturaHtml = $this->generadorSignatura
                 ->generarHtml($logoDisponible);
 
-            $email->html(
-                $contingutHtml . '<br><br>' . $signaturaHtml
-            );
+            if (
+                $contingutCitatHtml === null
+                && $contingutCitatText !== null
+            ) {
+                $contingutCitatHtml = nl2br(
+                    htmlspecialchars(
+                        $contingutCitatText,
+                        ENT_QUOTES | ENT_SUBSTITUTE,
+                        'UTF-8',
+                    )
+                );
+            }
+
+            $partsHtml = [
+                rtrim($contingutHtml),
+                $signaturaHtml,
+            ];
+
+            if (
+                $contingutCitatHtml !== null
+                && trim($contingutCitatHtml) !== ''
+            ) {
+                $partsHtml[] = ltrim($contingutCitatHtml);
+            }
+
+            $email->html(implode('<br><br>', $partsHtml));
+        }
+
+        if ($contingutText === null && $contingutHtml !== null) {
+            $contingutText = strip_tags($contingutHtml);
         }
 
         if ($contingutText !== null) {
-            $contingutText .= $this->generadorSignatura->generarText();
-        } elseif ($contingutHtml !== null) {
-            $contingutText = strip_tags($contingutHtml)
+            $contingutText = rtrim($contingutText)
                 . $this->generadorSignatura->generarText();
-        }
 
-        if ($contingutText !== null) {
+            if (
+                $contingutCitatText === null
+                && $contingutCitatHtml !== null
+            ) {
+                $contingutCitatText = strip_tags($contingutCitatHtml);
+            }
+
+            if (
+                $contingutCitatText !== null
+                && trim($contingutCitatText) !== ''
+            ) {
+                $contingutText .= "\n\n" . ltrim($contingutCitatText);
+            }
+
             $email->text($contingutText);
         }
     }

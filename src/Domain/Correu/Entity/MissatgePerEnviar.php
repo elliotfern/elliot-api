@@ -12,6 +12,7 @@ final readonly class MissatgePerEnviar
      * @param list<AdrecaCorreu> $destinataris
      * @param list<AdrecaCorreu> $copia
      * @param list<AdrecaCorreu> $copiaOculta
+     * @param list<string> $referencies
      */
     public function __construct(
         public array $destinataris,
@@ -20,6 +21,10 @@ final readonly class MissatgePerEnviar
         public ?string $contingutHtml,
         public array $copia = [],
         public array $copiaOculta = [],
+        public ?string $inReplyTo = null,
+        public array $referencies = [],
+        public ?string $contingutCitatText = null,
+        public ?string $contingutCitatHtml = null,
     ) {
         if ($this->destinataris === []) {
             throw new \InvalidArgumentException(
@@ -37,16 +42,47 @@ final readonly class MissatgePerEnviar
             foreach ($adreces as $adreca) {
                 if (!$adreca instanceof AdrecaCorreu) {
                     throw new \InvalidArgumentException(
-                        sprintf('El campo %s contiene una dirección no válida.', $camp)
+                        sprintf(
+                            'El campo %s contiene una dirección no válida.',
+                            $camp
+                        )
                     );
                 }
             }
         }
 
-        if ($this->contingutText === null && $this->contingutHtml === null) {
+        if (
+            $this->contingutText === null
+            && $this->contingutHtml === null
+        ) {
             throw new \InvalidArgumentException(
                 'El mensaje debe tener contenido de texto o HTML.'
             );
         }
+
+        if (
+            $this->inReplyTo !== null
+            && !$this->esIdentificadorMissatgeValid($this->inReplyTo)
+        ) {
+            throw new \InvalidArgumentException(
+                'El identificador del mensaje original no es válido.'
+            );
+        }
+
+        foreach ($this->referencies as $referencia) {
+            if (
+                !is_string($referencia)
+                || !$this->esIdentificadorMissatgeValid($referencia)
+            ) {
+                throw new \InvalidArgumentException(
+                    'Una referencia del mensaje no es válida.'
+                );
+            }
+        }
+    }
+
+    private function esIdentificadorMissatgeValid(string $identificador): bool
+    {
+        return preg_match('/^<[^<>\s]+>$/D', $identificador) === 1;
     }
 }

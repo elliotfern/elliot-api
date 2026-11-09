@@ -177,7 +177,7 @@ final readonly class ImapMissatgeReader
             copiaOculta: $this->convertirAdreces($missatge->bcc()),
             messageId: $missatge->messageId(),
             inReplyTo: $missatge->inReplyTo()[0] ?? null,
-            referencies: [],
+            referencies: $this->convertirReferencies($missatge),
             teAdjunts: $missatge->hasAttachments(),
         );
     }
@@ -188,6 +188,27 @@ final readonly class ImapMissatgeReader
             email: $adreca->email(),
             nom: $adreca->name() !== '' ? $adreca->name() : null,
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function convertirReferencies(
+        MessageInterface $missatge,
+    ): array {
+        $header = $missatge->header('References');
+
+        if ($header === null) {
+            return [];
+        }
+
+        preg_match_all(
+            '/<[^<>\s]+>/',
+            $header->getDecodedValue(),
+            $coincidencies,
+        );
+
+        return array_values(array_unique($coincidencies[0]));
     }
 
     /**
