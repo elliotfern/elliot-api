@@ -24,7 +24,10 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
     public function enviar(MissatgePerEnviar $missatge): void
     {
         $email = (new Email())
-            ->from(new Address($this->adrecaRemitent))
+            ->from(new Address(
+                $this->adrecaRemitent,
+                'Elliot Fernandez Hernandez'
+            ))
             ->subject($missatge->assumpte);
 
         foreach ($missatge->destinataris as $destinatari) {
