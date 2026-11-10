@@ -6,19 +6,27 @@ namespace App\Infrastructure\Correu\Smtp;
 
 use App\Domain\Correu\Entity\MissatgePerEnviar;
 use App\Domain\Correu\Service\EnviadorCorreuInterface;
+use App\Infrastructure\Correu\Imap\ImapMissatgeWriter;
 use App\Infrastructure\Correu\Signatura\GeneradorSignaturaCorreu;
+use DirectoryTree\ImapEngine\Enums\ImapFlag;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
+    private const CARPETA_ENVIADOS = 'Sent';
+
     public function __construct(
         private TransportInterface $transport,
         private string $adrecaRemitent,
         private GeneradorSignaturaCorreu $generadorSignatura,
         private KernelInterface $kernel,
+        private ImapMissatgeWriter $imapMissatgeWriter,
+        private LoggerInterface $logger,
     ) {}
 
     public function enviar(MissatgePerEnviar $missatge): void
@@ -52,7 +60,41 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 
         $this->afegirContingut($email, $missatge);
 
-        $this->transport->send($email);
+        $missatgeEnviat = $this->transport->send($email);
+
+        if (!$missatgeEnviat instanceof SentMessage) {
+            throw new \RuntimeException(
+                'El transporte SMTP no ha confirmado el envío del mensaje.'
+            );
+        }
+
+        $this->guardarCopiaEnviats($missatgeEnviat);
+    }
+
+    /**
+     * Guarda una copia del mensaje MIME enviado en la carpeta Sent.
+     *
+     * Un error de almacenamiento no debe provocar que se repita
+     * un correo que SMTP ya ha aceptado.
+     */
+    private function guardarCopiaEnviats(
+        SentMessage $missatgeEnviat,
+    ): void {
+        try {
+            $this->imapMissatgeWriter->guardar(
+                self::CARPETA_ENVIADOS,
+                $missatgeEnviat->toString(),
+                [ImapFlag::Seen],
+            );
+        } catch (\Throwable $exception) {
+            $this->logger->error(
+                'El mensaje se ha enviado por SMTP, pero no se pudo guardar la copia en Sent.',
+                [
+                    'message_id' => $missatgeEnviat->getMessageId(),
+                    'exception' => $exception,
+                ],
+            );
+        }
     }
 
     private function afegirCapcaleresConversacio(
@@ -88,8 +130,9 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         }
     }
 
-    private function normalitzarIdentificador(string $identificador): string
-    {
+    private function normalitzarIdentificador(
+        string $identificador,
+    ): string {
         return trim($identificador, '<>');
     }
 
