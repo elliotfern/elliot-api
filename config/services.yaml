@@ -36,6 +36,15 @@ services:
         arguments:
             $adrecaRemitent: "%mail.smtp.username%"
 
+    App\Infrastructure\Correu\Imap\ImapCarpetaResolver:
+        arguments:
+            $rutesConfigurades:
+                sent: "%env(default:mail.imap.folder.empty:MAIL_IMAP_SENT_FOLDER)%"
+                drafts: "%env(default:mail.imap.folder.empty:MAIL_IMAP_DRAFTS_FOLDER)%"
+                trash: "%env(default:mail.imap.folder.empty:MAIL_IMAP_TRASH_FOLDER)%"
+                junk: "%env(default:mail.imap.folder.empty:MAIL_IMAP_JUNK_FOLDER)%"
+                archive: "%env(default:mail.imap.folder.empty:MAIL_IMAP_ARCHIVE_FOLDER)%"
+
     # Aliases de les interfícies
 
     App\Application\Security\PasswordHasher:
@@ -66,3 +75,4 @@ parameters:
     mail.imap.password: "%env(MAIL_IMAP_PASSWORD)%"
     mail.imap.encryption: "%env(MAIL_IMAP_ENCRYPTION)%"
     mail.smtp.username: "%env(MAIL_SMTP_USERNAME)%"
+    mail.imap.folder.empty: ""

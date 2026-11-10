@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\Correu\Imap;
 
 use App\Domain\Correu\Entity\Esborrany;
+use App\Domain\Correu\Enum\TipusCarpeta;
 use App\Domain\Correu\Repository\EsborranyRepositoryInterface;
 use App\Domain\Correu\ValueObject\AdrecaCorreu;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use DirectoryTree\ImapEngine\DraftMessage;
-use DirectoryTree\ImapEngine\FolderInterface;
-use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\Message;
 use DirectoryTree\ImapEngine\MessageInterface;
 use Symfony\Component\Mime\Address;
@@ -20,6 +19,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
     public function __construct(
         private ImapMailboxFactory $mailboxFactory,
         private ImapConfigFactory $configFactory,
+        private ImapCarpetaResolver $carpetaResolver,
     ) {}
 
     public function guardar(Esborrany $esborrany): IdentificadorMissatge
@@ -29,9 +29,14 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
         try {
             $mailbox->connect();
 
-            $folder = $this->obtenirCarpetaEsborranys($mailbox);
+            $folder = $this->carpetaResolver->obtenirCarpeta(
+                $mailbox,
+                TipusCarpeta::BORRADORES,
+            );
 
-            $uidValidityAnterior = (int) ($folder->status()['UIDVALIDITY'] ?? 0);
+            $uidValidityAnterior = (int) (
+                $folder->status()['UIDVALIDITY'] ?? 0
+            );
 
             if ($uidValidityAnterior <= 0) {
                 throw new \RuntimeException(
@@ -39,7 +44,10 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 );
             }
 
-            if ($esborrany->id !== null && $esborrany->id->uidValidity !== $uidValidityAnterior) {
+            if (
+                $esborrany->id !== null
+                && $esborrany->id->uidValidity !== $uidValidityAnterior
+            ) {
                 throw new \RuntimeException(
                     'El identificador del borrador ha caducado.'
                 );
@@ -63,7 +71,10 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 html: $esborrany->contingutHtml,
             );
 
-            $uid = $folder->messages()->append((string) $draft, ['\Draft']);
+            $uid = $folder->messages()->append(
+                (string) $draft,
+                ['\Draft'],
+            );
 
             if ($esborrany->id !== null) {
                 $anterior = $folder->messages()
@@ -75,7 +86,10 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 }
             }
 
-            return new IdentificadorMissatge($uid, $uidValidityAnterior);
+            return new IdentificadorMissatge(
+                $uid,
+                $uidValidityAnterior,
+            );
         } finally {
             $mailbox->disconnect();
         }
@@ -91,7 +105,10 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
         try {
             $mailbox->connect();
 
-            $folder = $this->obtenirCarpetaEsborranys($mailbox);
+            $folder = $this->carpetaResolver->obtenirCarpeta(
+                $mailbox,
+                TipusCarpeta::BORRADORES,
+            );
 
             $missatges = $folder->messages()
                 ->leaveUnread()
@@ -102,7 +119,9 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
 
             $esborranys = [];
 
-            $uidValidity = (int) ($folder->status()['UIDVALIDITY'] ?? 0);
+            $uidValidity = (int) (
+                $folder->status()['UIDVALIDITY'] ?? 0
+            );
 
             foreach ($missatges as $missatge) {
                 $esborranys[] = $this->convertirEsborrany(
@@ -124,9 +143,14 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
         try {
             $mailbox->connect();
 
-            $folder = $this->obtenirCarpetaEsborranys($mailbox);
+            $folder = $this->carpetaResolver->obtenirCarpeta(
+                $mailbox,
+                TipusCarpeta::BORRADORES,
+            );
 
-            $uidValidity = (int) ($folder->status()['UIDVALIDITY'] ?? 0);
+            $uidValidity = (int) (
+                $folder->status()['UIDVALIDITY'] ?? 0
+            );
 
             if ($uidValidity !== $id->uidValidity) {
                 return null;
@@ -154,9 +178,14 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
         try {
             $mailbox->connect();
 
-            $folder = $this->obtenirCarpetaEsborranys($mailbox);
+            $folder = $this->carpetaResolver->obtenirCarpeta(
+                $mailbox,
+                TipusCarpeta::BORRADORES,
+            );
 
-            $uidValidity = (int) ($folder->status()['UIDVALIDITY'] ?? 0);
+            $uidValidity = (int) (
+                $folder->status()['UIDVALIDITY'] ?? 0
+            );
 
             if ($uidValidity !== $id->uidValidity) {
                 throw new \RuntimeException(
@@ -179,26 +208,6 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
             $mailbox->disconnect();
         }
     }
-
-    private function obtenirCarpetaEsborranys(
-        MailboxInterface $mailbox,
-    ): FolderInterface {
-        foreach ($mailbox->folders()->get() as $folder) {
-            $flags = array_map(
-                static fn($flag): string => strtolower((string) $flag),
-                $folder->flags(),
-            );
-
-            if (in_array('\drafts', $flags, true)) {
-                return $folder;
-            }
-        }
-
-        throw new \RuntimeException(
-            'No se ha encontrado la carpeta IMAP de borradores.'
-        );
-    }
-
 
     private function convertirEsborrany(
         MessageInterface $missatge,
