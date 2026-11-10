@@ -18,7 +18,7 @@ use Symfony\Component\Mime\Email;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
-    private const CARPETA_ENVIADOS = 'Sent';
+    private const CARPETA_ENVIADOS = 'INBOX.Sent';
 
     public function __construct(
         private TransportInterface $transport,
