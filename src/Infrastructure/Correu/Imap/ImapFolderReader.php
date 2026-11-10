@@ -11,6 +11,7 @@ final readonly class ImapFolderReader
 {
     public function __construct(
         private ImapMailboxFactory $mailboxFactory,
+        private ImapCarpetaResolver $carpetaResolver,
     ) {}
 
     /**
@@ -33,10 +34,18 @@ final readonly class ImapFolderReader
                 $ruta = $folder->path();
                 $nom = $folder->name();
 
+                $tipus = $this->carpetaResolver->determinarTipus(
+                    $folder->flags(),
+                    $nom,
+                    $ruta,
+                );
+
                 $parts = explode('.', $ruta);
                 array_pop($parts);
 
-                $rutaPare = $parts !== [] ? implode('.', $parts) : null;
+                $rutaPare = $parts !== []
+                    ? implode('.', $parts)
+                    : null;
 
                 $carpetes[] = new Carpeta(
                     nom: $nom,
@@ -44,9 +53,9 @@ final readonly class ImapFolderReader
                     rutaPare: $rutaPare,
                     nomVisual: $this->determinarNomVisual(
                         $nom,
-                        $this->determinarTipus($folder->flags(), $nom),
+                        $tipus,
                     ),
-                    tipus: $this->determinarTipus($folder->flags(), $nom),
+                    tipus: $tipus,
                     totalMissatges: (int) ($status['MESSAGES'] ?? 0),
                     missatgesNoLlegits: (int) ($status['UNSEEN'] ?? 0),
                 );
@@ -80,36 +89,6 @@ final readonly class ImapFolderReader
         } finally {
             $mailbox->disconnect();
         }
-    }
-
-    private function determinarTipus(array $flags, string $nom): TipusCarpeta
-    {
-        foreach ($flags as $flag) {
-            $tipus = match (strtolower($flag)) {
-                '\\inbox' => TipusCarpeta::ENTRADA,
-                '\\sent' => TipusCarpeta::ENVIADOS,
-                '\\drafts' => TipusCarpeta::BORRADORES,
-                '\\trash' => TipusCarpeta::PAPELERA,
-                '\\junk' => TipusCarpeta::SPAM,
-                '\\archive' => TipusCarpeta::ARCHIVO,
-                default => null,
-            };
-
-            if ($tipus !== null) {
-                return $tipus;
-            }
-        }
-
-        // Compatibilidad con servidores que no proporcionan atributos especiales.
-        return match (strtolower($nom)) {
-            'inbox' => TipusCarpeta::ENTRADA,
-            'sent', 'sent items', 'sent messages' => TipusCarpeta::ENVIADOS,
-            'drafts' => TipusCarpeta::BORRADORES,
-            'trash', 'deleted items' => TipusCarpeta::PAPELERA,
-            'junk', 'spam' => TipusCarpeta::SPAM,
-            'archive', 'archives' => TipusCarpeta::ARCHIVO,
-            default => TipusCarpeta::OTROS,
-        };
     }
 
     private function determinarNomVisual(

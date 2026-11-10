@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Correu\Smtp;
 
 use App\Domain\Correu\Entity\MissatgePerEnviar;
+use App\Domain\Correu\Enum\TipusCarpeta;
 use App\Domain\Correu\Service\EnviadorCorreuInterface;
 use App\Infrastructure\Correu\Imap\ImapMissatgeWriter;
 use App\Infrastructure\Correu\Signatura\GeneradorSignaturaCorreu;
@@ -18,8 +19,6 @@ use Symfony\Component\Mime\Email;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
-    private const CARPETA_ENVIADOS = 'INBOX.Sent';
-
     public function __construct(
         private TransportInterface $transport,
         private string $adrecaRemitent,
@@ -72,23 +71,23 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
     }
 
     /**
-     * Guarda una copia del mensaje MIME enviado en la carpeta Sent.
+     * Guarda una copia del mensaje MIME enviado.
      *
-     * Un error de almacenamiento no debe provocar que se repita
-     * un correo que SMTP ya ha aceptado.
+     * Un error de almacenamiento no debe provocar
+     * que se repita un correo ya enviado.
      */
     private function guardarCopiaEnviats(
         SentMessage $missatgeEnviat,
     ): void {
         try {
             $this->imapMissatgeWriter->guardar(
-                self::CARPETA_ENVIADOS,
+                TipusCarpeta::ENVIADOS,
                 $missatgeEnviat->toString(),
                 [ImapFlag::Seen],
             );
         } catch (\Throwable $exception) {
             $this->logger->error(
-                'El mensaje se ha enviado por SMTP, pero no se pudo guardar la copia en Sent.',
+                'El mensaje se ha enviado por SMTP, pero no se pudo guardar la copia en la carpeta de enviados.',
                 [
                     'message_id' => $missatgeEnviat->getMessageId(),
                     'exception' => $exception,
