@@ -61,14 +61,26 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 $destinataris,
             );
 
+            $contingutText = $esborrany->contingutText;
+            $contingutHtml = $esborrany->contingutHtml;
+
+            // Symfony necesita al menos una parte MIME para generar el mensaje.
+            // Permitimos guardar borradores sin asunto ni contenido.
+            if (
+                ($contingutText === null || trim($contingutText) === '')
+                && ($contingutHtml === null || trim($contingutHtml) === '')
+            ) {
+                $contingutHtml = '<p></p>';
+            }
+
             $draft = new DraftMessage(
                 from: $this->configFactory->create()->username,
                 to: $adreces($esborrany->destinataris),
                 cc: $adreces($esborrany->copia),
                 bcc: $adreces($esborrany->copiaOculta),
                 subject: $esborrany->assumpte,
-                text: $esborrany->contingutText,
-                html: $esborrany->contingutHtml,
+                text: $contingutText,
+                html: $contingutHtml,
             );
 
             $uid = $folder->messages()->append(
