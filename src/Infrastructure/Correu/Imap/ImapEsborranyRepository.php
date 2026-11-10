@@ -203,7 +203,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 );
             }
 
-            $missatge->delete();
+            $missatge->delete(expunge: true);
         } finally {
             $mailbox->disconnect();
         }
