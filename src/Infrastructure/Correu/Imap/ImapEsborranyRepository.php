@@ -82,7 +82,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                     ->find($esborrany->id->uid);
 
                 if ($anterior instanceof Message) {
-                    $anterior->delete();
+                    $anterior->delete(expunge: true);
                 }
             }
 
