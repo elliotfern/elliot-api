@@ -6,12 +6,14 @@ namespace App\Infrastructure\Correu\Imap;
 
 use App\Domain\Correu\Entity\Carpeta;
 use App\Domain\Correu\Entity\Missatge;
+use App\Domain\Correu\Enum\TipusCarpeta;
+use App\Domain\Correu\Repository\CorreuRepositoryInterface;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\Paginacio;
-use App\Domain\Correu\Repository\CorreuRepositoryInterface;
 use DirectoryTree\ImapEngine\FolderInterface;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\Message;
+use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
 
 final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
 {
@@ -19,6 +21,7 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
         private ImapFolderReader $folderReader,
         private ImapMissatgeReader $missatgeReader,
         private ImapMailboxFactory $mailboxFactory,
+        private ImapCarpetaResolver $carpetaResolver,
     ) {}
 
     /**
@@ -229,13 +232,13 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
         try {
             $mailbox->connect();
 
-            $folder = $this->obtenirCarpetaImap(
+            $folderOrigen = $this->obtenirCarpetaImap(
                 $mailbox,
                 $carpeta,
             );
 
             $uidValidity = (int) (
-                $folder->status()['UIDVALIDITY'] ?? 0
+                $folderOrigen->status()['UIDVALIDITY'] ?? 0
             );
 
             if ($uidValidity !== $id->uidValidity) {
@@ -244,7 +247,16 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
                 );
             }
 
-            $missatge = $folder->messages()
+            $folderPaperera = $this->carpetaResolver->obtenirCarpeta(
+                $mailbox,
+                TipusCarpeta::PAPELERA,
+            );
+
+            if ($folderOrigen->path() === $folderPaperera->path()) {
+                throw new MissatgeJaEnPapereraException();
+            }
+
+            $missatge = $folderOrigen->messages()
                 ->withFlags()
                 ->find($id->uid);
 
@@ -260,7 +272,13 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
                 );
             }
 
-            $missatge->delete();
+            $nouUid = $missatge->move($folderPaperera->path());
+
+            if ($nouUid === null || $nouUid <= 0) {
+                throw new \RuntimeException(
+                    'No se ha podido mover el mensaje a la papelera.'
+                );
+            }
         } finally {
             $mailbox->disconnect();
         }
