@@ -274,11 +274,12 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
 
             $nouUid = $missatge->move($folderPaperera->path());
 
-            if ($nouUid === null || $nouUid <= 0) {
-                throw new \RuntimeException(
-                    'No se ha podido mover el mensaje a la papelera.'
-                );
-            }
+            error_log(sprintf(
+                '[IMAP DELETE] move() devolvió: %s; tipo: %s; carpeta destino: %s',
+                var_export($nouUid, true),
+                get_debug_type($nouUid),
+                $folderPaperera->path(),
+            ));
         } finally {
             $mailbox->disconnect();
         }
