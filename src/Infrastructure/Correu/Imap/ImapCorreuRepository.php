@@ -10,11 +10,13 @@ use App\Domain\Correu\Enum\TipusCarpeta;
 use App\Domain\Correu\Repository\CorreuRepositoryInterface;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\Paginacio;
+use App\Domain\Correu\ValueObject\ResultatLlistarMissatges;
+use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
+use App\Domain\Correu\ValueObject\ContingutAdjunt;
+
 use DirectoryTree\ImapEngine\FolderInterface;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\Message;
-use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
-use App\Domain\Correu\ValueObject\ContingutAdjunt;
 
 final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
 {
@@ -34,12 +36,12 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
     }
 
     /**
-     * @return list<Missatge>
+     * @return ResultatLlistarMissatges
      */
     public function llistarMissatges(
         string $carpeta,
         Paginacio $paginacio,
-    ): array {
+    ): ResultatLlistarMissatges {
         return $this->missatgeReader->llistar(
             $carpeta,
             $paginacio,

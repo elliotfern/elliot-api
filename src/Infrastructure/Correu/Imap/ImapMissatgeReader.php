@@ -8,14 +8,16 @@ use App\Domain\Correu\Entity\Missatge;
 use App\Domain\Correu\ValueObject\AdrecaCorreu;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\Paginacio;
+use App\Domain\Correu\ValueObject\ResultatLlistarMissatges;
+use App\Domain\Correu\ValueObject\ContingutAdjunt;
+use App\Domain\Correu\ValueObject\AdjuntMissatge;
+
 use DirectoryTree\ImapEngine\Address;
 use DirectoryTree\ImapEngine\FolderInterface;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\MessageInterface;
 use DirectoryTree\ImapEngine\Enums\ImapSortKey;
-use App\Domain\Correu\ValueObject\AdjuntMissatge;
 use DirectoryTree\ImapEngine\BodyStructurePart;
-use App\Domain\Correu\ValueObject\ContingutAdjunt;
 use DirectoryTree\ImapEngine\Support\BodyPartDecoder;
 
 final readonly class ImapMissatgeReader
@@ -27,10 +29,15 @@ final readonly class ImapMissatgeReader
     /**
      * @return list<Missatge>
      */
+
+
+    /**
+     * @return ResultatLlistarMissatges
+     */
     public function llistar(
         string $carpeta,
         Paginacio $paginacio,
-    ): array {
+    ): ResultatLlistarMissatges {
         $mailbox = $this->mailboxFactory->create();
 
         try {
@@ -47,7 +54,7 @@ final readonly class ImapMissatgeReader
                 );
             }
 
-            $quantitat = $paginacio->offset + $paginacio->limit;
+            $quantitat = $paginacio->offset + $paginacio->limit + 1;
 
             $missatges = $folder->messages()
                 ->leaveUnread()
@@ -75,15 +82,25 @@ final readonly class ImapMissatgeReader
                 $b->data <=> $a->data,
             );
 
-            return array_slice(
+            $missatgesPagina = array_slice(
                 $resultat,
                 $paginacio->offset,
                 $paginacio->limit,
+            );
+
+            $teMes = count($resultat) > (
+                $paginacio->offset + $paginacio->limit
+            );
+
+            return new ResultatLlistarMissatges(
+                missatges: $missatgesPagina,
+                teMes: $teMes,
             );
         } finally {
             $mailbox->disconnect();
         }
     }
+
 
     public function obtenir(
         string $carpeta,

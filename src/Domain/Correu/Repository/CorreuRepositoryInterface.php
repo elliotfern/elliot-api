@@ -9,6 +9,7 @@ use App\Domain\Correu\Entity\Missatge;
 use App\Domain\Correu\ValueObject\Paginacio;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\ContingutAdjunt;
+use App\Domain\Correu\ValueObject\ResultatLlistarMissatges;
 
 interface CorreuRepositoryInterface
 {
@@ -18,12 +19,12 @@ interface CorreuRepositoryInterface
     public function llistarCarpetes(): array;
 
     /**
-     * @return list<Missatge>
+     * @return ResultatLlistarMissatges
      */
     public function llistarMissatges(
         string $carpeta,
         Paginacio $paginacio,
-    ): array;
+    ): ResultatLlistarMissatges;
 
     public function obtenirMissatge(
         string $carpeta,

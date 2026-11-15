@@ -37,7 +37,7 @@ final class LlistarMissatgesController
         try {
             $paginacio = new Paginacio($limit, $offset);
 
-            $missatges = $this->llistarMissatgesUseCase->execute(
+            $resultat = $this->llistarMissatgesUseCase->execute(
                 $carpeta,
                 $paginacio
             );
@@ -50,7 +50,8 @@ final class LlistarMissatgesController
                     'carpeta' => $carpeta,
                     'limit' => $limit,
                     'offset' => $offset,
-                    'resultats' => count($missatges),
+                    'resultats' => count($resultat->missatges),
+                    'te_mes' => $resultat->teMes,
                 ],
                 'data' => [
                     'missatges' => array_map(
@@ -77,7 +78,7 @@ final class LlistarMissatgesController
                             'destacat' => $missatge->destacat,
                             'te_adjunts' => $missatge->teAdjunts,
                         ],
-                        $missatges
+                        $resultat->missatges
                     ),
                 ],
             ]);
