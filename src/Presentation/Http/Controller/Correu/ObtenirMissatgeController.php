@@ -7,6 +7,7 @@ namespace App\Presentation\Http\Controller\Correu;
 use App\Application\Correu\UseCase\ObtenirMissatgeUseCase;
 use App\Domain\Correu\Entity\Missatge;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
+use App\Domain\Correu\ValueObject\AdjuntMissatge;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -91,6 +92,16 @@ final class ObtenirMissatgeController
                     'llegit' => $missatge->llegit,
                     'destacat' => $missatge->destacat,
                     'te_adjunts' => $missatge->teAdjunts,
+                    'adjunts' => array_map(
+                        static fn(AdjuntMissatge $adjunt): array => [
+                            'identificador' => $adjunt->identificador,
+                            'nom_fitxer' => $adjunt->nomFitxer,
+                            'tipus_mime' => $adjunt->tipusMime,
+                            'mida' => $adjunt->mida,
+                            'content_id' => $adjunt->contentId,
+                        ],
+                        $missatge->adjunts
+                    ),
                     'message_id' => $missatge->messageId,
                     'in_reply_to' => $missatge->inReplyTo,
                     'referencies' => $missatge->referencies,
