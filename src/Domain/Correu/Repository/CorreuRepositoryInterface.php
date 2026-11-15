@@ -8,6 +8,7 @@ use App\Domain\Correu\Entity\Carpeta;
 use App\Domain\Correu\Entity\Missatge;
 use App\Domain\Correu\ValueObject\Paginacio;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
+use App\Domain\Correu\ValueObject\ContingutAdjunt;
 
 interface CorreuRepositoryInterface
 {
@@ -51,4 +52,10 @@ interface CorreuRepositoryInterface
         string $carpeta,
         IdentificadorMissatge $id,
     ): void;
+
+    public function obtenirAdjunt(
+        string $carpeta,
+        IdentificadorMissatge $id,
+        string $identificadorAdjunt,
+    ): ?ContingutAdjunt;
 }

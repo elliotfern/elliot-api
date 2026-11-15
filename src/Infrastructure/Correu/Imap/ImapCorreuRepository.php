@@ -14,6 +14,7 @@ use DirectoryTree\ImapEngine\FolderInterface;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\Message;
 use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
+use App\Domain\Correu\ValueObject\ContingutAdjunt;
 
 final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
 {
@@ -147,6 +148,18 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
 
         throw new \RuntimeException(
             sprintf('No se ha encontrado la carpeta IMAP: %s', $ruta)
+        );
+    }
+
+    public function obtenirAdjunt(
+        string $carpeta,
+        IdentificadorMissatge $id,
+        string $identificadorAdjunt,
+    ): ?ContingutAdjunt {
+        return $this->missatgeReader->obtenirAdjunt(
+            $carpeta,
+            $id,
+            $identificadorAdjunt,
         );
     }
 

@@ -13,6 +13,10 @@ use DirectoryTree\ImapEngine\FolderInterface;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\MessageInterface;
 use DirectoryTree\ImapEngine\Enums\ImapSortKey;
+use App\Domain\Correu\ValueObject\AdjuntMissatge;
+use DirectoryTree\ImapEngine\BodyStructurePart;
+use App\Domain\Correu\ValueObject\ContingutAdjunt;
+use DirectoryTree\ImapEngine\Support\BodyPartDecoder;
 
 final readonly class ImapMissatgeReader
 {
@@ -122,6 +126,86 @@ final readonly class ImapMissatgeReader
         }
     }
 
+    public function obtenirAdjunt(
+        string $carpeta,
+        IdentificadorMissatge $id,
+        string $identificadorAdjunt,
+    ): ?ContingutAdjunt {
+        $mailbox = $this->mailboxFactory->create();
+
+        try {
+            $mailbox->connect();
+
+            $folder = $this->obtenirCarpeta($mailbox, $carpeta);
+
+            $status = $folder->status();
+            $uidValidity = (int) ($status['UIDVALIDITY'] ?? 0);
+
+            if ($uidValidity !== $id->uidValidity) {
+                return null;
+            }
+
+            $missatge = $folder->messages()
+                ->leaveUnread()
+                ->withBodyStructure()
+                ->find($id->uid);
+
+            if ($missatge === null) {
+                return null;
+            }
+
+            $estructura = $missatge->bodyStructure();
+
+            if ($estructura === null) {
+                return null;
+            }
+
+            $partAdjunt = null;
+
+            foreach ($estructura->attachments() as $part) {
+                if (
+                    !$part instanceof BodyStructurePart
+                    || $part->partNumber() !== $identificadorAdjunt
+                ) {
+                    continue;
+                }
+
+                $partAdjunt = $part;
+                break;
+            }
+
+            if ($partAdjunt === null) {
+                return null;
+            }
+
+            $contingutBrut = $missatge->bodyPart(
+                $partAdjunt->partNumber(),
+                peek: true,
+            );
+
+            if ($contingutBrut === null) {
+                return null;
+            }
+
+            $contingut = BodyPartDecoder::binary(
+                $partAdjunt,
+                $contingutBrut,
+            ) ?? '';
+
+            $nomFitxer = $partAdjunt->filename();
+
+            return new ContingutAdjunt(
+                contingut: $contingut,
+                nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
+                    ? $nomFitxer
+                    : 'adjunto',
+                tipusMime: $partAdjunt->contentType(),
+            );
+        } finally {
+            $mailbox->disconnect();
+        }
+    }
+
     private function obtenirCarpeta(
         MailboxInterface $mailbox,
         string $ruta,
@@ -179,6 +263,7 @@ final readonly class ImapMissatgeReader
             inReplyTo: $missatge->inReplyTo()[0] ?? null,
             referencies: $this->convertirReferencies($missatge),
             teAdjunts: $missatge->hasAttachments(),
+            adjunts: $this->convertirAdjunts($missatge),
         );
     }
 
@@ -233,5 +318,40 @@ final readonly class ImapMissatgeReader
         }
 
         return $resultat;
+    }
+
+    /**
+     * @return list<AdjuntMissatge>
+     */
+    private function convertirAdjunts(
+        MessageInterface $missatge,
+    ): array {
+        $estructura = $missatge->bodyStructure();
+
+        if ($estructura === null) {
+            return [];
+        }
+
+        $adjunts = [];
+
+        foreach ($estructura->attachments() as $part) {
+            if (!$part instanceof BodyStructurePart) {
+                continue;
+            }
+
+            $nomFitxer = $part->filename();
+
+            $adjunts[] = new AdjuntMissatge(
+                identificador: $part->partNumber(),
+                nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
+                    ? $nomFitxer
+                    : 'adjunto',
+                tipusMime: $part->contentType(),
+                mida: $part->size(),
+                contentId: $part->id(),
+            );
+        }
+
+        return $adjunts;
     }
 }

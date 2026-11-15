@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Correu\Entity;
 
+use App\Domain\Correu\ValueObject\AdjuntMissatge;
 use App\Domain\Correu\ValueObject\AdrecaCorreu;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 
@@ -13,6 +14,7 @@ final readonly class Missatge
      * @param list<AdrecaCorreu> $destinataris
      * @param list<AdrecaCorreu> $copia
      * @param list<AdrecaCorreu> $copiaOculta
+     * @param list<AdjuntMissatge> $adjunts
      */
     public function __construct(
         public IdentificadorMissatge $id,
@@ -31,12 +33,21 @@ final readonly class Missatge
         public ?string $inReplyTo = null,
         public array $referencies = [],
         public bool $teAdjunts = false,
+        public array $adjunts = [],
     ) {
 
         if (trim($this->carpeta) === '') {
             throw new \InvalidArgumentException(
                 'La carpeta del mensaje no puede estar vacía.'
             );
+        }
+
+        foreach ($this->adjunts as $adjunt) {
+            if (!$adjunt instanceof AdjuntMissatge) {
+                throw new \InvalidArgumentException(
+                    'La colección de adjuntos contiene un elemento no válido.'
+                );
+            }
         }
 
         foreach (
