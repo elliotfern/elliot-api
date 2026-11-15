@@ -279,7 +279,7 @@ final readonly class ImapMissatgeReader
             messageId: $missatge->messageId(),
             inReplyTo: $missatge->inReplyTo()[0] ?? null,
             referencies: $this->convertirReferencies($missatge),
-            teAdjunts: $missatge->hasAttachments(),
+            teAdjunts: $missatge->bodyStructure()?->hasAttachments() ?? false,
             adjunts: $this->convertirAdjunts($missatge),
         );
     }
