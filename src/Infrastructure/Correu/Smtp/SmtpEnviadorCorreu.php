@@ -16,6 +16,7 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
@@ -58,6 +59,8 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         $this->afegirCapcaleresConversacio($email, $missatge);
 
         $this->afegirContingut($email, $missatge);
+
+        $this->afegirAdjunts($email, $missatge->adjunts);
 
         $missatgeEnviat = $this->transport->send($email);
 
@@ -213,6 +216,24 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             }
 
             $email->text($contingutText);
+        }
+    }
+
+    /**
+     * Añade los archivos adjuntos al mensaje MIME.
+     *
+     * @param list<AdjuntPerEnviar> $adjunts
+     */
+    private function afegirAdjunts(
+        Email $email,
+        array $adjunts,
+    ): void {
+        foreach ($adjunts as $adjunt) {
+            $email->attach(
+                $adjunt->contingut,
+                $adjunt->nomFitxer,
+                $adjunt->tipusMime,
+            );
         }
     }
 }

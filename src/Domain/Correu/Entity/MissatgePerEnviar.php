@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Correu\Entity;
 
 use App\Domain\Correu\ValueObject\AdrecaCorreu;
+use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
 
 final readonly class MissatgePerEnviar
 {
@@ -13,6 +14,7 @@ final readonly class MissatgePerEnviar
      * @param list<AdrecaCorreu> $copia
      * @param list<AdrecaCorreu> $copiaOculta
      * @param list<string> $referencies
+     * @param list<AdjuntPerEnviar> $adjunts
      */
     public function __construct(
         public array $destinataris,
@@ -25,6 +27,7 @@ final readonly class MissatgePerEnviar
         public array $referencies = [],
         public ?string $contingutCitatText = null,
         public ?string $contingutCitatHtml = null,
+        public array $adjunts = [],
     ) {
         if ($this->destinataris === []) {
             throw new \InvalidArgumentException(
@@ -79,10 +82,19 @@ final readonly class MissatgePerEnviar
                 );
             }
         }
+
+        foreach ($this->adjunts as $adjunt) {
+            if (!$adjunt instanceof AdjuntPerEnviar) {
+                throw new \InvalidArgumentException(
+                    'La lista de adjuntos contiene un elemento no válido.'
+                );
+            }
+        }
     }
 
-    private function esIdentificadorMissatgeValid(string $identificador): bool
-    {
+    private function esIdentificadorMissatgeValid(
+        string $identificador
+    ): bool {
         return preg_match(
             '/^(?:<[^<>\s]+>|[^<>\s]+)$/D',
             $identificador,

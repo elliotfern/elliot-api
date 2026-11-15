@@ -7,7 +7,9 @@ namespace App\Presentation\Http\Controller\Correu;
 use App\Application\Correu\UseCase\EnviarMissatgeUseCase;
 use App\Domain\Correu\Entity\MissatgePerEnviar;
 use App\Domain\Correu\ValueObject\AdrecaCorreu;
+use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,6 +21,10 @@ use Symfony\Component\Routing\Attribute\Route;
 )]
 final class EnviarMissatgeController
 {
+    private const MAX_ADJUNTS = 10;
+    private const MAX_MIDA_ADJUNT = 10 * 1024 * 1024;
+    private const MAX_MIDA_TOTAL = 25 * 1024 * 1024;
+
     public function __construct(
         private readonly EnviarMissatgeUseCase $enviarMissatgeUseCase,
         private readonly LoggerInterface $logger,
@@ -27,12 +33,7 @@ final class EnviarMissatgeController
     public function __invoke(Request $request): JsonResponse
     {
         try {
-            $payload = json_decode(
-                $request->getContent(),
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            );
+            $payload = $this->obtenirPayload($request);
 
             if (!is_array($payload)) {
                 return $this->error(
@@ -65,6 +66,10 @@ final class EnviarMissatgeController
                 );
             }
 
+            $adjunts = $this->crearAdjunts(
+                $request->files->all('adjunts')
+            );
+
             $missatge = new MissatgePerEnviar(
                 destinataris: $this->crearAdreces(
                     $payload['destinataris'] ?? [],
@@ -87,6 +92,7 @@ final class EnviarMissatgeController
                 ),
                 contingutCitatText: $contingutCitatText,
                 contingutCitatHtml: $contingutCitatHtml,
+                adjunts: $adjunts,
             );
 
             $this->enviarMissatgeUseCase->execute($missatge);
@@ -116,6 +122,122 @@ final class EnviarMissatgeController
                 500
             );
         }
+    }
+
+    /**
+     * Obtiene los datos del mensaje.
+     *
+     * Admite JSON tradicional o multipart/form-data
+     * con el contenido JSON en el campo "missatge".
+     *
+     * @return array<string, mixed>
+     */
+    private function obtenirPayload(Request $request): array
+    {
+        $contingut = $request->request->get('missatge');
+
+        if ($contingut === null) {
+            $contingut = $request->getContent();
+        }
+
+        if (!is_string($contingut) || $contingut === '') {
+            throw new \InvalidArgumentException(
+                'No se han recibido los datos del mensaje.'
+            );
+        }
+
+        $payload = json_decode(
+            $contingut,
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        if (!is_array($payload) || array_is_list($payload)) {
+            throw new \InvalidArgumentException(
+                'El contenido de la petición no es válido.'
+            );
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Convierte los archivos recibidos en objetos de dominio.
+     *
+     * @param array<mixed> $fitxers
+     * @return list<AdjuntPerEnviar>
+     */
+    private function crearAdjunts(array $fitxers): array
+    {
+        if (count($fitxers) > self::MAX_ADJUNTS) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    'No se pueden adjuntar más de %d archivos.',
+                    self::MAX_ADJUNTS
+                )
+            );
+        }
+
+        $resultat = [];
+        $midaTotal = 0;
+
+        foreach ($fitxers as $fitxer) {
+            if (!$fitxer instanceof UploadedFile) {
+                throw new \InvalidArgumentException(
+                    'Uno de los archivos adjuntos no es válido.'
+                );
+            }
+
+            if (!$fitxer->isValid()) {
+                throw new \InvalidArgumentException(
+                    'No se ha podido recibir uno de los archivos adjuntos.'
+                );
+            }
+
+            $mida = $fitxer->getSize();
+
+            if ($mida === null || $mida > self::MAX_MIDA_ADJUNT) {
+                throw new \InvalidArgumentException(
+                    'Cada archivo adjunto debe ocupar como máximo 10 MB.'
+                );
+            }
+
+            $midaTotal += $mida;
+
+            if ($midaTotal > self::MAX_MIDA_TOTAL) {
+                throw new \InvalidArgumentException(
+                    'El tamaño total de los archivos adjuntos no puede superar los 25 MB.'
+                );
+            }
+
+            $contingut = $fitxer->getContent();
+
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $tipusMime = $finfo->buffer($contingut);
+
+            if (!is_string($tipusMime) || $tipusMime === '') {
+                throw new \InvalidArgumentException(
+                    'No se ha podido identificar el tipo de uno de los archivos adjuntos.'
+                );
+            }
+
+            $nomFitxer = str_replace(
+                '\\',
+                '/',
+                $fitxer->getClientOriginalName()
+            );
+
+            $nomFitxer = basename($nomFitxer);
+
+            $resultat[] = new AdjuntPerEnviar(
+                nomFitxer: $nomFitxer,
+                contingut: $contingut,
+                tipusMime: $tipusMime,
+            );
+        }
+
+        return $resultat;
     }
 
     /**
