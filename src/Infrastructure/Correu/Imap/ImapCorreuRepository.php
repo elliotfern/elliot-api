@@ -181,6 +181,10 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
         try {
             $mailbox->connect();
 
+            throw new \RuntimeException(
+                'CAPACIDADES IMAP: ' . implode(', ', $mailbox->capabilities())
+            );
+
             $folderOrigen = $this->obtenirCarpetaImap(
                 $mailbox,
                 $carpetaOrigen,
