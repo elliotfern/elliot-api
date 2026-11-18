@@ -91,12 +91,31 @@ final class ObtenirAdjuntController
                 $adjunt->nomFitxer,
             );
 
+
+            $nomFitxer = str_replace(
+                ['/', '\\', "\r", "\n"],
+                '_',
+                $adjunt->nomFitxer,
+            );
+
+            $nomFallback = iconv(
+                'UTF-8',
+                'ASCII//TRANSLIT//IGNORE',
+                $nomFitxer,
+            );
+
+            if ($nomFallback === false || trim($nomFallback) === '') {
+                $nomFallback = 'adjunto';
+            }
+
             $disposition = HeaderUtils::makeDisposition(
                 $inline
                     ? HeaderUtils::DISPOSITION_INLINE
                     : HeaderUtils::DISPOSITION_ATTACHMENT,
                 $nomFitxer,
+                $nomFallback,
             );
+
 
             $response = new Response($adjunt->contingut);
 
