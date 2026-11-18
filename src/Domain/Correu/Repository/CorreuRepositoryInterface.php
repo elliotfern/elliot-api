@@ -54,9 +54,11 @@ interface CorreuRepositoryInterface
         IdentificadorMissatge $id,
     ): void;
 
+
     public function obtenirAdjunt(
         string $carpeta,
         IdentificadorMissatge $id,
         string $identificadorAdjunt,
+        bool $inline = false,
     ): ?ContingutAdjunt;
 }

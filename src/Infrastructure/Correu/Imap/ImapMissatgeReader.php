@@ -143,10 +143,12 @@ final readonly class ImapMissatgeReader
         }
     }
 
+
     public function obtenirAdjunt(
         string $carpeta,
         IdentificadorMissatge $id,
         string $identificadorAdjunt,
+        bool $inline = false,
     ): ?ContingutAdjunt {
         $mailbox = $this->mailboxFactory->create();
 
@@ -177,9 +179,13 @@ final readonly class ImapMissatgeReader
                 return null;
             }
 
-            $partAdjunt = null;
+            $partSeleccionada = null;
 
-            foreach ($estructura->attachments() as $part) {
+            $parts = $inline
+                ? $estructura->flatten()
+                : $estructura->attachments();
+
+            foreach ($parts as $part) {
                 if (
                     !$part instanceof BodyStructurePart
                     || $part->partNumber() !== $identificadorAdjunt
@@ -187,16 +193,24 @@ final readonly class ImapMissatgeReader
                     continue;
                 }
 
-                $partAdjunt = $part;
+                if ($inline && !$this->esRecursInline($part)) {
+                    return null;
+                }
+
+                if (!$inline && $this->esRecursInline($part)) {
+                    return null;
+                }
+
+                $partSeleccionada = $part;
                 break;
             }
 
-            if ($partAdjunt === null) {
+            if ($partSeleccionada === null) {
                 return null;
             }
 
             $contingutBrut = $missatge->bodyPart(
-                $partAdjunt->partNumber(),
+                $partSeleccionada->partNumber(),
                 peek: true,
             );
 
@@ -205,23 +219,24 @@ final readonly class ImapMissatgeReader
             }
 
             $contingut = BodyPartDecoder::binary(
-                $partAdjunt,
+                $partSeleccionada,
                 $contingutBrut,
             ) ?? '';
 
-            $nomFitxer = $partAdjunt->filename();
+            $nomFitxer = $partSeleccionada->filename();
 
             return new ContingutAdjunt(
                 contingut: $contingut,
                 nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
                     ? $nomFitxer
-                    : 'adjunto',
-                tipusMime: $partAdjunt->contentType(),
+                    : ($inline ? 'imagen-inline' : 'adjunto'),
+                tipusMime: $partSeleccionada->contentType(),
             );
         } finally {
             $mailbox->disconnect();
         }
     }
+
 
     private function obtenirCarpeta(
         MailboxInterface $mailbox,
@@ -237,6 +252,7 @@ final readonly class ImapMissatgeReader
             sprintf('No se ha encontrado la carpeta IMAP: %s', $ruta)
         );
     }
+
 
     private function convertirMissatge(
         MessageInterface $missatge,
@@ -255,6 +271,12 @@ final readonly class ImapMissatgeReader
                 )
             );
         }
+
+        $adjunts = $this->convertirAdjunts($missatge);
+
+        $recursosInline = $incloureContingut
+            ? $this->convertirRecursosInline($missatge)
+            : [];
 
         return new Missatge(
             id: new IdentificadorMissatge(
@@ -279,10 +301,12 @@ final readonly class ImapMissatgeReader
             messageId: $missatge->messageId(),
             inReplyTo: $missatge->inReplyTo()[0] ?? null,
             referencies: $this->convertirReferencies($missatge),
-            teAdjunts: $missatge->bodyStructure()?->hasAttachments() ?? false,
-            adjunts: $this->convertirAdjunts($missatge),
+            teAdjunts: $adjunts !== [],
+            adjunts: $adjunts,
+            recursosInline: $recursosInline,
         );
     }
+
 
     private function convertirAdreca(Address $adreca): AdrecaCorreu
     {
@@ -352,7 +376,10 @@ final readonly class ImapMissatgeReader
         $adjunts = [];
 
         foreach ($estructura->attachments() as $part) {
-            if (!$part instanceof BodyStructurePart) {
+            if (
+                !$part instanceof BodyStructurePart
+                || $this->esRecursInline($part)
+            ) {
                 continue;
             }
 
@@ -370,5 +397,60 @@ final readonly class ImapMissatgeReader
         }
 
         return $adjunts;
+    }
+
+
+    /**
+     * Obtiene las imágenes incrustadas mediante Content-ID.
+     *
+     * @return list<AdjuntMissatge>
+     */
+    private function convertirRecursosInline(
+        MessageInterface $missatge,
+    ): array {
+        $estructura = $missatge->bodyStructure();
+
+        if ($estructura === null) {
+            return [];
+        }
+
+        $recursos = [];
+
+        foreach ($estructura->flatten() as $part) {
+            if (
+                !$part instanceof BodyStructurePart
+                || !$this->esRecursInline($part)
+            ) {
+                continue;
+            }
+
+            $nomFitxer = $part->filename();
+
+            $recursos[] = new AdjuntMissatge(
+                identificador: $part->partNumber(),
+                nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
+                    ? $nomFitxer
+                    : 'imagen-inline',
+                tipusMime: $part->contentType(),
+                mida: $part->size(),
+                contentId: $part->id(),
+            );
+        }
+
+        return $recursos;
+    }
+
+    /**
+     * Determina si una parte MIME es una imagen identificada mediante CID.
+     */
+    private function esRecursInline(
+        BodyStructurePart $part,
+    ): bool {
+        $contentId = $part->id();
+
+        return str_starts_with(
+            strtolower(trim($part->contentType())),
+            'image/',
+        ) && $contentId !== null && trim($contentId) !== '';
     }
 }

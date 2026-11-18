@@ -18,11 +18,13 @@ final readonly class ObtenirAdjuntUseCase
         string $carpeta,
         IdentificadorMissatge $id,
         string $identificadorAdjunt,
+        bool $inline = false,
     ): ?ContingutAdjunt {
         return $this->correuRepository->obtenirAdjunt(
             $carpeta,
             $id,
             $identificadorAdjunt,
+            $inline,
         );
     }
 }

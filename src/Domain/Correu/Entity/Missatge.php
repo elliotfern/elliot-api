@@ -15,6 +15,7 @@ final readonly class Missatge
      * @param list<AdrecaCorreu> $copia
      * @param list<AdrecaCorreu> $copiaOculta
      * @param list<AdjuntMissatge> $adjunts
+     * @param list<AdjuntMissatge> $recursosInline
      */
     public function __construct(
         public IdentificadorMissatge $id,
@@ -34,19 +35,29 @@ final readonly class Missatge
         public array $referencies = [],
         public bool $teAdjunts = false,
         public array $adjunts = [],
+        public array $recursosInline = [],
     ) {
-
         if (trim($this->carpeta) === '') {
             throw new \InvalidArgumentException(
                 'La carpeta del mensaje no puede estar vacía.'
             );
         }
 
-        foreach ($this->adjunts as $adjunt) {
-            if (!$adjunt instanceof AdjuntMissatge) {
-                throw new \InvalidArgumentException(
-                    'La colección de adjuntos contiene un elemento no válido.'
-                );
+        foreach (
+            [
+                'adjunts' => $this->adjunts,
+                'recursosInline' => $this->recursosInline,
+            ] as $camp => $elements
+        ) {
+            foreach ($elements as $element) {
+                if (!$element instanceof AdjuntMissatge) {
+                    throw new \InvalidArgumentException(
+                        sprintf(
+                            'La colección %s contiene un elemento no válido.',
+                            $camp
+                        )
+                    );
+                }
             }
         }
 
@@ -60,7 +71,10 @@ final readonly class Missatge
             foreach ($adreces as $adreca) {
                 if (!$adreca instanceof AdrecaCorreu) {
                     throw new \InvalidArgumentException(
-                        sprintf('El camp %s conté una adreça no vàlida.', $camp)
+                        sprintf(
+                            'El camp %s conté una adreça no vàlida.',
+                            $camp
+                        )
                     );
                 }
             }

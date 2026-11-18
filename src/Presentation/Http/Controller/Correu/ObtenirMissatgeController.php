@@ -102,6 +102,16 @@ final class ObtenirMissatgeController
                         ],
                         $missatge->adjunts
                     ),
+                    'recursos_inline' => array_map(
+                        static fn(AdjuntMissatge $recurs): array => [
+                            'identificador' => $recurs->identificador,
+                            'nom_fitxer' => $recurs->nomFitxer,
+                            'tipus_mime' => $recurs->tipusMime,
+                            'mida' => $recurs->mida,
+                            'content_id' => $recurs->contentId,
+                        ],
+                        $missatge->recursosInline
+                    ),
                     'message_id' => $missatge->messageId,
                     'in_reply_to' => $missatge->inReplyTo,
                     'referencies' => $missatge->referencies,

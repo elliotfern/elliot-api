@@ -153,17 +153,21 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
         );
     }
 
+
     public function obtenirAdjunt(
         string $carpeta,
         IdentificadorMissatge $id,
         string $identificadorAdjunt,
+        bool $inline = false,
     ): ?ContingutAdjunt {
         return $this->missatgeReader->obtenirAdjunt(
             $carpeta,
             $id,
             $identificadorAdjunt,
+            $inline,
         );
     }
+
 
     public function moureMissatge(
         string $carpetaOrigen,

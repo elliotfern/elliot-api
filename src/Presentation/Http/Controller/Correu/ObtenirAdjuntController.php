@@ -31,6 +31,7 @@ final class ObtenirAdjuntController
         $uid = $request->query->getInt('uid');
         $uidValidity = $request->query->getInt('uidValidity');
         $identificadorAdjunt = $request->query->get('part');
+        $inline = $request->query->getBoolean('inline', false);
 
         if (!is_string($carpeta) || trim($carpeta) === '') {
             return $this->error('La carpeta es obligatoria.', 400);
@@ -60,12 +61,27 @@ final class ObtenirAdjuntController
                 $carpeta,
                 $id,
                 $identificadorAdjunt,
+                $inline,
             );
 
             if ($adjunt === null) {
                 return $this->error(
                     'No se ha encontrado el mensaje o el adjunto.',
                     404
+                );
+            }
+
+            // Para recursos inline solo permitimos imágenes.
+            if (
+                $inline
+                && !str_starts_with(
+                    strtolower($adjunt->tipusMime),
+                    'image/',
+                )
+            ) {
+                return $this->error(
+                    'El recurso solicitado no es una imagen.',
+                    400
                 );
             }
 
@@ -76,7 +92,9 @@ final class ObtenirAdjuntController
             );
 
             $disposition = HeaderUtils::makeDisposition(
-                HeaderUtils::DISPOSITION_ATTACHMENT,
+                $inline
+                    ? HeaderUtils::DISPOSITION_INLINE
+                    : HeaderUtils::DISPOSITION_ATTACHMENT,
                 $nomFitxer,
             );
 
