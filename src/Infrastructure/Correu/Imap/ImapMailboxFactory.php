@@ -12,11 +12,11 @@ final readonly class ImapMailboxFactory
         private ImapConfigFactory $configFactory,
     ) {}
 
-    public function create(): Mailbox
+    public function create(bool $withUidExpunge = false): Mailbox
     {
         $config = $this->configFactory->create();
 
-        return new Mailbox([
+        $mailbox = new Mailbox([
             'host' => $config->host,
             'port' => $config->port,
             'username' => $config->username,
@@ -25,5 +25,11 @@ final readonly class ImapMailboxFactory
             'validate_cert' => true,
             'timeout' => 30,
         ]);
+
+        if ($withUidExpunge) {
+            $mailbox->connect(new UidExpungeConnection());
+        }
+
+        return $mailbox;
     }
 }

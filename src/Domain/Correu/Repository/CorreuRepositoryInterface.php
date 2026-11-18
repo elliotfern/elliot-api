@@ -54,6 +54,10 @@ interface CorreuRepositoryInterface
         IdentificadorMissatge $id,
     ): void;
 
+    public function eliminarMissatgeDefinitivament(
+        string $carpeta,
+        IdentificadorMissatge $id,
+    ): void;
 
     public function obtenirAdjunt(
         string $carpeta,

@@ -353,4 +353,85 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
             $mailbox->disconnect();
         }
     }
+
+
+    public function eliminarMissatgeDefinitivament(
+        string $carpeta,
+        IdentificadorMissatge $id,
+    ): void {
+        $mailbox = $this->mailboxFactory->create(
+            withUidExpunge: true,
+        );
+
+        try {
+            $mailbox->connect();
+
+            // UID EXPUNGE requiere que el servidor anuncie UIDPLUS.
+            if (!in_array('UIDPLUS', $mailbox->capabilities(), true)) {
+                throw new \RuntimeException(
+                    'El servidor IMAP no permite el borrado definitivo '
+                        . 'individual de mensajes (falta UIDPLUS).'
+                );
+            }
+
+            $folderOrigen = $this->obtenirCarpetaImap(
+                $mailbox,
+                $carpeta,
+            );
+
+            $folderPaperera = $this->carpetaResolver->obtenirCarpeta(
+                $mailbox,
+                TipusCarpeta::PAPELERA,
+            );
+
+            if ($folderOrigen->path() !== $folderPaperera->path()) {
+                throw new \InvalidArgumentException(
+                    'Solo se pueden eliminar definitivamente mensajes '
+                        . 'que estén en la papelera.'
+                );
+            }
+
+            $uidValidity = (int) (
+                $folderOrigen->status()['UIDVALIDITY'] ?? 0
+            );
+
+            if ($uidValidity !== $id->uidValidity) {
+                throw new \RuntimeException(
+                    'El identificador del mensaje ha caducado.'
+                );
+            }
+
+            $missatge = $folderOrigen->messages()
+                ->withFlags()
+                ->find($id->uid);
+
+            if ($missatge === null) {
+                throw new \RuntimeException(
+                    'No se ha encontrado el mensaje.'
+                );
+            }
+
+            if (!$missatge instanceof Message) {
+                throw new \UnexpectedValueException(
+                    'La implementación del mensaje IMAP no es compatible.'
+                );
+            }
+
+            // Marca únicamente este mensaje como \Deleted.
+            $missatge->markDeleted();
+
+            // Elimina únicamente el UID seleccionado.
+            $connection = $mailbox->connection();
+
+            if (!$connection instanceof UidExpungeConnection) {
+                throw new \LogicException(
+                    'La conexión IMAP no admite UID EXPUNGE.'
+                );
+            }
+
+            $connection->uidExpunge($id->uid);
+        } finally {
+            $mailbox->disconnect();
+        }
+    }
 }
