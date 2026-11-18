@@ -183,61 +183,112 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
 
             $folderOrigen = $this->obtenirCarpetaImap(
                 $mailbox,
-                $carpetaOrigen,
+                $carpetaOrigen
             );
 
+            $folderDesti = $this->obtenirCarpetaImap(
+                $mailbox,
+                $carpetaDesti
+            );
+
+            // Comprobar que UIDVALIDITY de origen sigue siendo válido.
             $uidValidityOrigen = (int) (
                 $folderOrigen->status()['UIDVALIDITY'] ?? 0
             );
 
             if ($uidValidityOrigen !== $id->uidValidity) {
                 throw new \RuntimeException(
-                    'El identificador del mensaje ha caducado.'
+                    'El identificador del mensaje ha caducado. '
+                        . 'La carpeta de origen ha cambiado.'
                 );
             }
 
-            $folderDesti = $this->obtenirCarpetaImap(
-                $mailbox,
-                $carpetaDesti,
-            );
-
-            $missatge = $folderOrigen->messages()
+            // Buscar el mensaje por UID.
+            $missatge = $folderOrigen
+                ->messages()
                 ->withFlags()
                 ->find($id->uid);
 
-            if ($missatge === null) {
-                throw new \RuntimeException(
-                    'No se ha encontrado el mensaje.'
-                );
-            }
-
             if (!$missatge instanceof Message) {
-                throw new \UnexpectedValueException(
-                    'La implementación del mensaje IMAP no es compatible.'
+                throw new \RuntimeException(
+                    'No se ha encontrado el mensaje que se desea mover.'
                 );
             }
 
+            // Guardar el Message-ID antes de mover el mensaje.
+            $messageId = $missatge->messageId(fetch: true);
+
+            // Ejecutar MOVE una única vez.
             $nouUid = $missatge->move($folderDesti->path());
 
-            if ($nouUid === null || $nouUid <= 0) {
+            /*
+         * Algunos servidores IMAP devuelven COPYUID
+         * en una respuesta intermedia.
+         *
+         * En ese caso, ImapEngine puede devolver null
+         * aunque la operación MOVE haya sido aceptada.
+         *
+         * Recuperamos el UID buscando el Message-ID
+         * en la carpeta de destino.
+         */
+            if ($nouUid === null) {
+                if ($messageId === null || trim($messageId) === '') {
+                    throw new \RuntimeException(
+                        'No se ha podido recuperar el nuevo UID del mensaje: '
+                            . 'el mensaje no contiene un Message-ID válido.'
+                    );
+                }
+
+                /** @var \DirectoryTree\ImapEngine\MessageQuery $consulta */
+                $consulta = $folderDesti->messages();
+
+                $consulta->messageId($messageId);
+
+                $coincidencies = $consulta
+                    ->withHeaders()
+                    ->get();
+
+                if ($coincidencies->count() !== 1) {
+                    throw new \RuntimeException(
+                        'No se ha podido determinar un UID único '
+                            . 'para el mensaje en la carpeta de destino.'
+                    );
+                }
+
+                $missatgeDesti = $coincidencies->first();
+
+                if (!$missatgeDesti instanceof Message) {
+                    throw new \RuntimeException(
+                        'No se ha podido recuperar el mensaje '
+                            . 'en la carpeta de destino.'
+                    );
+                }
+
+                $nouUid = $missatgeDesti->uid();
+            }
+
+            if ($nouUid <= 0) {
                 throw new \RuntimeException(
-                    'No se ha podido obtener el nuevo UID del mensaje.'
+                    'No se ha podido obtener un UID válido '
+                        . 'para el mensaje en la carpeta de destino.'
                 );
             }
 
+            // Obtener el UIDVALIDITY de la carpeta de destino.
             $uidValidityDesti = (int) (
                 $folderDesti->status()['UIDVALIDITY'] ?? 0
             );
 
             if ($uidValidityDesti <= 0) {
                 throw new \RuntimeException(
-                    'No se ha podido obtener UIDVALIDITY de la carpeta destino.'
+                    'No se ha podido obtener el UIDVALIDITY '
+                        . 'de la carpeta de destino.'
                 );
             }
 
             return new IdentificadorMissatge(
                 uid: $nouUid,
-                uidValidity: $uidValidityDesti,
+                uidValidity: $uidValidityDesti
             );
         } finally {
             $mailbox->disconnect();
