@@ -170,6 +170,12 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
         string $carpetaDesti,
         IdentificadorMissatge $id,
     ): IdentificadorMissatge {
+        if ($carpetaOrigen === $carpetaDesti) {
+            throw new \InvalidArgumentException(
+                'La carpeta de origen y destino no pueden ser la misma.'
+            );
+        }
+
         $mailbox = $this->mailboxFactory->create();
 
         try {
@@ -211,7 +217,7 @@ final readonly class ImapCorreuRepository implements CorreuRepositoryInterface
                 );
             }
 
-            $nouUid = $missatge->move($carpetaDesti);
+            $nouUid = $missatge->move($folderDesti->path());
 
             if ($nouUid === null || $nouUid <= 0) {
                 throw new \RuntimeException(
