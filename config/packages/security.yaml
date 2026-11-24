@@ -20,7 +20,15 @@ security:
             access_denied_handler: App\Infrastructure\Security\ApiAccessDeniedHandler
 
     access_control:
+        # Endpoints públicos.
+        - { path: ^/api/health$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/pais$, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/pais/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
+
+        # Endpoints exclusivos de administradores.
         - { path: ^/api/correu/, roles: ROLE_ADMIN }
+        - { path: ^/api/pais$, roles: ROLE_ADMIN, methods: [POST] }
+        - { path: ^/api/pais/[^/]+$, roles: ROLE_ADMIN, methods: [PUT, DELETE] }
 
 when@test:
     security:

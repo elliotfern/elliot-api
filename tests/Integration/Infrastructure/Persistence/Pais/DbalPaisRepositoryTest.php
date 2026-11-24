@@ -39,6 +39,21 @@ final class DbalPaisRepositoryTest extends IntegrationTestCase
             $pais->id()->toString(),
             $resultado->id()->toString()
         );
+        self::assertSame(
+            $pais->createdAt()->format('Y-m-d H:i:s'),
+            $resultado->createdAt()->format('Y-m-d H:i:s')
+        );
+        self::assertSame(
+            $pais->updatedAt()->format('Y-m-d H:i:s'),
+            $resultado->updatedAt()->format('Y-m-d H:i:s')
+        );
+    }
+
+    public function testFindByIdReturnsNullWhenCountryDoesNotExist(): void
+    {
+        $id = PaisId::fromString(Uuid::uuid7()->toString());
+
+        self::assertNull($this->repository->findById($id));
     }
 
     public function testUpdate(): void
@@ -55,6 +70,18 @@ final class DbalPaisRepositoryTest extends IntegrationTestCase
 
         self::assertNotNull($resultado);
         self::assertSame('Nombre actualizado', $resultado->pais());
+        self::assertSame(
+            $pais->id()->toString(),
+            $resultado->id()->toString()
+        );
+        self::assertSame(
+            $pais->createdAt()->format('Y-m-d H:i:s'),
+            $resultado->createdAt()->format('Y-m-d H:i:s')
+        );
+        self::assertSame(
+            $pais->updatedAt()->format('Y-m-d H:i:s'),
+            $resultado->updatedAt()->format('Y-m-d H:i:s')
+        );
     }
 
     public function testDelete(): void
@@ -62,7 +89,6 @@ final class DbalPaisRepositoryTest extends IntegrationTestCase
         $pais = $this->crearPais('País para eliminar');
 
         $this->repository->create($pais);
-
         $this->repository->delete($pais->id());
 
         self::assertNull(
@@ -100,6 +126,13 @@ final class DbalPaisRepositoryTest extends IntegrationTestCase
         self::assertNotFalse($posicionA);
         self::assertNotFalse($posicionZ);
         self::assertLessThan($posicionZ, $posicionA);
+    }
+
+    public function testFindAllReturnsAnArray(): void
+    {
+        $paises = $this->repository->findAll();
+
+        self::assertIsArray($paises);
     }
 
     private function crearPais(string $nombre): Pais
