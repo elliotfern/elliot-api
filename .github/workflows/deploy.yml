@@ -303,9 +303,11 @@ jobs:
                   echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
                   REMOTE
 
-            - name: Verify staging API
+            - name: Health check staging
               run: |
                   set -euo pipefail
+
+                  URL="https://api-staging.elliot.cat/api/health"
 
                   echo "Checking staging API..."
 
@@ -314,17 +316,20 @@ jobs:
                     --show-error \
                     --output /dev/null \
                     --write-out "%{http_code}" \
-                    --max-time 30 \
-                    https://api-staging.elliot.cat/)
+                    --retry 5 \
+                    --retry-delay 5 \
+                    --retry-connrefused \
+                    --max-time 15 \
+                    "$URL")
 
                   echo "HTTP response: $HTTP_CODE"
 
-                  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 400 ]]; then
+                  if [ "$HTTP_CODE" != "200" ]; then
                     echo "ERROR: Staging API health check failed"
                     exit 1
                   fi
 
-                  echo "STAGING API HTTP CHECK SUCCESSFUL"
+                  echo "STAGING HEALTH CHECK PASSED"
     # ==================================================
     # 4. DEPLOY: PRODUCCIÓN
     # ==================================================
@@ -431,9 +436,11 @@ jobs:
                   echo "PRODUCTION DEPLOY COMPLETED SUCCESSFULLY"
                   REMOTE
 
-            - name: Verify production API
+            - name: Health check production
               run: |
                   set -euo pipefail
+
+                  URL="https://api.elliot.cat/api/health"
 
                   echo "Checking production API..."
 
@@ -442,14 +449,17 @@ jobs:
                     --show-error \
                     --output /dev/null \
                     --write-out "%{http_code}" \
-                    --max-time 30 \
-                    https://api.elliot.cat/)
+                    --retry 5 \
+                    --retry-delay 5 \
+                    --retry-connrefused \
+                    --max-time 15 \
+                    "$URL")
 
                   echo "HTTP response: $HTTP_CODE"
 
-                  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 400 ]]; then
+                  if [ "$HTTP_CODE" != "200" ]; then
                     echo "ERROR: Production API health check failed"
                     exit 1
                   fi
 
-                  echo "PRODUCTION API HTTP CHECK SUCCESSFUL"
+                  echo "PRODUCTION HEALTH CHECK PASSED"
