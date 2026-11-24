@@ -78,7 +78,7 @@ final class PaisControllerTest extends WebTestCase
         $response = $this->respostaJson();
 
         self::assertTrue($response['success']);
-        self::assertSame($id, $response['data']['pais']['id']);
+        self::assertSame($id, $response['data']['id']);
     }
 
     public function testCrearPaisSenseJwtRetorna401(): void

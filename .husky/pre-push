@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+
+echo ""
+echo "========================================"
+echo " Ejecutando tests antes del git push"
+echo "========================================"
+echo ""
+
+php bin/phpunit
+
+RESULT=$?
+
+if [ $RESULT -ne 0 ]; then
+    echo ""
+    echo "ERROR: Los tests han fallado."
+    echo "Push cancelado."
+    exit 1
+fi
+
+echo ""
+echo "Todos los tests han pasado. Continuando con el push..."
