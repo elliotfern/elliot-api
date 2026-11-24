@@ -251,7 +251,7 @@ jobs:
 
             - name: Deploy on staging server
               run: |
-                  set -euxo pipefail
+                  set -euo pipefail
 
                   ssh \
                     -o BatchMode=yes \
@@ -259,7 +259,7 @@ jobs:
                     -i ~/.ssh/id_ed25519 \
                     epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
 
-                  set -euxo pipefail
+                  set -euo pipefail
 
                   DEPLOY_DIR="/home/epgylzqu/deploy"
                   APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend_staging"
@@ -284,23 +284,22 @@ jobs:
                   echo "STEP 5: Checking PHP version"
                   php -v
 
-                  echo "STEP 6: Clearing Symfony cache"
+                  # IMPORTANTE: entrar en el directorio de Symfony
+                  echo "STEP 6: Entering application directory"
+                  cd "$APP_DIR"
 
+                  echo "STEP 7: Clearing Symfony cache"
                   if ! php -d display_errors=1 \
                           -d error_reporting=-1 \
                           bin/console cache:clear --env=prod -vvv \
                           > "$DEPLOY_DIR/cache-clear-staging.log" 2>&1; then
 
                       echo "ERROR: Symfony cache:clear failed"
-                      echo "----- ERROR LOG START -----"
                       cat "$DEPLOY_DIR/cache-clear-staging.log"
-                      echo "----- ERROR LOG END -----"
-
                       exit 1
                   fi
 
-                  echo "STEP 7: Warming Symfony cache"
-
+                  echo "STEP 8: Warming Symfony cache"
                   if ! php -d display_errors=1 \
                           -d error_reporting=-1 \
                           bin/console cache:warmup --env=prod -vvv \
