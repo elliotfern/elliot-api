@@ -179,6 +179,21 @@ jobs:
         if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
 
         steps:
+            - name: Setup SSH
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+              run: |
+                  set -euo pipefail
+
+                  mkdir -p ~/.ssh
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+                  chmod 600 ~/.ssh/id_rsa
+
+                  echo "Fingerprint de la clave privada:"
+                  ssh-keygen -y -f ~/.ssh/id_rsa | ssh-keygen -lf -
+
+                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+
             - name: Download deployment artifact
               uses: actions/download-artifact@v4
               with:
