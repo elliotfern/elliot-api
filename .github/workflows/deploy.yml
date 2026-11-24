@@ -1,20 +1,67 @@
-name: CI/CD Symfony Backend (PRO)
+name: CI/CD Symfony Backend
 
 on:
     push:
         branches:
             - main
+            - develop
+
+    pull_request:
+        branches:
+            - main
+            - develop
+
+permissions:
+    contents: read
 
 jobs:
-    deploy:
+    # ==================================================
+    # 1. CI: TESTS AUTOMÁTICOS
+    # ==================================================
+    tests:
+        name: Tests (PHP 8.5 + MariaDB 10.11)
         runs-on: ubuntu-latest
 
+        services:
+            mariadb:
+                image: mariadb:10.11.19
+                env:
+                    MARIADB_ROOT_PASSWORD: root_password_ci
+                    MARIADB_DATABASE: epgylzqu_elliot_cat_test
+                    MARIADB_USER: elliot_test
+                    MARIADB_PASSWORD: test_password_ci
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="healthcheck.sh --connect --innodb_initialized"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+        env:
+            APP_ENV: test
+            APP_DEBUG: 1
+            APP_SECRET: ci_test_secret
+            TOKEN: ci_test_token
+            DATABASE_URL: mysql://elliot_test:test_password_ci@127.0.0.1:3306/epgylzqu_elliot_cat_test?serverVersion=mariadb-10.11.19&charset=utf8mb4
+            MESSENGER_TRANSPORT_DSN: in-memory://
+
+            # Correo: valores ficticios para CI
+            MAIL_IMAP_HOST: 127.0.0.1
+            MAIL_IMAP_PORT: 1
+            MAIL_IMAP_USERNAME: ci@example.invalid
+            MAIL_IMAP_PASSWORD: disabled
+            MAIL_IMAP_ENCRYPTION: ssl
+
+            MAIL_SMTP_HOST: 127.0.0.1
+            MAIL_SMTP_PORT: 1
+            MAIL_SMTP_USERNAME: ci@example.invalid
+            MAIL_SMTP_PASSWORD: disabled
+
         steps:
-            # 1. Checkout
             - name: Checkout code
               uses: actions/checkout@v4
 
-            # 2. Setup PHP
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
@@ -22,45 +69,197 @@ jobs:
                   extensions: mbstring, intl, pdo_mysql
                   tools: composer:v2
 
-            # 3. Install dependencies (BUILD STEP)
             - name: Install Composer dependencies
-              run: |
-                  composer install --no-dev --optimize-autoloader --no-interaction
+              run: composer install --prefer-dist --no-interaction --no-progress
 
-            # 4. Create clean build folder (IMPORTANT FIX)
+            - name: Install MariaDB client
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y mariadb-client
+
+            - name: Import test database schema
+              env:
+                  MYSQL_PWD: root_password_ci
+              run: |
+                  mysql \
+                    --host=127.0.0.1 \
+                    --port=3306 \
+                    --user=root \
+                    epgylzqu_elliot_cat_test \
+                    < tests/schema/test_schema.sql
+
+            - name: Validate Symfony container
+              run: php bin/console lint:container --env=test
+
+            - name: Run PHPUnit
+              run: vendor/bin/phpunit
+
+    # ==================================================
+    # 2. BUILD: PAQUETE DE DESPLIEGUE
+    # ==================================================
+    package:
+        name: Build deployment package
+        runs-on: ubuntu-latest
+        needs: tests
+
+        if: github.event_name == 'push'
+
+        env:
+            APP_ENV: prod
+            APP_DEBUG: 0
+            APP_SECRET: ci_build_secret
+            TOKEN: ci_build_token
+            DATABASE_URL: mysql://user:password@127.0.0.1:3306/build_db?serverVersion=mariadb-10.11.19&charset=utf8mb4
+            MESSENGER_TRANSPORT_DSN: in-memory://
+
+            MAIL_IMAP_HOST: 127.0.0.1
+            MAIL_IMAP_PORT: 1
+            MAIL_IMAP_USERNAME: ci@example.invalid
+            MAIL_IMAP_PASSWORD: disabled
+            MAIL_IMAP_ENCRYPTION: ssl
+
+            MAIL_SMTP_HOST: 127.0.0.1
+            MAIL_SMTP_PORT: 1
+            MAIL_SMTP_USERNAME: ci@example.invalid
+            MAIL_SMTP_PASSWORD: disabled
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: 8.5
+                  extensions: mbstring, intl, pdo_mysql
+                  tools: composer:v2
+
+            - name: Install production dependencies
+              run: |
+                  composer install \
+                    --no-dev \
+                    --optimize-autoloader \
+                    --prefer-dist \
+                    --no-interaction \
+                    --no-progress
+
             - name: Prepare clean build folder
               run: |
                   mkdir build
 
-                  rsync -av \
+                  rsync -a \
                     --exclude='.git' \
                     --exclude='node_modules' \
+                    --exclude='tests' \
+                    --exclude='phpunit.dist.xml' \
                     --exclude='var/cache' \
                     --exclude='var/log' \
                     --exclude='build' \
                     ./ build/
 
-            # 5. Create stable archive (NO FILE CHANGED ERRORS)
             - name: Create deployment archive
-              run: |
-                  tar -czf app.tar.gz -C build .
+              run: tar -czf app.tar.gz -C build .
 
-            # 6. Upload artifact to server
-            - name: Copy build to server
+            - name: Upload deployment artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: symfony-backend
+                  path: app.tar.gz
+                  retention-days: 1
+
+    # ==================================================
+    # 3. DEPLOY: STAGING
+    # ==================================================
+    deploy_staging:
+        name: Deploy Staging
+        runs-on: ubuntu-latest
+        needs: package
+
+        if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+
+        steps:
+            - name: Download deployment artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: symfony-backend
+
+            - name: Rename deployment archive
+              run: mv app.tar.gz app-staging.tar.gz
+
+            - name: Copy build to staging server
               uses: appleboy/scp-action@v0.1.7
               with:
-                  host: 87.98.230.129
-                  username: epgylzqu
+                  host: ${{ secrets.SSH_HOST }}
+                  username: ${{ secrets.SSH_USERNAME }}
                   key: ${{ secrets.SSH_PRIVATE_KEY }}
-                  source: "app.tar.gz"
+                  source: "app-staging.tar.gz"
                   target: "/home/epgylzqu/deploy"
 
-            # 7. Deploy on server (NO GIT HERE ANYMORE)
-            - name: Deploy on server
+            - name: Deploy on staging server
               uses: appleboy/ssh-action@v1.0.3
               with:
-                  host: 87.98.230.129
-                  username: epgylzqu
+                  host: ${{ secrets.SSH_HOST }}
+                  username: ${{ secrets.SSH_USERNAME }}
+                  key: ${{ secrets.SSH_PRIVATE_KEY }}
+                  script: |
+                      set -euo pipefail
+
+                      DEPLOY_DIR="/home/epgylzqu/deploy"
+                      APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend_staging"
+
+                      cd "$DEPLOY_DIR"
+
+                      rm -rf release-staging
+                      mkdir release-staging
+
+                      tar -xzf app-staging.tar.gz -C release-staging
+
+                      rsync -a --delete \
+                        --exclude='.env*' \
+                        --exclude='.ftpquota' \
+                        --exclude='/var/***' \
+                        release-staging/ "$APP_DIR/"
+
+                      cd "$APP_DIR"
+
+                      php bin/console cache:clear --env=prod
+                      php bin/console cache:warmup --env=prod
+
+                      echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
+
+    # ==================================================
+    # 4. DEPLOY: PRODUCCIÓN
+    # ==================================================
+    deploy_production:
+        name: Deploy Production
+        runs-on: ubuntu-latest
+        needs: package
+
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+        steps:
+            - name: Download deployment artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: symfony-backend
+
+            - name: Rename deployment archive
+              run: mv app.tar.gz app-production.tar.gz
+
+            - name: Copy build to production server
+              uses: appleboy/scp-action@v0.1.7
+              with:
+                  host: ${{ secrets.SSH_HOST }}
+                  username: ${{ secrets.SSH_USERNAME }}
+                  key: ${{ secrets.SSH_PRIVATE_KEY }}
+                  source: "app-production.tar.gz"
+                  target: "/home/epgylzqu/deploy"
+
+            - name: Deploy on production server
+              uses: appleboy/ssh-action@v1.0.3
+              with:
+                  host: ${{ secrets.SSH_HOST }}
+                  username: ${{ secrets.SSH_USERNAME }}
                   key: ${{ secrets.SSH_PRIVATE_KEY }}
                   script: |
                       set -euo pipefail
@@ -70,22 +269,20 @@ jobs:
 
                       cd "$DEPLOY_DIR"
 
-                      # 1. Extract new release
-                      rm -rf release
-                      mkdir release
-                      tar -xzf app.tar.gz -C release
+                      rm -rf release-production
+                      mkdir release-production
 
-                      # 2. Synchronize application, preserving server data
+                      tar -xzf app-production.tar.gz -C release-production
+
                       rsync -a --delete \
                         --exclude='.env*' \
                         --exclude='.ftpquota' \
                         --exclude='/var/***' \
-                        release/ "$APP_DIR/"
+                        release-production/ "$APP_DIR/"
 
                       cd "$APP_DIR"
 
-                      # 3. Symfony cache
                       php bin/console cache:clear --env=prod
                       php bin/console cache:warmup --env=prod
 
-                      echo "DEPLOY COMPLETED SUCCESSFULLY"
+                      echo "PRODUCTION DEPLOY COMPLETED SUCCESSFULLY"

@@ -4,10 +4,6 @@ services:
         autoconfigure: true
         public: false
 
-    App\Command\:
-        resource: "../src/Command/"
-        tags: ["console.command"]
-
     App\Application\:
         resource: "../src/Application/"
 
@@ -58,6 +54,9 @@ services:
 
     App\Domain\Usuari\Repository\UsuariRepository:
         alias: App\Infrastructure\Persistence\Usuari\DbalUsuariRepository
+
+    App\Domain\Pais\Repository\PaisRepository:
+        alias: App\Infrastructure\Persistence\Pais\DbalPaisRepository
 
     App\Domain\Correu\Repository\CorreuRepositoryInterface:
         alias: App\Infrastructure\Correu\Imap\ImapCorreuRepository

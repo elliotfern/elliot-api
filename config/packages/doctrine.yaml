@@ -2,7 +2,7 @@ doctrine:
     dbal:
         url: "%env(DATABASE_URL)%"
         profiling_collect_backtrace: "%kernel.debug%"
-        server_version: "8.0.31"
+        server_version: "mariadb-10.11.19"
         charset: UTF8MB4
         schema_filter: ~
 
