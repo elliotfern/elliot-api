@@ -36,12 +36,10 @@ final class ObtenirPaisController
                 'errors' => [],
                 'meta' => [],
                 'data' => [
-                    'pais' => [
-                        'id' => $pais->id()->toString(),
-                        'pais' => $pais->pais(),
-                        'created_at' => $pais->createdAt()->format(DATE_ATOM),
-                        'updated_at' => $pais->updatedAt()->format(DATE_ATOM),
-                    ],
+                    'id' => $pais->id()->toString(),
+                    'pais' => $pais->pais(),
+                    'created_at' => $pais->createdAt()->format(DATE_ATOM),
+                    'updated_at' => $pais->updatedAt()->format(DATE_ATOM),
                 ],
             ]);
         } catch (\InvalidArgumentException $exception) {
