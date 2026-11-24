@@ -112,6 +112,7 @@ jobs:
             DATABASE_URL: mysql://user:password@127.0.0.1:3306/build_db?serverVersion=mariadb-10.11.19&charset=utf8mb4
             MESSENGER_TRANSPORT_DSN: in-memory://
 
+            # Correo: valores ficticios para build
             MAIL_IMAP_HOST: 127.0.0.1
             MAIL_IMAP_PORT: 1
             MAIL_IMAP_USERNAME: ci@example.invalid
@@ -186,46 +187,64 @@ jobs:
             - name: Rename deployment archive
               run: mv app.tar.gz app-staging.tar.gz
 
+            - name: Setup SSH
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+              run: |
+                  set -euo pipefail
+
+                  mkdir -p ~/.ssh
+
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+
+                  chmod 600 ~/.ssh/id_rsa
+
+                  ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
             - name: Copy build to staging server
-              uses: appleboy/scp-action@v0.1.7
-              with:
-                  host: ${{ secrets.SSH_HOST }}
-                  username: ${{ secrets.SSH_USERNAME }}
-                  key: ${{ secrets.SSH_PRIVATE_KEY }}
-                  source: "app-staging.tar.gz"
-                  target: "/home/epgylzqu/deploy"
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+              run: |
+                  set -euo pipefail
+
+                  scp app-staging.tar.gz \
+                    "$SSH_USERNAME@$SSH_HOST:/home/epgylzqu/deploy/app-staging.tar.gz"
 
             - name: Deploy on staging server
-              uses: appleboy/ssh-action@v1.0.3
-              with:
-                  host: ${{ secrets.SSH_HOST }}
-                  username: ${{ secrets.SSH_USERNAME }}
-                  key: ${{ secrets.SSH_PRIVATE_KEY }}
-                  script: |
-                      set -euo pipefail
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+              run: |
+                  set -euo pipefail
 
-                      DEPLOY_DIR="/home/epgylzqu/deploy"
-                      APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend_staging"
+                  ssh "$SSH_USERNAME@$SSH_HOST" 'bash -s' <<'REMOTE'
+                  set -euo pipefail
 
-                      cd "$DEPLOY_DIR"
+                  DEPLOY_DIR="/home/epgylzqu/deploy"
+                  APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend_staging"
 
-                      rm -rf release-staging
-                      mkdir release-staging
+                  cd "$DEPLOY_DIR"
 
-                      tar -xzf app-staging.tar.gz -C release-staging
+                  rm -rf release-staging
+                  mkdir release-staging
 
-                      rsync -a --delete \
-                        --exclude='.env*' \
-                        --exclude='.ftpquota' \
-                        --exclude='/var/***' \
-                        release-staging/ "$APP_DIR/"
+                  tar -xzf app-staging.tar.gz -C release-staging
 
-                      cd "$APP_DIR"
+                  rsync -a --delete \
+                    --exclude='.env*' \
+                    --exclude='.ftpquota' \
+                    --exclude='/var/***' \
+                    release-staging/ "$APP_DIR/"
 
-                      php bin/console cache:clear --env=prod
-                      php bin/console cache:warmup --env=prod
+                  cd "$APP_DIR"
 
-                      echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
+                  php bin/console cache:clear --env=prod
+                  php bin/console cache:warmup --env=prod
+
+                  echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
+                  REMOTE
 
     # ==================================================
     # 4. DEPLOY: PRODUCCIÓN
@@ -246,43 +265,61 @@ jobs:
             - name: Rename deployment archive
               run: mv app.tar.gz app-production.tar.gz
 
+            - name: Setup SSH
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+              run: |
+                  set -euo pipefail
+
+                  mkdir -p ~/.ssh
+
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+
+                  chmod 600 ~/.ssh/id_rsa
+
+                  ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
             - name: Copy build to production server
-              uses: appleboy/scp-action@v0.1.7
-              with:
-                  host: ${{ secrets.SSH_HOST }}
-                  username: ${{ secrets.SSH_USERNAME }}
-                  key: ${{ secrets.SSH_PRIVATE_KEY }}
-                  source: "app-production.tar.gz"
-                  target: "/home/epgylzqu/deploy"
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+              run: |
+                  set -euo pipefail
+
+                  scp app-production.tar.gz \
+                    "$SSH_USERNAME@$SSH_HOST:/home/epgylzqu/deploy/app-production.tar.gz"
 
             - name: Deploy on production server
-              uses: appleboy/ssh-action@v1.0.3
-              with:
-                  host: ${{ secrets.SSH_HOST }}
-                  username: ${{ secrets.SSH_USERNAME }}
-                  key: ${{ secrets.SSH_PRIVATE_KEY }}
-                  script: |
-                      set -euo pipefail
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+              run: |
+                  set -euo pipefail
 
-                      DEPLOY_DIR="/home/epgylzqu/deploy"
-                      APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend"
+                  ssh "$SSH_USERNAME@$SSH_HOST" 'bash -s' <<'REMOTE'
+                  set -euo pipefail
 
-                      cd "$DEPLOY_DIR"
+                  DEPLOY_DIR="/home/epgylzqu/deploy"
+                  APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend"
 
-                      rm -rf release-production
-                      mkdir release-production
+                  cd "$DEPLOY_DIR"
 
-                      tar -xzf app-production.tar.gz -C release-production
+                  rm -rf release-production
+                  mkdir release-production
 
-                      rsync -a --delete \
-                        --exclude='.env*' \
-                        --exclude='.ftpquota' \
-                        --exclude='/var/***' \
-                        release-production/ "$APP_DIR/"
+                  tar -xzf app-production.tar.gz -C release-production
 
-                      cd "$APP_DIR"
+                  rsync -a --delete \
+                    --exclude='.env*' \
+                    --exclude='.ftpquota' \
+                    --exclude='/var/***' \
+                    release-production/ "$APP_DIR/"
 
-                      php bin/console cache:clear --env=prod
-                      php bin/console cache:warmup --env=prod
+                  cd "$APP_DIR"
 
-                      echo "PRODUCTION DEPLOY COMPLETED SUCCESSFULLY"
+                  php bin/console cache:clear --env=prod
+                  php bin/console cache:warmup --env=prod
+
+                  echo "PRODUCTION DEPLOY COMPLETED SUCCESSFULLY"
+                  REMOTE
