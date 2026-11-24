@@ -227,17 +227,6 @@ jobs:
                   echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
                   echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
-            - name: Test SSH connection
-              run: |
-                  set -euo pipefail
-
-                  ssh -v \
-                    -o BatchMode=yes \
-                    -o IdentitiesOnly=yes \
-                    -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 \
-                    'echo "SSH CONNECTION SUCCESSFUL"'
-
             - name: Copy build to staging server
               run: |
                   set -euo pipefail
@@ -276,7 +265,8 @@ jobs:
 
                   echo "STEP 4: Synchronizing files"
                   rsync -a --delete \
-                    --exclude='.env*' \
+                    --exclude='.env.local' \
+                    --exclude='.env.*.local' \
                     --exclude='.ftpquota' \
                     --exclude='/var/***' \
                     release-staging/ "$APP_DIR/"
@@ -405,7 +395,8 @@ jobs:
                   tar -xzf app-production.tar.gz -C release-production
 
                   rsync -a --delete \
-                    --exclude='.env*' \
+                    --exclude='.env.local' \
+                    --exclude='.env.*.local' \
                     --exclude='.ftpquota' \
                     --exclude='/var/***' \
                     release-production/ "$APP_DIR/"
