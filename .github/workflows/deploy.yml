@@ -251,34 +251,41 @@ jobs:
 
             - name: Deploy on staging server
               run: |
-                  set -euo pipefail
+                  set -euxo pipefail
 
                   ssh \
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
                     epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
-                  set -euo pipefail
+
+                  set -euxo pipefail
 
                   DEPLOY_DIR="/home/epgylzqu/deploy"
                   APP_DIR="/home/epgylzqu/symfony_elliot_cat_backend_staging"
 
+                  echo "STEP 1: Checking deployment directory"
                   cd "$DEPLOY_DIR"
 
+                  echo "STEP 2: Creating release directory"
                   rm -rf release-staging
                   mkdir release-staging
 
+                  echo "STEP 3: Extracting archive"
                   tar -xzf app-staging.tar.gz -C release-staging
 
+                  echo "STEP 4: Synchronizing files"
                   rsync -a --delete \
                     --exclude='.env*' \
                     --exclude='.ftpquota' \
                     --exclude='/var/***' \
                     release-staging/ "$APP_DIR/"
 
+                  echo "STEP 5: Clearing Symfony cache"
                   cd "$APP_DIR"
-
                   php bin/console cache:clear --env=prod
+
+                  echo "STEP 6: Warming Symfony cache"
                   php bin/console cache:warmup --env=prod
 
                   echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
