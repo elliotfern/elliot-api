@@ -13,6 +13,7 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationExc
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 final class JwtCookieAuthenticator extends AbstractAuthenticator
 {
@@ -20,7 +21,7 @@ final class JwtCookieAuthenticator extends AbstractAuthenticator
         private readonly TokenService $tokenService,
     ) {}
 
-    public function supports(Request $request): ?bool
+    public function supports(Request $request): bool
     {
         if (!str_starts_with($request->getPathInfo(), '/api/')) {
             return false;
@@ -70,7 +71,7 @@ final class JwtCookieAuthenticator extends AbstractAuthenticator
 
     public function onAuthenticationSuccess(
         Request $request,
-        $token,
+        TokenInterface $token,
         string $firewallName,
     ): ?Response {
         return null;
@@ -79,7 +80,7 @@ final class JwtCookieAuthenticator extends AbstractAuthenticator
     public function onAuthenticationFailure(
         Request $request,
         AuthenticationException $exception,
-    ): ?Response {
+    ): Response {
         return new JsonResponse([
             'success' => false,
             'message' => 'No autorizado.',

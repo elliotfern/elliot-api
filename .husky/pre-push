@@ -2,6 +2,26 @@
 
 echo ""
 echo "========================================"
+echo " Ejecutando PHPStan antes del git push"
+echo "========================================"
+echo ""
+
+composer analyse
+
+RESULT=$?
+
+if [ $RESULT -ne 0 ]; then
+    echo ""
+    echo "ERROR: PHPStan ha encontrado errores."
+    echo "Push cancelado."
+    exit 1
+fi
+
+echo ""
+echo "PHPStan: análisis correcto."
+echo ""
+
+echo "========================================"
 echo " Ejecutando tests antes del git push"
 echo "========================================"
 echo ""
@@ -18,4 +38,5 @@ if [ $RESULT -ne 0 ]; then
 fi
 
 echo ""
-echo "Todos los tests han pasado. Continuando con el push..."
+echo "PHPStan y todos los tests han pasado."
+echo "Continuando con el push..."

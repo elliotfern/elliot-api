@@ -77,6 +77,9 @@ final class ActualitzarPaisController
         }
     }
 
+    /**
+     * @param array<string, string> $errors
+     */
     private function error(
         string $message,
         int $status,

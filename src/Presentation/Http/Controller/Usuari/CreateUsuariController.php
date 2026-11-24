@@ -91,6 +91,12 @@ final class CreateUsuariController
         }
     }
 
+    /**
+     * @param array<string, array{
+     *     label: string,
+     *     messages: list<string>
+     * }> $errors
+     */
     private function error(
         string $message,
         int $statusCode,

@@ -74,8 +74,8 @@ final readonly class ImapFolderReader
                         TipusCarpeta::OTROS->value => 6,
                     ];
 
-                    $ordreA = $prioritat[$a->tipus->value] ?? 6;
-                    $ordreB = $prioritat[$b->tipus->value] ?? 6;
+                    $ordreA = $prioritat[$a->tipus->value];
+                    $ordreB = $prioritat[$b->tipus->value];
 
                     if ($ordreA !== $ordreB) {
                         return $ordreA <=> $ordreB;

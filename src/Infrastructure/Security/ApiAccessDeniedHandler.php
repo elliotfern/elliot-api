@@ -15,7 +15,7 @@ final class ApiAccessDeniedHandler implements AccessDeniedHandlerInterface
     public function handle(
         Request $request,
         AccessDeniedException $accessDeniedException,
-    ): ?Response {
+    ): Response {
         return new JsonResponse([
             'success' => false,
             'message' => 'No tienes permisos para acceder a este recurso.',

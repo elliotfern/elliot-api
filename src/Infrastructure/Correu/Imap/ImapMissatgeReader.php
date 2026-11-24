@@ -186,10 +186,7 @@ final readonly class ImapMissatgeReader
                 : $estructura->attachments();
 
             foreach ($parts as $part) {
-                if (
-                    !$part instanceof BodyStructurePart
-                    || $part->partNumber() !== $identificadorAdjunt
-                ) {
+                if ($part->partNumber() !== $identificadorAdjunt) {
                     continue;
                 }
 
@@ -376,10 +373,7 @@ final readonly class ImapMissatgeReader
         $adjunts = [];
 
         foreach ($estructura->attachments() as $part) {
-            if (
-                !$part instanceof BodyStructurePart
-                || $this->esRecursInline($part)
-            ) {
+            if ($this->esRecursInline($part)) {
                 continue;
             }
 
@@ -417,10 +411,7 @@ final readonly class ImapMissatgeReader
         $recursos = [];
 
         foreach ($estructura->flatten() as $part) {
-            if (
-                !$part instanceof BodyStructurePart
-                || !$this->esRecursInline($part)
-            ) {
+            if (!$this->esRecursInline($part)) {
                 continue;
             }
 

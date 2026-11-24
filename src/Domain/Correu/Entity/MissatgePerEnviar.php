@@ -35,25 +35,6 @@ final readonly class MissatgePerEnviar
             );
         }
 
-        foreach (
-            [
-                'destinataris' => $this->destinataris,
-                'copia' => $this->copia,
-                'copiaOculta' => $this->copiaOculta,
-            ] as $camp => $adreces
-        ) {
-            foreach ($adreces as $adreca) {
-                if (!$adreca instanceof AdrecaCorreu) {
-                    throw new \InvalidArgumentException(
-                        sprintf(
-                            'El campo %s contiene una dirección no válida.',
-                            $camp
-                        )
-                    );
-                }
-            }
-        }
-
         if (
             $this->contingutText === null
             && $this->contingutHtml === null
@@ -73,20 +54,9 @@ final readonly class MissatgePerEnviar
         }
 
         foreach ($this->referencies as $referencia) {
-            if (
-                !is_string($referencia)
-                || !$this->esIdentificadorMissatgeValid($referencia)
-            ) {
+            if (!$this->esIdentificadorMissatgeValid($referencia)) {
                 throw new \InvalidArgumentException(
                     'Una referencia del mensaje no es válida.'
-                );
-            }
-        }
-
-        foreach ($this->adjunts as $adjunt) {
-            if (!$adjunt instanceof AdjuntPerEnviar) {
-                throw new \InvalidArgumentException(
-                    'La lista de adjuntos contiene un elemento no válido.'
                 );
             }
         }

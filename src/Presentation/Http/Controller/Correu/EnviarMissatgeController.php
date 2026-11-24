@@ -35,13 +35,6 @@ final class EnviarMissatgeController
         try {
             $payload = $this->obtenirPayload($request);
 
-            if (!is_array($payload)) {
-                return $this->error(
-                    'El contenido de la petición no es válido.',
-                    400
-                );
-            }
-
             $assumpte = $payload['assumpte'] ?? null;
             $contingutText = $payload['contingut_text'] ?? null;
             $contingutHtml = $payload['contingut_html'] ?? null;
@@ -197,7 +190,7 @@ final class EnviarMissatgeController
 
             $mida = $fitxer->getSize();
 
-            if ($mida === null || $mida > self::MAX_MIDA_ADJUNT) {
+            if ($mida === false || $mida > self::MAX_MIDA_ADJUNT) {
                 throw new \InvalidArgumentException(
                     'Cada archivo adjunto debe ocupar como máximo 10 MB.'
                 );

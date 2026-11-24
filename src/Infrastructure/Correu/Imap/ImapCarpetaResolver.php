@@ -24,6 +24,8 @@ final readonly class ImapCarpetaResolver
      * 1. Atributs especials IMAP.
      * 2. Ruta configurada.
      * 3. Nom de la carpeta.
+     *
+     * @param list<string> $flags
      */
     public function determinarTipus(
         array $flags,
@@ -77,7 +79,7 @@ final readonly class ImapCarpetaResolver
         // Segona prioritat: ruta configurada.
         $rutaConfigurada = $this->rutesConfigurades[$tipusDesitjat->value] ?? null;
 
-        if (is_string($rutaConfigurada) && $rutaConfigurada !== '') {
+        if ($rutaConfigurada !== '') {
             foreach ($carpetes as $carpeta) {
                 if (
                     strcasecmp(
@@ -116,10 +118,6 @@ final readonly class ImapCarpetaResolver
         array $flags,
     ): ?TipusCarpeta {
         foreach ($flags as $flag) {
-            if (!is_string($flag)) {
-                continue;
-            }
-
             $tipus = match (strtolower(trim($flag))) {
                 '\\inbox' => TipusCarpeta::ENTRADA,
                 '\\sent' => TipusCarpeta::ENVIADOS,

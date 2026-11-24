@@ -22,21 +22,5 @@ final readonly class Esborrany
         public ?string $contingutHtml,
         public array $copia = [],
         public array $copiaOculta = [],
-    ) {
-        foreach (
-            [
-                'destinataris' => $this->destinataris,
-                'copia' => $this->copia,
-                'copiaOculta' => $this->copiaOculta,
-            ] as $camp => $adreces
-        ) {
-            foreach ($adreces as $adreca) {
-                if (!$adreca instanceof AdrecaCorreu) {
-                    throw new \InvalidArgumentException(
-                        sprintf('El campo %s contiene una dirección no válida.', $camp)
-                    );
-                }
-            }
-        }
-    }
+    ) {}
 }
