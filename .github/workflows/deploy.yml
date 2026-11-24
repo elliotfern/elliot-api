@@ -227,6 +227,17 @@ jobs:
                   echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
                   echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
+            - name: Test SSH connection
+              run: |
+                  set -euo pipefail
+
+                  ssh -v \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 \
+                    'echo "SSH CONNECTION SUCCESSFUL"'
+
             - name: Copy build to staging server
               run: |
                   set -euo pipefail
