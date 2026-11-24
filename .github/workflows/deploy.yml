@@ -179,21 +179,6 @@ jobs:
         if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
 
         steps:
-            - name: Setup SSH
-              env:
-                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-              run: |
-                  set -euo pipefail
-
-                  mkdir -p ~/.ssh
-                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-                  chmod 600 ~/.ssh/id_rsa
-
-                  echo "Fingerprint de la clave privada:"
-                  ssh-keygen -y -f ~/.ssh/id_rsa | ssh-keygen -lf -
-
-                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
-
             - name: Download deployment artifact
               uses: actions/download-artifact@v4
               with:
@@ -205,36 +190,63 @@ jobs:
             - name: Setup SSH
               env:
                   SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_PASSPHRASE: ${{ secrets.SSH_PASSPHRASE }}
               run: |
                   set -euo pipefail
 
                   mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
 
-                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+                  chmod 600 ~/.ssh/id_ed25519
 
-                  chmod 600 ~/.ssh/id_rsa
+                  # Iniciar agente SSH.
+                  eval "$(ssh-agent -s)"
 
-                  ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+                  # Preparar lectura no interactiva de la passphrase.
+                  cat > ~/.ssh/askpass.sh <<'ASKPASS'
+                  #!/bin/sh
+                  printf '%s\n' "$SSH_PASSPHRASE"
+                  ASKPASS
+
+                  chmod 700 ~/.ssh/askpass.sh
+
+                  # Desbloquear y cargar la clave privada.
+                  SSH_ASKPASS="$HOME/.ssh/askpass.sh" \
+                  SSH_ASKPASS_REQUIRE=force \
+                  DISPLAY=:0 \
+                  ssh-add ~/.ssh/id_ed25519
+
+                  # Comprobar la huella de la clave cargada.
+                  ssh-add -l
+
+                  # Configurar el servidor SSH.
+                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+
+                  # Conservar el agente para los siguientes pasos.
+                  echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+                  echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
             - name: Copy build to staging server
-              env:
-                  SSH_HOST: ${{ secrets.SSH_HOST }}
-                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
               run: |
                   set -euo pipefail
 
-                  scp app-staging.tar.gz \
-                    "$SSH_USERNAME@$SSH_HOST:/home/epgylzqu/deploy/app-staging.tar.gz"
+                  scp \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    app-staging.tar.gz \
+                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/app-staging.tar.gz
 
             - name: Deploy on staging server
-              env:
-                  SSH_HOST: ${{ secrets.SSH_HOST }}
-                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
               run: |
                   set -euo pipefail
 
-                  ssh "$SSH_USERNAME@$SSH_HOST" 'bash -s' <<'REMOTE'
+                  ssh \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
                   set -euo pipefail
 
                   DEPLOY_DIR="/home/epgylzqu/deploy"
@@ -283,36 +295,63 @@ jobs:
             - name: Setup SSH
               env:
                   SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_PASSPHRASE: ${{ secrets.SSH_PASSPHRASE }}
               run: |
                   set -euo pipefail
 
                   mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
 
-                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+                  chmod 600 ~/.ssh/id_ed25519
 
-                  chmod 600 ~/.ssh/id_rsa
+                  # Iniciar agente SSH.
+                  eval "$(ssh-agent -s)"
 
-                  ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+                  # Preparar lectura no interactiva de la passphrase.
+                  cat > ~/.ssh/askpass.sh <<'ASKPASS'
+                  #!/bin/sh
+                  printf '%s\n' "$SSH_PASSPHRASE"
+                  ASKPASS
+
+                  chmod 700 ~/.ssh/askpass.sh
+
+                  # Desbloquear y cargar la clave privada.
+                  SSH_ASKPASS="$HOME/.ssh/askpass.sh" \
+                  SSH_ASKPASS_REQUIRE=force \
+                  DISPLAY=:0 \
+                  ssh-add ~/.ssh/id_ed25519
+
+                  # Comprobar la huella de la clave cargada.
+                  ssh-add -l
+
+                  # Configurar el servidor SSH.
+                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+
+                  # Conservar el agente para los siguientes pasos.
+                  echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+                  echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
             - name: Copy build to production server
-              env:
-                  SSH_HOST: ${{ secrets.SSH_HOST }}
-                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
               run: |
                   set -euo pipefail
 
-                  scp app-production.tar.gz \
-                    "$SSH_USERNAME@$SSH_HOST:/home/epgylzqu/deploy/app-production.tar.gz"
+                  scp \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    app-production.tar.gz \
+                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/app-production.tar.gz
 
             - name: Deploy on production server
-              env:
-                  SSH_HOST: ${{ secrets.SSH_HOST }}
-                  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
               run: |
                   set -euo pipefail
 
-                  ssh "$SSH_USERNAME@$SSH_HOST" 'bash -s' <<'REMOTE'
+                  ssh \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
                   set -euo pipefail
 
                   DEPLOY_DIR="/home/epgylzqu/deploy"
