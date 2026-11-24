@@ -303,6 +303,28 @@ jobs:
                   echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
                   REMOTE
 
+            - name: Verify staging API
+              run: |
+                  set -euo pipefail
+
+                  echo "Checking staging API..."
+
+                  HTTP_CODE=$(curl \
+                    --silent \
+                    --show-error \
+                    --output /dev/null \
+                    --write-out "%{http_code}" \
+                    --max-time 30 \
+                    https://api-staging.elliot.cat/)
+
+                  echo "HTTP response: $HTTP_CODE"
+
+                  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 400 ]]; then
+                    echo "ERROR: Staging API health check failed"
+                    exit 1
+                  fi
+
+                  echo "STAGING API HTTP CHECK SUCCESSFUL"
     # ==================================================
     # 4. DEPLOY: PRODUCCIÓN
     # ==================================================
@@ -403,8 +425,31 @@ jobs:
 
                   cd "$APP_DIR"
 
-                  php bin/console cache:clear --env=prod
-                  php bin/console cache:warmup --env=prod
+                  php bin/console cache:clear --env=prod -vvv
+                  php bin/console cache:warmup --env=prod -vvv
 
                   echo "PRODUCTION DEPLOY COMPLETED SUCCESSFULLY"
                   REMOTE
+
+            - name: Verify production API
+              run: |
+                  set -euo pipefail
+
+                  echo "Checking production API..."
+
+                  HTTP_CODE=$(curl \
+                    --silent \
+                    --show-error \
+                    --output /dev/null \
+                    --write-out "%{http_code}" \
+                    --max-time 30 \
+                    https://api.elliot.cat/)
+
+                  echo "HTTP response: $HTTP_CODE"
+
+                  if [[ "$HTTP_CODE" -lt 200 || "$HTTP_CODE" -ge 400 ]]; then
+                    echo "ERROR: Production API health check failed"
+                    exit 1
+                  fi
+
+                  echo "PRODUCTION API HTTP CHECK SUCCESSFUL"
