@@ -281,12 +281,35 @@ jobs:
                     --exclude='/var/***' \
                     release-staging/ "$APP_DIR/"
 
-                  echo "STEP 5: Clearing Symfony cache"
-                  cd "$APP_DIR"
-                  php bin/console cache:clear --env=prod
+                  echo "STEP 5: Checking PHP version"
+                  php -v
 
-                  echo "STEP 6: Warming Symfony cache"
-                  php bin/console cache:warmup --env=prod
+                  echo "STEP 6: Clearing Symfony cache"
+
+                  if ! php -d display_errors=1 \
+                          -d error_reporting=-1 \
+                          bin/console cache:clear --env=prod -vvv \
+                          > "$DEPLOY_DIR/cache-clear-staging.log" 2>&1; then
+
+                      echo "ERROR: Symfony cache:clear failed"
+                      echo "----- ERROR LOG START -----"
+                      cat "$DEPLOY_DIR/cache-clear-staging.log"
+                      echo "----- ERROR LOG END -----"
+
+                      exit 1
+                  fi
+
+                  echo "STEP 7: Warming Symfony cache"
+
+                  if ! php -d display_errors=1 \
+                          -d error_reporting=-1 \
+                          bin/console cache:warmup --env=prod -vvv \
+                          > "$DEPLOY_DIR/cache-warmup-staging.log" 2>&1; then
+
+                      echo "ERROR: Symfony cache:warmup failed"
+                      cat "$DEPLOY_DIR/cache-warmup-staging.log"
+                      exit 1
+                  fi
 
                   echo "STAGING DEPLOY COMPLETED SUCCESSFULLY"
                   REMOTE
