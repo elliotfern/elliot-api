@@ -929,7 +929,7 @@ DROP TABLE IF EXISTS `db_geo_ciutats`;
 CREATE TABLE `db_geo_ciutats` (
   `id` binary(16) NOT NULL,
   `ciutat` varchar(155) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `descripcio` text DEFAULT NULL,
+  `descripcio` text NOT NULL,
   `pais_id` binary(16) NOT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,

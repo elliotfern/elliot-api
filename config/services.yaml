@@ -12,6 +12,8 @@ services:
 
     App\Presentation\:
         resource: "../src/Presentation/"
+        exclude:
+            - "../src/Presentation/Http/Dto/"
         tags: ["controller.service_arguments"]
 
     # Configuracions específiques
@@ -60,6 +62,9 @@ services:
 
     App\Domain\Correu\Repository\CorreuRepositoryInterface:
         alias: App\Infrastructure\Correu\Imap\ImapCorreuRepository
+
+    App\Domain\Ciutat\Repository\CiutatRepository:
+        alias: App\Infrastructure\Persistence\Ciutat\DbalCiutatRepository
 
     App\Domain\Correu\Repository\EsborranyRepositoryInterface:
         alias: App\Infrastructure\Correu\Imap\ImapEsborranyRepository

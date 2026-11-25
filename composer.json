@@ -93,7 +93,12 @@
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd"
         },
-        "analyse": "phpstan analyse",
+        "analyse": [
+            "@phpstan",
+            "@test"
+        ],
+        "phpstan": "phpstan analyse",
+        "test": "php bin/phpunit",
         "post-install-cmd": [
             "@auto-scripts"
         ],
