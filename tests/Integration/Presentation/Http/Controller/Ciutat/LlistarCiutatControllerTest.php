@@ -61,7 +61,7 @@ final class LlistarCiutatControllerTest extends WebTestCase
 
         self::assertTrue($response['success']);
         self::assertSame(
-            'Ciutats obtingudes correctament.',
+            'Obtenció de dades correctament.',
             $response['message']
         );
         self::assertIsArray($response['data']);

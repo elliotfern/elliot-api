@@ -11,6 +11,7 @@ use App\Domain\Usuari\ValueObject\Email;
 use App\Domain\Usuari\ValueObject\Password;
 use App\Domain\Usuari\ValueObject\UserId;
 use App\Domain\Usuari\ValueObject\UsuariImgId;
+use App\Infrastructure\Persistence\Database\Tables;
 use Doctrine\DBAL\Connection;
 
 final class DbalUsuariRepository implements UsuariRepository
@@ -21,7 +22,7 @@ final class DbalUsuariRepository implements UsuariRepository
 
     public function save(Usuari $usuari): void
     {
-        $this->connection->insert('db_usuaris', [
+        $this->connection->insert(Tables::USUARIS, [
             'id' => $usuari->id()->value(),
             'email' => $usuari->email()->value(),
             'password' => $usuari->password()->hash(),
@@ -39,13 +40,18 @@ final class DbalUsuariRepository implements UsuariRepository
 
     public function findById(UserId $id): ?Usuari
     {
-        $row = $this->connection->fetchAssociative(
+        $sql = sprintf(
             <<<'SQL'
                 SELECT *
-                FROM db_usuaris
+                FROM %s
                 WHERE id = :id
                   AND deletedAt IS NULL
                 SQL,
+            Tables::USUARIS
+        );
+
+        $row = $this->connection->fetchAssociative(
+            $sql,
             ['id' => $id->value()]
         );
 
@@ -54,13 +60,18 @@ final class DbalUsuariRepository implements UsuariRepository
 
     public function findByEmail(Email $email): ?Usuari
     {
-        $row = $this->connection->fetchAssociative(
+        $sql = sprintf(
             <<<'SQL'
                 SELECT *
-                FROM db_usuaris
+                FROM %s
                 WHERE email = :email
                   AND deletedAt IS NULL
                 SQL,
+            Tables::USUARIS
+        );
+
+        $row = $this->connection->fetchAssociative(
+            $sql,
             ['email' => $email->value()]
         );
 
@@ -70,7 +81,7 @@ final class DbalUsuariRepository implements UsuariRepository
     public function delete(UserId $id): void
     {
         $this->connection->update(
-            'db_usuaris',
+            Tables::USUARIS,
             [
                 'deletedAt' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
             ],
@@ -86,25 +97,25 @@ final class DbalUsuariRepository implements UsuariRepository
     private function map(array $row): Usuari
     {
         return new Usuari(
-            id: new UserId($row['id']),
-            email: new Email($row['email']),
-            password: Password::fromHash($row['password']),
-            nom: $row['nom'],
-            cognom: $row['cognom'],
-            role: UserRole::from($row['role']),
+            id: new UserId((string) $row['id']),
+            email: new Email((string) $row['email']),
+            password: Password::fromHash((string) $row['password']),
+            nom: (string) $row['nom'],
+            cognom: (string) $row['cognom'],
+            role: UserRole::from((string) $row['role']),
             isActive: (bool) $row['isActive'],
             usuariImgId: $row['usuari_img_id'] !== null
-                ? new UsuariImgId($row['usuari_img_id'])
+                ? new UsuariImgId((string) $row['usuari_img_id'])
                 : null,
-            dateCreated: new \DateTimeImmutable($row['dateCreated']),
+            dateCreated: new \DateTimeImmutable((string) $row['dateCreated']),
             lastLoginAt: $row['lastLoginAt'] !== null
-                ? new \DateTimeImmutable($row['lastLoginAt'])
+                ? new \DateTimeImmutable((string) $row['lastLoginAt'])
                 : null,
             updatedAt: $row['updatedAt'] !== null
-                ? new \DateTimeImmutable($row['updatedAt'])
+                ? new \DateTimeImmutable((string) $row['updatedAt'])
                 : null,
             deletedAt: $row['deletedAt'] !== null
-                ? new \DateTimeImmutable($row['deletedAt'])
+                ? new \DateTimeImmutable((string) $row['deletedAt'])
                 : null,
         );
     }

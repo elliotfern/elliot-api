@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence\Ciutat;
 
 use App\Domain\Ciutat\Entity\Ciutat;
+use App\Domain\Ciutat\ReadModel\CiutatAmbPais;
 use App\Domain\Ciutat\Repository\CiutatRepository;
 use App\Domain\Ciutat\ValueObject\CiutatId;
 use App\Domain\Pais\ValueObject\PaisId;
-use App\Domain\Ciutat\ReadModel\CiutatAmbPais;
+use App\Infrastructure\Persistence\Database\Tables;
 use Doctrine\DBAL\Connection;
 
 final class DbalCiutatRepository implements CiutatRepository
@@ -19,7 +20,7 @@ final class DbalCiutatRepository implements CiutatRepository
 
     public function create(Ciutat $ciutat): void
     {
-        $this->connection->insert('db_geo_ciutats', [
+        $this->connection->insert(Tables::CIUTATS, [
             'id' => $ciutat->id()->value(),
             'ciutat' => $ciutat->ciutat(),
             'descripcio' => $ciutat->descripcio(),
@@ -32,7 +33,7 @@ final class DbalCiutatRepository implements CiutatRepository
     public function update(Ciutat $ciutat): void
     {
         $this->connection->update(
-            'db_geo_ciutats',
+            Tables::CIUTATS,
             [
                 'ciutat' => $ciutat->ciutat(),
                 'descripcio' => $ciutat->descripcio(),
@@ -48,40 +49,82 @@ final class DbalCiutatRepository implements CiutatRepository
     public function delete(CiutatId $id): void
     {
         $this->connection->delete(
-            'db_geo_ciutats',
-            [
-                'id' => $id->value(),
-            ]
+            Tables::CIUTATS,
+            ['id' => $id->value()]
         );
     }
 
     public function findById(CiutatId $id): ?Ciutat
     {
-        $row = $this->connection->fetchAssociative(
+        $sql = sprintf(
             <<<'SQL'
-                SELECT id, ciutat, descripcio, pais_id, created_at, updated_at
-                FROM db_geo_ciutats
+                SELECT
+                    id,
+                    ciutat,
+                    descripcio,
+                    pais_id,
+                    created_at,
+                    updated_at
+                FROM %s
                 WHERE id = :id
                 SQL,
-            [
-                'id' => $id->value(),
-            ]
+            Tables::CIUTATS
+        );
+
+        $row = $this->connection->fetchAssociative(
+            $sql,
+            ['id' => $id->value()]
         );
 
         return $row !== false ? $this->map($row) : null;
     }
 
-    /**
-     * @return list<Ciutat>
-     */
     public function findAll(): array
     {
-        $rows = $this->connection->fetchAllAssociative(
+        $sql = sprintf(
             <<<'SQL'
-                SELECT id, ciutat, descripcio, pais_id, created_at, updated_at
-                FROM db_geo_ciutats
+                SELECT
+                    id,
+                    ciutat,
+                    descripcio,
+                    pais_id,
+                    created_at,
+                    updated_at
+                FROM %s
                 ORDER BY ciutat ASC
-                SQL
+                SQL,
+            Tables::CIUTATS
+        );
+
+        $rows = $this->connection->fetchAllAssociative($sql);
+
+        return array_map(
+            fn(array $row): Ciutat => $this->map($row),
+            $rows
+        );
+    }
+
+    public function findByPaisId(PaisId $paisId): array
+    {
+        $sql = sprintf(
+            <<<'SQL'
+                SELECT
+                    id,
+                    ciutat,
+                    descripcio,
+                    pais_id,
+                    created_at,
+                    updated_at
+                FROM %s
+                WHERE pais_id = :paisId
+                ORDER BY ciutat ASC
+                SQL,
+            Tables::CIUTATS
+        );
+
+        $rows = $this->connection->fetchAllAssociative(
+            $sql,
+            ['paisId' => $paisId->value()]
         );
 
         return array_map(
@@ -90,25 +133,33 @@ final class DbalCiutatRepository implements CiutatRepository
         );
     }
 
-    /**
-     * @return list<Ciutat>
-     */
-    public function findByPaisId(PaisId $paisId): array
+    public function findAllAmbPais(): array
     {
-        $rows = $this->connection->fetchAllAssociative(
+        $sql = sprintf(
             <<<'SQL'
-                SELECT id, ciutat, descripcio, pais_id, created_at, updated_at
-                FROM db_geo_ciutats
-                WHERE pais_id = :paisId
-                ORDER BY ciutat ASC
+                SELECT
+                    c.id,
+                    c.ciutat,
+                    c.descripcio,
+                    c.pais_id,
+                    c.created_at,
+                    c.updated_at,
+                    p.pais AS pais_nom
+                FROM %1$s c
+                INNER JOIN %2$s p ON p.id = c.pais_id
+                ORDER BY c.ciutat ASC
                 SQL,
-            [
-                'paisId' => $paisId->value(),
-            ]
+            Tables::CIUTATS,
+            Tables::PAISOS
         );
 
+        $rows = $this->connection->fetchAllAssociative($sql);
+
         return array_map(
-            fn(array $row): Ciutat => $this->map($row),
+            fn(array $row): CiutatAmbPais => new CiutatAmbPais(
+                ciutat: $this->map($row),
+                pais: (string) $row['pais_nom']
+            ),
             $rows
         );
     }
@@ -129,36 +180,6 @@ final class DbalCiutatRepository implements CiutatRepository
             updatedAt: new \DateTimeImmutable(
                 (string) $row['updated_at']
             ),
-        );
-    }
-
-    /**
-     * @return list<CiutatAmbPais>
-     */
-    public function findAllAmbPais(): array
-    {
-        $rows = $this->connection->fetchAllAssociative(
-            <<<'SQL'
-            SELECT
-                c.id,
-                c.ciutat,
-                c.descripcio,
-                c.pais_id,
-                c.created_at,
-                c.updated_at,
-                p.pais AS pais_nom
-            FROM db_geo_ciutats c
-            INNER JOIN db_geo_paisos p ON p.id = c.pais_id
-            ORDER BY c.ciutat ASC
-            SQL
-        );
-
-        return array_map(
-            fn(array $row): CiutatAmbPais => new CiutatAmbPais(
-                ciutat: $this->map($row),
-                pais: (string) $row['pais_nom'],
-            ),
-            $rows
         );
     }
 }

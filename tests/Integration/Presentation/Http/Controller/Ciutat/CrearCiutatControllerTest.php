@@ -116,7 +116,7 @@ final class CrearCiutatControllerTest extends WebTestCase
 
         self::assertTrue($response['success']);
         self::assertSame(
-            'Ciudad creada correctamente.',
+            'Registre creat correctament.',
             $response['message']
         );
 
@@ -242,7 +242,7 @@ final class CrearCiutatControllerTest extends WebTestCase
 
         $response = $this->respostaJson();
 
-        return $response['data']['pais']['id'];
+        return $response['data']['id'];
     }
 
     private function autenticar(string $role): void

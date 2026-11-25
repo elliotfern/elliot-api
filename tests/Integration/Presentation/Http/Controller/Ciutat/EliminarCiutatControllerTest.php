@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Presentation\Http\Controller\Ciutat;
+namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
@@ -99,7 +99,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         self::assertTrue($response['success']);
         self::assertSame(
-            'Ciutat eliminada correctament.',
+            'Registre eliminat amb èxit.',
             $response['message']
         );
         self::assertSame([], $response['errors']);
@@ -129,7 +129,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         self::assertFalse($response['success']);
         self::assertSame(
-            'Identificador de ciutat no vàlid.',
+            'Hi ha errors de validació en les dades.',
             $response['message']
         );
         self::assertNotEmpty($response['errors']);
@@ -153,10 +153,10 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         self::assertFalse($response['success']);
         self::assertSame(
-            'La ciudad indicada no existe.',
+            "No s'ha trobat el registre sol·licitat.",
             $response['message']
         );
-        self::assertNotEmpty($response['errors']);
+        self::assertSame([], $response['errors']);
         self::assertNull($response['data']);
     }
 
@@ -179,7 +179,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         $response = $this->respostaJson();
 
-        return $response['data']['pais']['id'];
+        return $response['data']['id'];
     }
 
     private function crearCiutat(string $paisId): string

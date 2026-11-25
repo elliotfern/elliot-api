@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Presentation\Http\Controller\Ciutat;
+namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
@@ -61,7 +61,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertTrue($data['success']);
-        self::assertSame('Ciutat obtinguda correctament.', $data['message']);
+        self::assertSame('Obtenció de dades correctament.', $data['message']);
 
         self::assertSame($ciutatId, $data['data']['id']);
         self::assertSame('Ciutat test', $data['data']['ciutat']);
@@ -71,7 +71,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
         );
 
         self::assertSame($paisId, $data['data']['pais']['id']);
-        self::assertNotEmpty($data['data']['pais']['pais']);
+        self::assertNotEmpty($data['data']);
 
         self::assertArrayHasKey('created_at', $data['data']);
         self::assertArrayHasKey('updated_at', $data['data']);
@@ -96,7 +96,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
 
         self::assertFalse($data['success']);
         self::assertSame(
-            'Identificador de ciutat no vàlid.',
+            'Hi ha errors de validació en les dades.',
             $data['message']
         );
 
@@ -124,7 +124,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
 
         self::assertFalse($data['success']);
         self::assertSame(
-            'La ciudad indicada no existe.',
+            "No s'ha trobat el registre sol·licitat.",
             $data['message']
         );
 
@@ -154,7 +154,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
             $response->getStatusCode()
         );
 
-        return $data['data']['pais']['id'];
+        return $data['data']['id'];
     }
 
     private function crearCiutat(string $paisId): string

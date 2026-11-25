@@ -121,7 +121,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         self::assertTrue($response['success']);
         self::assertSame(
-            'Ciutat actualitzada correctament.',
+            'Registre actualitzat correctament.',
             $response['message']
         );
 
@@ -194,7 +194,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
         $response = $this->respostaJson();
 
         self::assertSame(
-            'La ciudad indicada no existe.',
+            "No s'ha trobat el registre sol·licitat.",
             $response['message']
         );
     }
@@ -281,7 +281,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
         $response = $this->respostaJson();
 
         self::assertSame(
-            'El país indicado no existe.',
+            "No s'ha trobat el registre sol·licitat.",
             $response['message']
         );
     }
@@ -302,7 +302,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $response = $this->respostaJson();
 
-        return $response['data']['pais']['id'];
+        return $response['data']['id'];
     }
 
     private function crearCiutat(string $paisId): string

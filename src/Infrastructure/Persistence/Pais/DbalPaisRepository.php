@@ -7,6 +7,7 @@ namespace App\Infrastructure\Persistence\Pais;
 use App\Domain\Pais\Entity\Pais;
 use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
+use App\Infrastructure\Persistence\Database\Tables;
 use Doctrine\DBAL\Connection;
 
 final class DbalPaisRepository implements PaisRepository
@@ -17,7 +18,7 @@ final class DbalPaisRepository implements PaisRepository
 
     public function create(Pais $pais): void
     {
-        $this->connection->insert('db_geo_paisos', [
+        $this->connection->insert(Tables::PAISOS, [
             'id' => $pais->id()->value(),
             'pais' => $pais->pais(),
             'created_at' => $pais->createdAt()->format('Y-m-d H:i:s'),
@@ -28,7 +29,7 @@ final class DbalPaisRepository implements PaisRepository
     public function update(Pais $pais): void
     {
         $this->connection->update(
-            'db_geo_paisos',
+            Tables::PAISOS,
             [
                 'pais' => $pais->pais(),
                 'updated_at' => $pais->updatedAt()->format('Y-m-d H:i:s'),
@@ -42,7 +43,7 @@ final class DbalPaisRepository implements PaisRepository
     public function delete(PaisId $id): void
     {
         $this->connection->delete(
-            'db_geo_paisos',
+            Tables::PAISOS,
             [
                 'id' => $id->value(),
             ]
@@ -51,12 +52,21 @@ final class DbalPaisRepository implements PaisRepository
 
     public function findById(PaisId $id): ?Pais
     {
-        $row = $this->connection->fetchAssociative(
+        $sql = sprintf(
             <<<'SQL'
-                SELECT id, pais, created_at, updated_at
-                FROM db_geo_paisos
+                SELECT
+                    id,
+                    pais,
+                    created_at,
+                    updated_at
+                FROM %s
                 WHERE id = :id
                 SQL,
+            Tables::PAISOS
+        );
+
+        $row = $this->connection->fetchAssociative(
+            $sql,
             [
                 'id' => $id->value(),
             ]
@@ -70,13 +80,20 @@ final class DbalPaisRepository implements PaisRepository
      */
     public function findAll(): array
     {
-        $rows = $this->connection->fetchAllAssociative(
+        $sql = sprintf(
             <<<'SQL'
-                SELECT id, pais, created_at, updated_at
-                FROM db_geo_paisos
+                SELECT
+                    id,
+                    pais,
+                    created_at,
+                    updated_at
+                FROM %s
                 ORDER BY pais ASC
-                SQL
+                SQL,
+            Tables::PAISOS
         );
+
+        $rows = $this->connection->fetchAllAssociative($sql);
 
         return array_map(
             fn(array $row): Pais => $this->map($row),

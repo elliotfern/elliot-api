@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Application\Pais\UseCase;
+namespace Tests\Unit\Application\Pais\UseCase;
 
 use App\Application\Pais\UseCase\LlistarPaisUseCase;
 use App\Domain\Pais\Entity\Pais;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Infrastructure\Persistence\Ciutat;
+namespace Tests\Integration\Infrastructure\Persistence\Ciutat;
 
 use App\Domain\Ciutat\Entity\Ciutat;
 use App\Domain\Ciutat\ValueObject\CiutatId;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Application\Ciutat\UseCase;
+namespace Tests\Unit\Application\Ciutat\UseCase;
 
 use App\Application\Ciutat\UseCase\CrearCiutatUseCase;
 use App\Application\Shared\UuidGenerator;

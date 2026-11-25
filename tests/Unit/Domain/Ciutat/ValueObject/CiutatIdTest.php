@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Unit\Domain\Ciutat\ValueObject;
+namespace Tests\Unit\Domain\Ciutat\ValueObject;
 
 use App\Domain\Ciutat\ValueObject\CiutatId;
 use InvalidArgumentException;

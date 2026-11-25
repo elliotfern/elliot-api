@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Integration\Infrastructure\Persistence\Pais;
+namespace Tests\Integration\Infrastructure\Persistence\Pais;
 
 use App\Domain\Pais\Entity\Pais;
 use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
-use App\Tests\Integration\IntegrationTestCase;
+use Tests\Integration\IntegrationTestCase;
 use Ramsey\Uuid\Uuid;
 
 final class DbalPaisRepositoryTest extends IntegrationTestCase
