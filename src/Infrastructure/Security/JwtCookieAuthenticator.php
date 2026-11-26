@@ -23,7 +23,19 @@ final class JwtCookieAuthenticator extends AbstractAuthenticator
 
     public function supports(Request $request): bool
     {
-        if (!str_starts_with($request->getPathInfo(), '/api/')) {
+        $path = $request->getPathInfo();
+
+        if (!str_starts_with($path, '/api/')) {
+            return false;
+        }
+
+        if (
+            $request->isMethod('POST')
+            && in_array($path, [
+                '/api/usuaris/post/login',
+                '/api/usuaris/post/registre',
+            ], true)
+        ) {
             return false;
         }
 

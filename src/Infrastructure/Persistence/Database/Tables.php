@@ -11,7 +11,7 @@ final class Tables
     public const CIUTATS = 'db_geo_ciutats';
 
     // Usuaris
-    public const USUARIS = 'db_users';
+    public const USUARIS = 'db_usuaris';
 
     // Imatges
     public const IMATGES = 'db_img';

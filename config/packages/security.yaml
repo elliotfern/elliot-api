@@ -27,6 +27,10 @@ security:
         - { path: ^/api/ciutat$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/ciutat/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
 
+        # Autenticación y registro de usuarios.
+        - { path: ^/api/usuaris/post/login$, roles: PUBLIC_ACCESS, methods: [POST] }
+        - { path: ^/api/usuaris/post/registre$, roles: PUBLIC_ACCESS, methods: [POST] }
+
         # Endpoints exclusivos de administradores.
         - { path: ^/api/correu/, roles: ROLE_ADMIN }
         - { path: ^/api/pais$, roles: ROLE_ADMIN, methods: [POST] }
