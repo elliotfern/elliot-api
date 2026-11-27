@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Ciutat\Repository;
 
 use App\Domain\Ciutat\Entity\Ciutat;
+use App\Domain\Ciutat\ReadModel\CiutatAmbPais;
 use App\Domain\Ciutat\ValueObject\CiutatId;
 use App\Domain\Pais\ValueObject\PaisId;
-use App\Domain\Ciutat\ReadModel\CiutatAmbPais;
 
 interface CiutatRepository
 {

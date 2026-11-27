@@ -11,14 +11,14 @@ use App\Domain\Pais\ValueObject\PaisId;
 final class EliminarPaisUseCase
 {
     public function __construct(
-        private readonly PaisRepository $repository
+        private readonly PaisRepository $repository,
     ) {}
 
     public function execute(PaisId $id): void
     {
         $pais = $this->repository->findById($id);
 
-        if ($pais === null) {
+        if (null === $pais) {
             throw PaisNoTrobatException::ambId($id->toString());
         }
 

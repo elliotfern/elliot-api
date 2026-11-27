@@ -7,9 +7,9 @@ namespace App\Domain\Usuari\ValueObject;
 final readonly class Password
 {
     public function __construct(
-        private string $hash
+        private string $hash,
     ) {
-        if ($hash === '') {
+        if ('' === $hash) {
             throw new \InvalidArgumentException('Password hash cannot be empty');
         }
     }

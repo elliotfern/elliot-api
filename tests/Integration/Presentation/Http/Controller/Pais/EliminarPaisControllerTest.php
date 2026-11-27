@@ -17,7 +17,7 @@ final class EliminarPaisControllerTest extends PaisControllerTestBase
 
         $this->client->request(
             'DELETE',
-            '/api/pais/' . $id
+            '/api/pais/'.$id
         );
 
         self::assertResponseIsSuccessful();
@@ -35,7 +35,7 @@ final class EliminarPaisControllerTest extends PaisControllerTestBase
 
         $this->client->request(
             'DELETE',
-            '/api/pais/' . $id
+            '/api/pais/'.$id
         );
 
         self::assertResponseStatusCodeSame(

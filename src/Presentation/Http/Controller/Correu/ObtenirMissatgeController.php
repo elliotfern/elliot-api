@@ -6,8 +6,8 @@ namespace App\Presentation\Http\Controller\Correu;
 
 use App\Application\Correu\UseCase\ObtenirMissatgeUseCase;
 use App\Domain\Correu\Entity\Missatge;
-use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\AdjuntMissatge;
+use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +31,7 @@ final class ObtenirMissatgeController
         $uid = $request->query->getInt('uid');
         $uidValidity = $request->query->getInt('uidValidity');
 
-        if (!is_string($carpeta) || trim($carpeta) === '') {
+        if (!is_string($carpeta) || '' === trim($carpeta)) {
             return $this->error('La carpeta es obligatoria.', 400);
         }
 
@@ -63,21 +63,21 @@ final class ObtenirMissatgeController
                         'email' => $missatge->remitent->email,
                     ],
                     'destinataris' => array_map(
-                        static fn($adreca): array => [
+                        static fn ($adreca): array => [
                             'nom' => $adreca->nom,
                             'email' => $adreca->email,
                         ],
                         $missatge->destinataris
                     ),
                     'copia' => array_map(
-                        static fn($adreca): array => [
+                        static fn ($adreca): array => [
                             'nom' => $adreca->nom,
                             'email' => $adreca->email,
                         ],
                         $missatge->copia
                     ),
                     'copia_oculta' => array_map(
-                        static fn($adreca): array => [
+                        static fn ($adreca): array => [
                             'nom' => $adreca->nom,
                             'email' => $adreca->email,
                         ],
@@ -93,7 +93,7 @@ final class ObtenirMissatgeController
                     'destacat' => $missatge->destacat,
                     'te_adjunts' => $missatge->teAdjunts,
                     'adjunts' => array_map(
-                        static fn(AdjuntMissatge $adjunt): array => [
+                        static fn (AdjuntMissatge $adjunt): array => [
                             'identificador' => $adjunt->identificador,
                             'nom_fitxer' => $adjunt->nomFitxer,
                             'tipus_mime' => $adjunt->tipusMime,
@@ -103,7 +103,7 @@ final class ObtenirMissatgeController
                         $missatge->adjunts
                     ),
                     'recursos_inline' => array_map(
-                        static fn(AdjuntMissatge $recurs): array => [
+                        static fn (AdjuntMissatge $recurs): array => [
                             'identificador' => $recurs->identificador,
                             'nom_fitxer' => $recurs->nomFitxer,
                             'tipus_mime' => $recurs->tipusMime,

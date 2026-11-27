@@ -21,7 +21,7 @@ final class ObtenirCiutatUseCase
 
         $ciutat = $this->repository->findById($ciutatId);
 
-        if ($ciutat === null) {
+        if (null === $ciutat) {
             throw new NotFoundException('La ciudad indicada no existe.');
         }
 

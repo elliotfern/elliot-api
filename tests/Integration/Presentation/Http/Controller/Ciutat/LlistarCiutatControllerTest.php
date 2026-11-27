@@ -6,8 +6,8 @@ namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
 final class LlistarCiutatControllerTest extends WebTestCase
@@ -229,6 +229,7 @@ final class LlistarCiutatControllerTest extends WebTestCase
 
     /**
      * @param array<int, array<string, mixed>> $ciutats
+     *
      * @return array<string, mixed>|null
      */
     private function trobarCiutat(

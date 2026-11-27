@@ -7,10 +7,10 @@ namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class ObtenirCiutatControllerTest extends WebTestCase
 {
@@ -53,7 +53,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/api/ciutat/' . $ciutatId
+            '/api/ciutat/'.$ciutatId
         );
 
         $response = $this->client->getResponse();
@@ -111,7 +111,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/api/ciutat/' . $ciutatId
+            '/api/ciutat/'.$ciutatId
         );
 
         $response = $this->client->getResponse();
@@ -142,7 +142,7 @@ final class ObtenirCiutatControllerTest extends WebTestCase
             [],
             ['CONTENT_TYPE' => 'application/json'],
             json_encode([
-                'pais' => 'País test ' . bin2hex(random_bytes(4)),
+                'pais' => 'País test '.bin2hex(random_bytes(4)),
             ], JSON_THROW_ON_ERROR)
         );
 

@@ -15,7 +15,7 @@ final class ObtenirPaisControllerTest extends PaisControllerTestBase
 
         $this->client->getCookieJar()->clear();
 
-        $this->client->request('GET', '/api/pais/' . $id);
+        $this->client->request('GET', '/api/pais/'.$id);
 
         self::assertResponseIsSuccessful();
 
@@ -38,7 +38,7 @@ final class ObtenirPaisControllerTest extends PaisControllerTestBase
     {
         $id = Uuid::uuid7()->toString();
 
-        $this->client->request('GET', '/api/pais/' . $id);
+        $this->client->request('GET', '/api/pais/'.$id);
 
         self::assertResponseStatusCodeSame(
             Response::HTTP_NOT_FOUND

@@ -7,6 +7,7 @@ namespace App\Infrastructure\Correu\Smtp;
 use App\Domain\Correu\Entity\MissatgePerEnviar;
 use App\Domain\Correu\Enum\TipusCarpeta;
 use App\Domain\Correu\Service\EnviadorCorreuInterface;
+use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
 use App\Infrastructure\Correu\Imap\ImapMissatgeWriter;
 use App\Infrastructure\Correu\Signatura\GeneradorSignaturaCorreu;
 use DirectoryTree\ImapEngine\Enums\ImapFlag;
@@ -16,7 +17,6 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
-use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
 
 final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 {
@@ -65,9 +65,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         $missatgeEnviat = $this->transport->send($email);
 
         if (!$missatgeEnviat instanceof SentMessage) {
-            throw new \RuntimeException(
-                'El transporte SMTP no ha confirmado el envío del mensaje.'
-            );
+            throw new \RuntimeException('El transporte SMTP no ha confirmado el envío del mensaje.');
         }
 
         $this->guardarCopiaEnviats($missatgeEnviat);
@@ -103,7 +101,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         Email $email,
         MissatgePerEnviar $missatge,
     ): void {
-        if ($missatge->inReplyTo !== null) {
+        if (null !== $missatge->inReplyTo) {
             $email->getHeaders()->addIdHeader(
                 'In-Reply-To',
                 $this->normalitzarIdentificador($missatge->inReplyTo),
@@ -112,7 +110,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
 
         $referencies = $missatge->referencies;
 
-        if ($missatge->inReplyTo !== null) {
+        if (null !== $missatge->inReplyTo) {
             $referencies[] = $missatge->inReplyTo;
         }
 
@@ -124,7 +122,7 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             $referenciesNormalitzades[$identificador] = $identificador;
         }
 
-        if ($referenciesNormalitzades !== []) {
+        if ([] !== $referenciesNormalitzades) {
             $email->getHeaders()->addIdHeader(
                 'References',
                 array_values($referenciesNormalitzades),
@@ -148,9 +146,9 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
         $contingutCitatHtml = $missatge->contingutCitatHtml;
         $contingutCitatText = $missatge->contingutCitatText;
 
-        if ($contingutHtml !== null) {
+        if (null !== $contingutHtml) {
             $logoPath = $this->kernel->getProjectDir()
-                . '/assets/images/hispantic.png';
+                .'/assets/images/hispantic.png';
 
             $logoDisponible = is_file($logoPath);
 
@@ -166,8 +164,8 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
                 ->generarHtml($logoDisponible);
 
             if (
-                $contingutCitatHtml === null
-                && $contingutCitatText !== null
+                null === $contingutCitatHtml
+                && null !== $contingutCitatText
             ) {
                 $contingutCitatHtml = nl2br(
                     htmlspecialchars(
@@ -184,8 +182,8 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             ];
 
             if (
-                $contingutCitatHtml !== null
-                && trim($contingutCitatHtml) !== ''
+                null !== $contingutCitatHtml
+                && '' !== trim($contingutCitatHtml)
             ) {
                 $partsHtml[] = ltrim($contingutCitatHtml);
             }
@@ -193,26 +191,26 @@ final readonly class SmtpEnviadorCorreu implements EnviadorCorreuInterface
             $email->html(implode('<br><br>', $partsHtml));
         }
 
-        if ($contingutText === null && $contingutHtml !== null) {
+        if (null === $contingutText && null !== $contingutHtml) {
             $contingutText = strip_tags($contingutHtml);
         }
 
-        if ($contingutText !== null) {
+        if (null !== $contingutText) {
             $contingutText = rtrim($contingutText)
-                . $this->generadorSignatura->generarText();
+                .$this->generadorSignatura->generarText();
 
             if (
-                $contingutCitatText === null
-                && $contingutCitatHtml !== null
+                null === $contingutCitatText
+                && null !== $contingutCitatHtml
             ) {
                 $contingutCitatText = strip_tags($contingutCitatHtml);
             }
 
             if (
-                $contingutCitatText !== null
-                && trim($contingutCitatText) !== ''
+                null !== $contingutCitatText
+                && '' !== trim($contingutCitatText)
             ) {
-                $contingutText .= "\n\n" . ltrim($contingutCitatText);
+                $contingutText .= "\n\n".ltrim($contingutCitatText);
             }
 
             $email->text($contingutText);

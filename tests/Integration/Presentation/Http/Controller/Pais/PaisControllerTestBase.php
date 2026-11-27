@@ -7,10 +7,10 @@ namespace Tests\Integration\Presentation\Http\Controller\Pais;
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 abstract class PaisControllerTestBase extends WebTestCase
 {
@@ -54,7 +54,7 @@ abstract class PaisControllerTestBase extends WebTestCase
     {
         $this->autenticar('admin');
 
-        $nom = 'País test ' . bin2hex(random_bytes(4));
+        $nom = 'País test '.bin2hex(random_bytes(4));
 
         $this->client->jsonRequest(
             'POST',

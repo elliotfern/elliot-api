@@ -27,7 +27,7 @@ final class ActualitzarPaisController
 
     public function __invoke(
         string $id,
-        Request $request
+        Request $request,
     ): JsonResponse {
         $paisId = PaisId::fromString($id);
 

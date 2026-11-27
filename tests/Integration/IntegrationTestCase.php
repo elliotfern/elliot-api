@@ -23,7 +23,7 @@ abstract class IntegrationTestCase extends KernelTestCase
 
         $databaseName = $connection->fetchOne('SELECT DATABASE()');
 
-        if ($databaseName !== 'epgylzqu_elliot_cat_test') {
+        if ('epgylzqu_elliot_cat_test' !== $databaseName) {
             self::fail(sprintf(
                 'Los tests de integración solo pueden ejecutarse sobre epgylzqu_elliot_cat_test. Base de datos actual: %s',
                 (string) $databaseName

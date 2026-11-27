@@ -33,7 +33,7 @@ final class ObtenirAdjuntController
         $identificadorAdjunt = $request->query->get('part');
         $inline = $request->query->getBoolean('inline', false);
 
-        if (!is_string($carpeta) || trim($carpeta) === '') {
+        if (!is_string($carpeta) || '' === trim($carpeta)) {
             return $this->error('La carpeta es obligatoria.', 400);
         }
 
@@ -46,7 +46,7 @@ final class ObtenirAdjuntController
 
         if (
             !is_string($identificadorAdjunt)
-            || trim($identificadorAdjunt) === ''
+            || '' === trim($identificadorAdjunt)
         ) {
             return $this->error(
                 'El identificador del adjunto es obligatorio.',
@@ -64,7 +64,7 @@ final class ObtenirAdjuntController
                 $inline,
             );
 
-            if ($adjunt === null) {
+            if (null === $adjunt) {
                 return $this->error(
                     'No se ha encontrado el mensaje o el adjunto.',
                     404
@@ -91,7 +91,6 @@ final class ObtenirAdjuntController
                 $adjunt->nomFitxer,
             );
 
-
             $nomFitxer = str_replace(
                 ['/', '\\', "\r", "\n"],
                 '_',
@@ -104,7 +103,7 @@ final class ObtenirAdjuntController
                 $nomFitxer,
             );
 
-            if ($nomFallback === false || trim($nomFallback) === '') {
+            if (false === $nomFallback || '' === trim($nomFallback)) {
                 $nomFallback = 'adjunto';
             }
 
@@ -115,7 +114,6 @@ final class ObtenirAdjuntController
                 $nomFitxer,
                 $nomFallback,
             );
-
 
             $response = new Response($adjunt->contingut);
 

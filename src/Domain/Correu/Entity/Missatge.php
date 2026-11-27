@@ -11,10 +11,10 @@ use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 final readonly class Missatge
 {
     /**
-     * @param list<AdrecaCorreu> $destinataris
-     * @param list<AdrecaCorreu> $copia
-     * @param list<AdrecaCorreu> $copiaOculta
-     * @param list<string> $referencies
+     * @param list<AdrecaCorreu>   $destinataris
+     * @param list<AdrecaCorreu>   $copia
+     * @param list<AdrecaCorreu>   $copiaOculta
+     * @param list<string>         $referencies
      * @param list<AdjuntMissatge> $adjunts
      * @param list<AdjuntMissatge> $recursosInline
      */
@@ -38,10 +38,8 @@ final readonly class Missatge
         public array $adjunts = [],
         public array $recursosInline = [],
     ) {
-        if (trim($this->carpeta) === '') {
-            throw new \InvalidArgumentException(
-                'La carpeta del mensaje no puede estar vacía.'
-            );
+        if ('' === trim($this->carpeta)) {
+            throw new \InvalidArgumentException('La carpeta del mensaje no puede estar vacía.');
         }
     }
 }

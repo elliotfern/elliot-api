@@ -15,7 +15,7 @@ final class ApiResponseFactory
         string $message = '',
         mixed $data = null,
         array $meta = [],
-        int $httpCode = 200
+        int $httpCode = 200,
     ): JsonResponse {
         return new JsonResponse([
             'success' => true,
@@ -32,7 +32,7 @@ final class ApiResponseFactory
     public function error(
         string $message = '',
         array $errors = [],
-        int $httpCode = 400
+        int $httpCode = 400,
     ): JsonResponse {
         return new JsonResponse([
             'success' => false,

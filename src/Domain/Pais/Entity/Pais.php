@@ -51,10 +51,8 @@ final class Pais
     {
         $nomNormalitzat = trim($pais);
 
-        if ($nomNormalitzat === '') {
-            throw new \InvalidArgumentException(
-                'El nombre del país no puede estar vacío.'
-            );
+        if ('' === $nomNormalitzat) {
+            throw new \InvalidArgumentException('El nombre del país no puede estar vacío.');
         }
 
         return $nomNormalitzat;

@@ -30,7 +30,7 @@ final class LlistarMissatgesController
         $limit = $request->query->getInt('limit', 50);
         $offset = $request->query->getInt('offset', 0);
 
-        if (!is_string($carpeta) || trim($carpeta) === '') {
+        if (!is_string($carpeta) || '' === trim($carpeta)) {
             return $this->error('La carpeta es obligatoria.', 400);
         }
 
@@ -55,7 +55,7 @@ final class LlistarMissatgesController
                 ],
                 'data' => [
                     'missatges' => array_map(
-                        static fn(Missatge $missatge): array => [
+                        static fn (Missatge $missatge): array => [
                             'id' => $missatge->id->uid,
                             'uid_validity' => $missatge->id->uidValidity,
                             'carpeta' => $missatge->carpeta,
@@ -64,7 +64,7 @@ final class LlistarMissatgesController
                                 'email' => $missatge->remitent->email,
                             ],
                             'destinataris' => array_map(
-                                static fn($adreca): array => [
+                                static fn ($adreca): array => [
                                     'nom' => $adreca->nom,
                                     'email' => $adreca->email,
                                 ],

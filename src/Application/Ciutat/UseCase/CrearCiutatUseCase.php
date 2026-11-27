@@ -29,7 +29,7 @@ final class CrearCiutatUseCase
 
         $pais = $this->paisRepository->findById($idPais);
 
-        if ($pais === null) {
+        if (null === $pais) {
             throw new NotFoundException('El país indicado no existe.');
         }
 

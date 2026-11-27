@@ -33,27 +33,27 @@ final class LlistarEsborranysController
                 'meta' => [],
                 'data' => [
                     'esborranys' => array_map(
-                        static fn($esborrany): array => [
+                        static fn ($esborrany): array => [
                             'id' => [
                                 'uid' => $esborrany->id->uid,
                                 'uid_validity' => $esborrany->id->uidValidity,
                             ],
                             'destinataris' => array_map(
-                                static fn($adreca): array => [
+                                static fn ($adreca): array => [
                                     'nom' => $adreca->nom,
                                     'email' => $adreca->email,
                                 ],
                                 $esborrany->destinataris,
                             ),
                             'copia' => array_map(
-                                static fn($adreca): array => [
+                                static fn ($adreca): array => [
                                     'nom' => $adreca->nom,
                                     'email' => $adreca->email,
                                 ],
                                 $esborrany->copia,
                             ),
                             'copia_oculta' => array_map(
-                                static fn($adreca): array => [
+                                static fn ($adreca): array => [
                                     'nom' => $adreca->nom,
                                     'email' => $adreca->email,
                                 ],

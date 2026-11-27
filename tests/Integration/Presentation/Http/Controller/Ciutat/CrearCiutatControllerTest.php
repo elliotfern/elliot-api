@@ -7,11 +7,10 @@ namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
-use Symfony\Component\BrowserKit\AbstractBrowser;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class CrearCiutatControllerTest extends WebTestCase
 {
@@ -97,7 +96,7 @@ final class CrearCiutatControllerTest extends WebTestCase
 
         $this->autenticar('admin');
 
-        $nom = 'Ciutat test ' . bin2hex(random_bytes(4));
+        $nom = 'Ciutat test '.bin2hex(random_bytes(4));
         $descripcio = 'Descripció de la ciutat de prova';
 
         $this->client->jsonRequest(
@@ -230,7 +229,7 @@ final class CrearCiutatControllerTest extends WebTestCase
     {
         $this->autenticar('admin');
 
-        $nom = 'País test ' . bin2hex(random_bytes(4));
+        $nom = 'País test '.bin2hex(random_bytes(4));
 
         $this->client->jsonRequest(
             'POST',

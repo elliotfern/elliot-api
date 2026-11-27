@@ -33,7 +33,7 @@ final class MarcarMissatgeComLlegitController
             $uidValidity = $data['uidValidity'] ?? null;
             $llegit = $data['llegit'] ?? null;
 
-            if (!is_string($carpeta) || trim($carpeta) === '') {
+            if (!is_string($carpeta) || '' === trim($carpeta)) {
                 return $this->error('La carpeta es obligatoria.', 400);
             }
 

@@ -20,16 +20,14 @@ final readonly class EnviarEsborranyUseCase
     /**
      * Envía un borrador y devuelve si se ha eliminado correctamente.
      *
-     * @return bool True si el borrador se ha eliminado después del envío.
+     * @return bool true si el borrador se ha eliminado después del envío
      */
     public function execute(IdentificadorMissatge $id): bool
     {
         $esborrany = $this->obtenirEsborranyUseCase->execute($id);
 
-        if ($esborrany === null) {
-            throw new \RuntimeException(
-                'No se ha encontrado el borrador.'
-            );
+        if (null === $esborrany) {
+            throw new \RuntimeException('No se ha encontrado el borrador.');
         }
 
         $missatge = new MissatgePerEnviar(

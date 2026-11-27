@@ -15,7 +15,7 @@ use Doctrine\DBAL\Connection;
 final class DbalCiutatRepository implements CiutatRepository
 {
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
     ) {}
 
     public function create(Ciutat $ciutat): void
@@ -76,7 +76,7 @@ final class DbalCiutatRepository implements CiutatRepository
             ['id' => $id->value()]
         );
 
-        return $row !== false ? $this->map($row) : null;
+        return false !== $row ? $this->map($row) : null;
     }
 
     public function findAll(): array
@@ -99,7 +99,7 @@ final class DbalCiutatRepository implements CiutatRepository
         $rows = $this->connection->fetchAllAssociative($sql);
 
         return array_map(
-            fn(array $row): Ciutat => $this->map($row),
+            fn (array $row): Ciutat => $this->map($row),
             $rows
         );
     }
@@ -128,7 +128,7 @@ final class DbalCiutatRepository implements CiutatRepository
         );
 
         return array_map(
-            fn(array $row): Ciutat => $this->map($row),
+            fn (array $row): Ciutat => $this->map($row),
             $rows
         );
     }
@@ -156,7 +156,7 @@ final class DbalCiutatRepository implements CiutatRepository
         $rows = $this->connection->fetchAllAssociative($sql);
 
         return array_map(
-            fn(array $row): CiutatAmbPais => new CiutatAmbPais(
+            fn (array $row): CiutatAmbPais => new CiutatAmbPais(
                 ciutat: $this->map($row),
                 pais: (string) $row['pais_nom']
             ),

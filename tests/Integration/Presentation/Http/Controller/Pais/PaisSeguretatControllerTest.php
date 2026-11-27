@@ -104,7 +104,7 @@ final class PaisSeguretatControllerTest extends PaisControllerTestBase
 
         $this->client->request(
             'PATCH',
-            '/api/pais/' . $id
+            '/api/pais/'.$id
         );
 
         self::assertResponseStatusCodeSame(

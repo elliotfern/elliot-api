@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Controller\Correu;
 
 use App\Application\Correu\UseCase\EliminarMissatgeUseCase;
+use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
 
 #[Route(
     '/api/correu/missatge',
@@ -31,7 +31,7 @@ final class EliminarMissatgeController
         $uidValidity = $request->query->getInt('uidValidity');
 
         if (
-            $carpeta === ''
+            '' === $carpeta
             || $uid <= 0
             || $uidValidity <= 0
         ) {

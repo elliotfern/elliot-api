@@ -11,11 +11,9 @@ final readonly class AdrecaCorreu
         public ?string $nom = null,
     ) {
         if (
-            filter_var($this->email, FILTER_VALIDATE_EMAIL) === false
+            false === filter_var($this->email, FILTER_VALIDATE_EMAIL)
         ) {
-            throw new \InvalidArgumentException(
-                'La dirección de correo electrónico no es válida.'
-            );
+            throw new \InvalidArgumentException('La dirección de correo electrónico no es válida.');
         }
     }
 

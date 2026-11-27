@@ -34,18 +34,18 @@ final readonly class ImapCarpetaResolver
     ): TipusCarpeta {
         $tipus = $this->determinarPerAtributs($flags);
 
-        if ($tipus !== null) {
+        if (null !== $tipus) {
             return $tipus;
         }
 
         foreach ($this->rutesConfigurades as $tipusConfigurat => $rutaConfigurada) {
             if (
-                $rutaConfigurada !== ''
-                && strcasecmp($ruta, $rutaConfigurada) === 0
+                '' !== $rutaConfigurada
+                && 0 === strcasecmp($ruta, $rutaConfigurada)
             ) {
                 $tipus = $this->convertirTipus($tipusConfigurat);
 
-                if ($tipus !== null) {
+                if (null !== $tipus) {
                     return $tipus;
                 }
             }
@@ -57,7 +57,7 @@ final readonly class ImapCarpetaResolver
     /**
      * Recupera una carpeta IMAP a partir del seu tipus funcional.
      *
-     * @throws \RuntimeException Si no es troba la carpeta.
+     * @throws \RuntimeException si no es troba la carpeta
      */
     public function obtenirCarpeta(
         MailboxInterface $mailbox,
@@ -79,13 +79,13 @@ final readonly class ImapCarpetaResolver
         // Segona prioritat: ruta configurada.
         $rutaConfigurada = $this->rutesConfigurades[$tipusDesitjat->value] ?? null;
 
-        if ($rutaConfigurada !== '') {
+        if ('' !== $rutaConfigurada) {
             foreach ($carpetes as $carpeta) {
                 if (
-                    strcasecmp(
+                    0 === strcasecmp(
                         $carpeta->path(),
                         $rutaConfigurada,
-                    ) === 0
+                    )
                 ) {
                     return $carpeta;
                 }
@@ -103,12 +103,7 @@ final readonly class ImapCarpetaResolver
             }
         }
 
-        throw new \RuntimeException(
-            sprintf(
-                'No se ha encontrado la carpeta IMAP del tipo "%s".',
-                $tipusDesitjat->value,
-            )
-        );
+        throw new \RuntimeException(sprintf('No se ha encontrado la carpeta IMAP del tipo "%s".', $tipusDesitjat->value));
     }
 
     /**
@@ -128,7 +123,7 @@ final readonly class ImapCarpetaResolver
                 default => null,
             };
 
-            if ($tipus !== null) {
+            if (null !== $tipus) {
                 return $tipus;
             }
         }

@@ -39,22 +39,18 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
             );
 
             if ($uidValidityAnterior <= 0) {
-                throw new \RuntimeException(
-                    'No se ha podido obtener el UIDVALIDITY de borradores.'
-                );
+                throw new \RuntimeException('No se ha podido obtener el UIDVALIDITY de borradores.');
             }
 
             if (
-                $esborrany->id !== null
+                null !== $esborrany->id
                 && $esborrany->id->uidValidity !== $uidValidityAnterior
             ) {
-                throw new \RuntimeException(
-                    'El identificador del borrador ha caducado.'
-                );
+                throw new \RuntimeException('El identificador del borrador ha caducado.');
             }
 
-            $adreces = static fn(array $destinataris): array => array_map(
-                static fn(AdrecaCorreu $adreca): Address => new Address(
+            $adreces = static fn (array $destinataris): array => array_map(
+                static fn (AdrecaCorreu $adreca): Address => new Address(
                     $adreca->email,
                     $adreca->nom ?? '',
                 ),
@@ -67,8 +63,8 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
             // Symfony necesita al menos una parte MIME para generar el mensaje.
             // Permitimos guardar borradores sin asunto ni contenido.
             if (
-                ($contingutText === null || trim($contingutText) === '')
-                && ($contingutHtml === null || trim($contingutHtml) === '')
+                (null === $contingutText || '' === trim($contingutText))
+                && (null === $contingutHtml || '' === trim($contingutHtml))
             ) {
                 $contingutHtml = '<p></p>';
             }
@@ -88,7 +84,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 ['\Draft'],
             );
 
-            if ($esborrany->id !== null) {
+            if (null !== $esborrany->id) {
                 $anterior = $folder->messages()
                     ->withFlags()
                     ->find($esborrany->id->uid);
@@ -175,7 +171,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 ->withBody()
                 ->find($id->uid);
 
-            return $missatge !== null
+            return null !== $missatge
                 ? $this->convertirEsborrany($missatge, $uidValidity)
                 : null;
         } finally {
@@ -200,9 +196,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
             );
 
             if ($uidValidity !== $id->uidValidity) {
-                throw new \RuntimeException(
-                    'El identificador del borrador ha caducado.'
-                );
+                throw new \RuntimeException('El identificador del borrador ha caducado.');
             }
 
             $missatge = $folder->messages()
@@ -210,9 +204,7 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
                 ->find($id->uid);
 
             if (!$missatge instanceof Message) {
-                throw new \RuntimeException(
-                    'No se ha encontrado el borrador.'
-                );
+                throw new \RuntimeException('No se ha encontrado el borrador.');
             }
 
             $missatge->delete(expunge: true);
@@ -225,10 +217,10 @@ final readonly class ImapEsborranyRepository implements EsborranyRepositoryInter
         MessageInterface $missatge,
         int $uidValidity,
     ): Esborrany {
-        $convertirAdreces = static fn(array $adreces): array => array_map(
-            static fn($adreca): AdrecaCorreu => new AdrecaCorreu(
+        $convertirAdreces = static fn (array $adreces): array => array_map(
+            static fn ($adreca): AdrecaCorreu => new AdrecaCorreu(
                 $adreca->email(),
-                $adreca->name() !== '' ? $adreca->name() : null,
+                '' !== $adreca->name() ? $adreca->name() : null,
             ),
             $adreces,
         );

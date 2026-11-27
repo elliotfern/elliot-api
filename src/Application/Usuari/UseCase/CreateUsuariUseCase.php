@@ -26,38 +26,30 @@ final class CreateUsuariUseCase
         string $password,
         string $nom,
         string $cognom,
-        bool $acceptaPrivacitat
+        bool $acceptaPrivacitat,
     ): Usuari {
         $nom = trim($nom);
         $cognom = trim($cognom);
 
-        if ($nom === '') {
-            throw new \InvalidArgumentException(
-                'El nom és obligatori.'
-            );
+        if ('' === $nom) {
+            throw new \InvalidArgumentException('El nom és obligatori.');
         }
 
-        if ($cognom === '') {
-            throw new \InvalidArgumentException(
-                'Els cognoms són obligatoris.'
-            );
+        if ('' === $cognom) {
+            throw new \InvalidArgumentException('Els cognoms són obligatoris.');
         }
 
         if (strlen($password) < 12) {
-            throw new \InvalidArgumentException(
-                'La contrasenya ha de tenir almenys 12 caràcters.'
-            );
+            throw new \InvalidArgumentException('La contrasenya ha de tenir almenys 12 caràcters.');
         }
 
         if (!$acceptaPrivacitat) {
-            throw new \InvalidArgumentException(
-                'Cal acceptar la política de privacitat.'
-            );
+            throw new \InvalidArgumentException('Cal acceptar la política de privacitat.');
         }
 
         $emailValue = new Email($email);
 
-        if ($this->repository->findByEmail($emailValue) !== null) {
+        if (null !== $this->repository->findByEmail($emailValue)) {
             throw new \InvalidArgumentException('email_duplicat');
         }
 

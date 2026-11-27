@@ -17,7 +17,7 @@ final class Uuid
 
         $binary = hex2bin(str_replace('-', '', $uuid));
 
-        if ($binary === false) {
+        if (false === $binary) {
             throw new \InvalidArgumentException('Invalid UUID');
         }
 
@@ -26,7 +26,7 @@ final class Uuid
 
     public static function toString(string $binary): string
     {
-        if (strlen($binary) !== 16) {
+        if (16 !== strlen($binary)) {
             throw new \InvalidArgumentException('Invalid binary UUID');
         }
 

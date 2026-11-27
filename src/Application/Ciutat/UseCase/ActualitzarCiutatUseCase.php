@@ -28,7 +28,7 @@ final class ActualitzarCiutatUseCase
 
         $ciutat = $this->ciutatRepository->findById($ciutatId);
 
-        if ($ciutat === null) {
+        if (null === $ciutat) {
             throw new NotFoundException('La ciudad indicada no existe.');
         }
 
@@ -36,7 +36,7 @@ final class ActualitzarCiutatUseCase
 
         $pais = $this->paisRepository->findById($idPais);
 
-        if ($pais === null) {
+        if (null === $pais) {
             throw new NotFoundException('El país indicado no existe.');
         }
 

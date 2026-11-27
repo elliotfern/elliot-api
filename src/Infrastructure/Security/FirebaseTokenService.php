@@ -13,12 +13,10 @@ final class FirebaseTokenService implements TokenService
     private const ALGORITHM = 'HS256';
 
     public function __construct(
-        private readonly string $secret
+        private readonly string $secret,
     ) {
-        if ($this->secret === '') {
-            throw new \InvalidArgumentException(
-                'El secret JWT no pot estar buit.'
-            );
+        if ('' === $this->secret) {
+            throw new \InvalidArgumentException('El secret JWT no pot estar buit.');
         }
     }
 

@@ -24,10 +24,8 @@ final readonly class ImapMissatgeWriter
         string $missatgeMime,
         array $flags = [],
     ): void {
-        if ($missatgeMime === '') {
-            throw new \InvalidArgumentException(
-                'El mensaje MIME no puede estar vacío.'
-            );
+        if ('' === $missatgeMime) {
+            throw new \InvalidArgumentException('El mensaje MIME no puede estar vacío.');
         }
 
         $mailbox = $this->mailboxFactory->create();

@@ -19,7 +19,7 @@ final class NativePasswordHasher implements PasswordHasher
 
     public function verify(
         string $plainPassword,
-        string $hashedPassword
+        string $hashedPassword,
     ): bool {
         return password_verify($plainPassword, $hashedPassword);
     }

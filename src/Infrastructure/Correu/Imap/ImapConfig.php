@@ -14,21 +14,17 @@ final readonly class ImapConfig
         public string $encryption = 'ssl',
     ) {
         if (
-            $this->host === ''
-            || $this->username === ''
-            || $this->password === ''
+            '' === $this->host
+            || '' === $this->username
+            || '' === $this->password
             || $this->port < 1
             || $this->port > 65535
         ) {
-            throw new \InvalidArgumentException(
-                'La configuración IMAP no es válida.'
-            );
+            throw new \InvalidArgumentException('La configuración IMAP no es válida.');
         }
 
         if (!in_array($this->encryption, ['ssl', 'tls'], true)) {
-            throw new \InvalidArgumentException(
-                'El cifrado IMAP debe ser ssl o tls.'
-            );
+            throw new \InvalidArgumentException('El cifrado IMAP debe ser ssl o tls.');
         }
     }
 }

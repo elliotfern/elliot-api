@@ -32,14 +32,14 @@ final class LoginUsuariController
 
         if (
             !is_string($email)
-            || $email === ''
+            || '' === $email
             || !is_string($password)
-            || $password === ''
+            || '' === $password
         ) {
             return $this->error('Email and password are required', 400);
         }
 
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return $this->error('Invalid email format', 400);
         }
 
@@ -60,11 +60,9 @@ final class LoginUsuariController
             $host = $request->getHost();
 
             $cookieDomain = match (true) {
-                $host === 'elliot.local' || str_ends_with($host, '.elliot.local')
-                => '.elliot.local',
+                'elliot.local' === $host || str_ends_with($host, '.elliot.local') => '.elliot.local',
 
-                $host === 'elliot.cat' || str_ends_with($host, '.elliot.cat')
-                => '.elliot.cat',
+                'elliot.cat' === $host || str_ends_with($host, '.elliot.cat') => '.elliot.cat',
 
                 default => null,
             };
@@ -77,7 +75,7 @@ final class LoginUsuariController
                 ->withSecure($request->isSecure())
                 ->withSameSite(Cookie::SAMESITE_LAX);
 
-            if ($cookieDomain !== null) {
+            if (null !== $cookieDomain) {
                 $cookie = $cookie->withDomain($cookieDomain);
             }
 

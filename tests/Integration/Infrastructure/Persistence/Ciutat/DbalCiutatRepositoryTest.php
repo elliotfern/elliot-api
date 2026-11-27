@@ -168,7 +168,7 @@ final class DbalCiutatRepositoryTest extends KernelTestCase
         $resultats = $this->repository->findAll();
 
         $ids = array_map(
-            static fn(Ciutat $ciutat): string => $ciutat->id()->toString(),
+            static fn (Ciutat $ciutat): string => $ciutat->id()->toString(),
             $resultats
         );
 
@@ -207,7 +207,7 @@ final class DbalCiutatRepositoryTest extends KernelTestCase
         $resultats = $this->repository->findByPaisId($paisId);
 
         $ids = array_map(
-            static fn(Ciutat $ciutat): string => $ciutat->id()->toString(),
+            static fn (Ciutat $ciutat): string => $ciutat->id()->toString(),
             $resultats
         );
 

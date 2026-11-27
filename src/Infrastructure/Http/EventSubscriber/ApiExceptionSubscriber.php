@@ -12,9 +12,9 @@ use App\Infrastructure\Http\Response\ApiResponseFactory;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
-use Symfony\Component\HttpKernel\KernelEvents;
-
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 
@@ -32,14 +32,13 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         ];
     }
 
-
     public function onKernelException(ExceptionEvent $event): void
     {
         $request = $event->getRequest();
         $path = $request->getPathInfo();
 
         // Aquest subscriber només tracta les peticions de l'API.
-        if ($path !== '/api' && !str_starts_with($path, '/api/')) {
+        if ('/api' !== $path && !str_starts_with($path, '/api/')) {
             return;
         }
 

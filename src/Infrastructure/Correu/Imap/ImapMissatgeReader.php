@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\Infrastructure\Correu\Imap;
 
 use App\Domain\Correu\Entity\Missatge;
+use App\Domain\Correu\ValueObject\AdjuntMissatge;
 use App\Domain\Correu\ValueObject\AdrecaCorreu;
+use App\Domain\Correu\ValueObject\ContingutAdjunt;
 use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\Paginacio;
 use App\Domain\Correu\ValueObject\ResultatLlistarMissatges;
-use App\Domain\Correu\ValueObject\ContingutAdjunt;
-use App\Domain\Correu\ValueObject\AdjuntMissatge;
 
 use DirectoryTree\ImapEngine\Address;
+use DirectoryTree\ImapEngine\BodyStructurePart;
+use DirectoryTree\ImapEngine\Enums\ImapSortKey;
 use DirectoryTree\ImapEngine\FolderInterface;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use DirectoryTree\ImapEngine\MessageInterface;
-use DirectoryTree\ImapEngine\Enums\ImapSortKey;
-use DirectoryTree\ImapEngine\BodyStructurePart;
 use DirectoryTree\ImapEngine\Support\BodyPartDecoder;
 
 final readonly class ImapMissatgeReader
@@ -28,11 +28,6 @@ final readonly class ImapMissatgeReader
 
     /**
      * @return list<Missatge>
-     */
-
-
-    /**
-     * @return ResultatLlistarMissatges
      */
     public function llistar(
         string $carpeta,
@@ -49,9 +44,7 @@ final readonly class ImapMissatgeReader
             $uidValidity = (int) ($status['UIDVALIDITY'] ?? 0);
 
             if ($uidValidity <= 0) {
-                throw new \RuntimeException(
-                    'No se ha podido obtener UIDVALIDITY de la carpeta.'
-                );
+                throw new \RuntimeException('No se ha podido obtener UIDVALIDITY de la carpeta.');
             }
 
             $quantitat = $paginacio->offset + $paginacio->limit + 1;
@@ -78,8 +71,7 @@ final readonly class ImapMissatgeReader
 
             usort(
                 $resultat,
-                static fn(Missatge $a, Missatge $b): int =>
-                $b->data <=> $a->data,
+                static fn (Missatge $a, Missatge $b): int => $b->data <=> $a->data,
             );
 
             $missatgesPagina = array_slice(
@@ -100,7 +92,6 @@ final readonly class ImapMissatgeReader
             $mailbox->disconnect();
         }
     }
-
 
     public function obtenir(
         string $carpeta,
@@ -128,7 +119,7 @@ final readonly class ImapMissatgeReader
                 ->withBody()
                 ->find($id->uid);
 
-            if ($missatge === null) {
+            if (null === $missatge) {
                 return null;
             }
 
@@ -142,7 +133,6 @@ final readonly class ImapMissatgeReader
             $mailbox->disconnect();
         }
     }
-
 
     public function obtenirAdjunt(
         string $carpeta,
@@ -169,13 +159,13 @@ final readonly class ImapMissatgeReader
                 ->withBodyStructure()
                 ->find($id->uid);
 
-            if ($missatge === null) {
+            if (null === $missatge) {
                 return null;
             }
 
             $estructura = $missatge->bodyStructure();
 
-            if ($estructura === null) {
+            if (null === $estructura) {
                 return null;
             }
 
@@ -202,7 +192,7 @@ final readonly class ImapMissatgeReader
                 break;
             }
 
-            if ($partSeleccionada === null) {
+            if (null === $partSeleccionada) {
                 return null;
             }
 
@@ -211,7 +201,7 @@ final readonly class ImapMissatgeReader
                 peek: true,
             );
 
-            if ($contingutBrut === null) {
+            if (null === $contingutBrut) {
                 return null;
             }
 
@@ -224,7 +214,7 @@ final readonly class ImapMissatgeReader
 
             return new ContingutAdjunt(
                 contingut: $contingut,
-                nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
+                nomFitxer: null !== $nomFitxer && '' !== trim($nomFitxer)
                     ? $nomFitxer
                     : ($inline ? 'imagen-inline' : 'adjunto'),
                 tipusMime: $partSeleccionada->contentType(),
@@ -233,7 +223,6 @@ final readonly class ImapMissatgeReader
             $mailbox->disconnect();
         }
     }
-
 
     private function obtenirCarpeta(
         MailboxInterface $mailbox,
@@ -245,11 +234,8 @@ final readonly class ImapMissatgeReader
             }
         }
 
-        throw new \RuntimeException(
-            sprintf('No se ha encontrado la carpeta IMAP: %s', $ruta)
-        );
+        throw new \RuntimeException(sprintf('No se ha encontrado la carpeta IMAP: %s', $ruta));
     }
-
 
     private function convertirMissatge(
         MessageInterface $missatge,
@@ -260,13 +246,8 @@ final readonly class ImapMissatgeReader
         $remitent = $missatge->from();
         $data = $missatge->date();
 
-        if ($remitent === null || $data === null) {
-            throw new \UnexpectedValueException(
-                sprintf(
-                    'El mensaje UID %d no contiene remitente o fecha.',
-                    $missatge->uid(),
-                )
-            );
+        if (null === $remitent || null === $data) {
+            throw new \UnexpectedValueException(sprintf('El mensaje UID %d no contiene remitente o fecha.', $missatge->uid()));
         }
 
         $adjunts = $this->convertirAdjunts($missatge);
@@ -298,18 +279,17 @@ final readonly class ImapMissatgeReader
             messageId: $missatge->messageId(),
             inReplyTo: $missatge->inReplyTo()[0] ?? null,
             referencies: $this->convertirReferencies($missatge),
-            teAdjunts: $adjunts !== [],
+            teAdjunts: [] !== $adjunts,
             adjunts: $adjunts,
             recursosInline: $recursosInline,
         );
     }
 
-
     private function convertirAdreca(Address $adreca): AdrecaCorreu
     {
         return new AdrecaCorreu(
             email: $adreca->email(),
-            nom: $adreca->name() !== '' ? $adreca->name() : null,
+            nom: '' !== $adreca->name() ? $adreca->name() : null,
         );
     }
 
@@ -321,7 +301,7 @@ final readonly class ImapMissatgeReader
     ): array {
         $header = $missatge->header('References');
 
-        if ($header === null) {
+        if (null === $header) {
             return [];
         }
 
@@ -336,6 +316,7 @@ final readonly class ImapMissatgeReader
 
     /**
      * @param Address[] $adreces
+     *
      * @return list<AdrecaCorreu>
      */
     private function convertirAdreces(array $adreces): array
@@ -345,13 +326,13 @@ final readonly class ImapMissatgeReader
         foreach ($adreces as $adreca) {
             $email = trim($adreca->email());
 
-            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            if (false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 continue;
             }
 
             $resultat[] = new AdrecaCorreu(
                 email: $email,
-                nom: $adreca->name() !== '' ? $adreca->name() : null,
+                nom: '' !== $adreca->name() ? $adreca->name() : null,
             );
         }
 
@@ -366,7 +347,7 @@ final readonly class ImapMissatgeReader
     ): array {
         $estructura = $missatge->bodyStructure();
 
-        if ($estructura === null) {
+        if (null === $estructura) {
             return [];
         }
 
@@ -381,7 +362,7 @@ final readonly class ImapMissatgeReader
 
             $adjunts[] = new AdjuntMissatge(
                 identificador: $part->partNumber(),
-                nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
+                nomFitxer: null !== $nomFitxer && '' !== trim($nomFitxer)
                     ? $nomFitxer
                     : 'adjunto',
                 tipusMime: $part->contentType(),
@@ -393,7 +374,6 @@ final readonly class ImapMissatgeReader
         return $adjunts;
     }
 
-
     /**
      * Obtiene las imágenes incrustadas mediante Content-ID.
      *
@@ -404,7 +384,7 @@ final readonly class ImapMissatgeReader
     ): array {
         $estructura = $missatge->bodyStructure();
 
-        if ($estructura === null) {
+        if (null === $estructura) {
             return [];
         }
 
@@ -419,7 +399,7 @@ final readonly class ImapMissatgeReader
 
             $recursos[] = new AdjuntMissatge(
                 identificador: $part->partNumber(),
-                nomFitxer: $nomFitxer !== null && trim($nomFitxer) !== ''
+                nomFitxer: null !== $nomFitxer && '' !== trim($nomFitxer)
                     ? $nomFitxer
                     : 'imagen-inline',
                 tipusMime: $part->contentType(),
@@ -442,6 +422,6 @@ final readonly class ImapMissatgeReader
         return str_starts_with(
             strtolower(trim($part->contentType())),
             'image/',
-        ) && $contentId !== null && trim($contentId) !== '';
+        ) && null !== $contentId && '' !== trim($contentId);
     }
 }

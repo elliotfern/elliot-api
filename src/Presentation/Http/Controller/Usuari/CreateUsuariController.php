@@ -29,9 +29,9 @@ final class CreateUsuariController
         $acceptaPrivacitat = $data['acceptaPrivacitat'] ?? null;
 
         if (
-            $acceptaPrivacitat !== true
-            && $acceptaPrivacitat !== 1
-            && $acceptaPrivacitat !== '1'
+            true !== $acceptaPrivacitat
+            && 1 !== $acceptaPrivacitat
+            && '1' !== $acceptaPrivacitat
         ) {
             return $this->error(
                 'Cal acceptar la política de privacitat.',
@@ -64,13 +64,13 @@ final class CreateUsuariController
                 ],
             ], 201);
         } catch (\InvalidArgumentException $exception) {
-            $message = $exception->getMessage() === 'email_duplicat'
+            $message = 'email_duplicat' === $exception->getMessage()
                 ? 'Aquest correu electrònic ja està registrat.'
                 : $exception->getMessage();
 
             $errors = [];
 
-            if ($exception->getMessage() === 'email_duplicat') {
+            if ('email_duplicat' === $exception->getMessage()) {
                 $errors['email'] = [
                     'label' => 'Correu electrònic',
                     'messages' => [$message],

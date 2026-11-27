@@ -47,13 +47,11 @@ final class MoureMissatgeController
 
             if (
                 !is_string($carpetaOrigen)
-                || trim($carpetaOrigen) === ''
+                || '' === trim($carpetaOrigen)
                 || !is_string($carpetaDesti)
-                || trim($carpetaDesti) === ''
+                || '' === trim($carpetaDesti)
             ) {
-                throw new \InvalidArgumentException(
-                    'Las carpetas de origen y destino son obligatorias.'
-                );
+                throw new \InvalidArgumentException('Las carpetas de origen y destino son obligatorias.');
             }
 
             if (
@@ -62,15 +60,11 @@ final class MoureMissatgeController
                 || !is_int($uidValidity)
                 || $uidValidity <= 0
             ) {
-                throw new \InvalidArgumentException(
-                    'El identificador del mensaje no es válido.'
-                );
+                throw new \InvalidArgumentException('El identificador del mensaje no es válido.');
             }
 
             if ($carpetaOrigen === $carpetaDesti) {
-                throw new \InvalidArgumentException(
-                    'La carpeta de origen y destino no pueden ser la misma.'
-                );
+                throw new \InvalidArgumentException('La carpeta de origen y destino no pueden ser la misma.');
             }
 
             $identificador = new IdentificadorMissatge(

@@ -12,7 +12,7 @@ final class GeneradorSignaturaCorreu
     {
         $logoHtml = $incloureLogo
             ? '<img
-                src="cid:' . self::CID_LOGO . '"
+                src="cid:'.self::CID_LOGO.'"
                 alt="Hispantic"
                 width="150"
                 style="display: block; width: 150px; height: auto; border: 0;"
@@ -28,7 +28,7 @@ final class GeneradorSignaturaCorreu
             >
                 <tr>
                     <td style="padding-right: 20px; vertical-align: middle;">
-                        ' . $logoHtml . '
+                        '.$logoHtml.'
                     </td>
                     <td style="vertical-align: middle; border-left: 2px solid #133b7c; padding-left: 20px;">
                         <p style="margin: 0 0 5px; font-size: 16px; font-weight: bold; color: #133b7c;">

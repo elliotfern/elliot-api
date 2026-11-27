@@ -7,10 +7,10 @@ namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class ActualitzarCiutatControllerTest extends WebTestCase
 {
@@ -62,7 +62,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => 'Terrassa actualitzada',
                 'descripcio' => 'Descripció actualitzada',
@@ -82,7 +82,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => 'Terrassa actualitzada',
                 'descripcio' => 'Descripció actualitzada',
@@ -102,12 +102,12 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->autenticar('admin');
 
-        $nom = 'Ciutat actualitzada ' . bin2hex(random_bytes(4));
+        $nom = 'Ciutat actualitzada '.bin2hex(random_bytes(4));
         $descripcio = 'Nova descripció de la ciutat';
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => $nom,
                 'descripcio' => $descripcio,
@@ -181,7 +181,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . Uuid::uuid7()->toString(),
+            '/api/ciutat/'.Uuid::uuid7()->toString(),
             [
                 'ciutat' => 'Ciutat actualitzada',
                 'descripcio' => 'Descripció actualitzada',
@@ -208,7 +208,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => '',
                 'descripcio' => 'Descripció actualitzada',
@@ -228,7 +228,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => 'Ciutat actualitzada',
                 'descripcio' => '',
@@ -248,7 +248,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => 'Ciutat actualitzada',
                 'descripcio' => 'Descripció actualitzada',
@@ -268,7 +268,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/ciutat/' . $ciutatId,
+            '/api/ciutat/'.$ciutatId,
             [
                 'ciutat' => 'Ciutat actualitzada',
                 'descripcio' => 'Descripció actualitzada',
@@ -290,7 +290,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
     {
         $this->autenticar('admin');
 
-        $nom = 'País test ' . bin2hex(random_bytes(4));
+        $nom = 'País test '.bin2hex(random_bytes(4));
 
         $this->client->jsonRequest(
             'POST',
@@ -309,7 +309,7 @@ final class ActualitzarCiutatControllerTest extends WebTestCase
     {
         $id = Uuid::uuid7();
 
-        $nom = 'Ciutat test ' . bin2hex(random_bytes(4));
+        $nom = 'Ciutat test '.bin2hex(random_bytes(4));
 
         $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
 

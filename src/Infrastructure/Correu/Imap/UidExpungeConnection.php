@@ -17,9 +17,7 @@ final class UidExpungeConnection extends ImapConnection
     public function uidExpunge(int $uid): void
     {
         if ($uid < 1) {
-            throw new \InvalidArgumentException(
-                'El UID del mensaje debe ser mayor que cero.'
-            );
+            throw new \InvalidArgumentException('El UID del mensaje debe ser mayor que cero.');
         }
 
         $this->send('UID EXPUNGE', [(string) $uid], $tag);

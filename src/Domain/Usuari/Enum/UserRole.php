@@ -11,6 +11,6 @@ enum UserRole: string
 
     public function isAdmin(): bool
     {
-        return $this === self::ADMIN;
+        return self::ADMIN === $this;
     }
 }

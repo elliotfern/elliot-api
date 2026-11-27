@@ -45,10 +45,8 @@ final class ActualitzarCiutatController
 
         $pais = $this->paisRepository->findById($ciutat->paisId());
 
-        if ($pais === null) {
-            throw new NotFoundException(
-                'El país associat a la ciutat no existeix.'
-            );
+        if (null === $pais) {
+            throw new NotFoundException('El país associat a la ciutat no existeix.');
         }
 
         $response = new CiutatResponse(

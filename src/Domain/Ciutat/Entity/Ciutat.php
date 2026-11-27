@@ -78,10 +78,8 @@ final class Ciutat
     {
         $nomNormalitzat = trim($ciutat);
 
-        if ($nomNormalitzat === '') {
-            throw new \InvalidArgumentException(
-                'El nombre de la ciudad no puede estar vacío.'
-            );
+        if ('' === $nomNormalitzat) {
+            throw new \InvalidArgumentException('El nombre de la ciudad no puede estar vacío.');
         }
 
         return $nomNormalitzat;
@@ -91,10 +89,8 @@ final class Ciutat
     {
         $descripcioNormalitzada = trim($descripcio);
 
-        if ($descripcioNormalitzada === '') {
-            throw new \InvalidArgumentException(
-                'La descripción de la ciudad no puede estar vacía.'
-            );
+        if ('' === $descripcioNormalitzada) {
+            throw new \InvalidArgumentException('La descripción de la ciudad no puede estar vacía.');
         }
 
         return $descripcioNormalitzada;

@@ -30,7 +30,7 @@ final class EliminarMissatgeDefinitivamentController
         $uidValidity = $request->query->getInt('uidValidity');
 
         if (
-            $carpeta === ''
+            '' === $carpeta
             || $uid <= 0
             || $uidValidity <= 0
         ) {

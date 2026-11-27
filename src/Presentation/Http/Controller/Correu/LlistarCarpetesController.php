@@ -34,7 +34,7 @@ final class LlistarCarpetesController
                 'meta' => [],
                 'data' => [
                     'carpetes' => array_map(
-                        static fn(Carpeta $carpeta): array => [
+                        static fn (Carpeta $carpeta): array => [
                             'nom' => $carpeta->nom,
                             'ruta' => $carpeta->ruta,
                             'ruta_pare' => $carpeta->rutaPare,

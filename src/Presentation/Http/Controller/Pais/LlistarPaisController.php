@@ -28,7 +28,7 @@ final class LlistarPaisController
         $paisos = $this->llistarPaisUseCase->execute();
 
         $data = array_map(
-            static fn(Pais $pais): array => [
+            static fn (Pais $pais): array => [
                 'id' => $pais->id()->toString(),
                 'pais' => $pais->pais(),
                 'created_at' => $pais->createdAt()->format(DATE_ATOM),

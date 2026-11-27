@@ -31,46 +31,57 @@ final class Usuari
     {
         return $this->id;
     }
+
     public function email(): Email
     {
         return $this->email;
     }
+
     public function password(): Password
     {
         return $this->password;
     }
+
     public function nom(): string
     {
         return $this->nom;
     }
+
     public function cognom(): string
     {
         return $this->cognom;
     }
+
     public function role(): UserRole
     {
         return $this->role;
     }
+
     public function isActive(): bool
     {
         return $this->isActive;
     }
+
     public function usuariImgId(): ?UsuariImgId
     {
         return $this->usuariImgId;
     }
+
     public function dateCreated(): \DateTimeImmutable
     {
         return $this->dateCreated;
     }
+
     public function lastLoginAt(): ?\DateTimeImmutable
     {
         return $this->lastLoginAt;
     }
+
     public function updatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
     }
+
     public function deletedAt(): ?\DateTimeImmutable
     {
         return $this->deletedAt;
@@ -83,7 +94,7 @@ final class Usuari
 
     public function isDeleted(): bool
     {
-        return $this->deletedAt !== null;
+        return null !== $this->deletedAt;
     }
 
     public function activate(): void

@@ -9,9 +9,9 @@ use App\Domain\Shared\Uuid;
 final readonly class PaisId
 {
     public function __construct(
-        private string $value
+        private string $value,
     ) {
-        if (strlen($value) !== 16) {
+        if (16 !== strlen($value)) {
             throw new \InvalidArgumentException('Invalid binary UUID');
         }
     }

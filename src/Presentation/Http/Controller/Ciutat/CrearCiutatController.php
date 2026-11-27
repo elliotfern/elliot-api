@@ -9,8 +9,8 @@ use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Shared\Exception\NotFoundException;
 use App\Infrastructure\Http\Message\ApiMessages;
 use App\Infrastructure\Http\Response\ApiResponseFactory;
-use App\Presentation\Http\Dto\Ciutat\CrearCiutatRequest;
 use App\Presentation\Http\Dto\Ciutat\CiutatResponse;
+use App\Presentation\Http\Dto\Ciutat\CrearCiutatRequest;
 use App\Presentation\Http\Dto\Ciutat\PaisResumResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,7 +38,7 @@ final class CrearCiutatController
 
         $pais = $this->paisRepository->findById($ciutat->paisId());
 
-        if ($pais === null) {
+        if (null === $pais) {
             throw new NotFoundException('El país indicado no existe.');
         }
 

@@ -20,7 +20,7 @@ final readonly class JwtUser implements UserInterface
 
     public function getRoles(): array
     {
-        return $this->role === 'admin'
+        return 'admin' === $this->role
             ? ['ROLE_ADMIN']
             : ['ROLE_USER'];
     }

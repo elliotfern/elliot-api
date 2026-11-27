@@ -11,15 +11,11 @@ final readonly class Paginacio
         public int $offset = 0,
     ) {
         if ($this->limit < 1 || $this->limit > 200) {
-            throw new \InvalidArgumentException(
-                'El límite debe estar entre 1 y 200.'
-            );
+            throw new \InvalidArgumentException('El límite debe estar entre 1 y 200.');
         }
 
         if ($this->offset < 0) {
-            throw new \InvalidArgumentException(
-                'El desplazamiento no puede ser negativo.'
-            );
+            throw new \InvalidArgumentException('El desplazamiento no puede ser negativo.');
         }
     }
 }

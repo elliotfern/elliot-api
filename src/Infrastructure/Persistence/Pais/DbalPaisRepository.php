@@ -13,7 +13,7 @@ use Doctrine\DBAL\Connection;
 final class DbalPaisRepository implements PaisRepository
 {
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
     ) {}
 
     public function create(Pais $pais): void
@@ -72,7 +72,7 @@ final class DbalPaisRepository implements PaisRepository
             ]
         );
 
-        return $row !== false ? $this->map($row) : null;
+        return false !== $row ? $this->map($row) : null;
     }
 
     /**
@@ -96,7 +96,7 @@ final class DbalPaisRepository implements PaisRepository
         $rows = $this->connection->fetchAllAssociative($sql);
 
         return array_map(
-            fn(array $row): Pais => $this->map($row),
+            fn (array $row): Pais => $this->map($row),
             $rows
         );
     }

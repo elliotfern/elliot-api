@@ -41,8 +41,7 @@ final class EliminarCiutatUseCaseTest extends TestCase
             ->expects($this->once())
             ->method('findById')
             ->with($this->callback(
-                fn(CiutatId $id): bool =>
-                $id->toString() === $ciutatId->toString()
+                fn (CiutatId $id): bool => $id->toString() === $ciutatId->toString()
             ))
             ->willReturn($ciutat);
 
@@ -50,8 +49,7 @@ final class EliminarCiutatUseCaseTest extends TestCase
             ->expects($this->once())
             ->method('delete')
             ->with($this->callback(
-                fn(CiutatId $id): bool =>
-                $id->toString() === $ciutatId->toString()
+                fn (CiutatId $id): bool => $id->toString() === $ciutatId->toString()
             ));
 
         $useCase = new EliminarCiutatUseCase($repository);

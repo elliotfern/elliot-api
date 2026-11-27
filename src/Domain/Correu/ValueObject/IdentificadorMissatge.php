@@ -11,9 +11,7 @@ final readonly class IdentificadorMissatge
         public int $uidValidity,
     ) {
         if ($this->uid <= 0 || $this->uidValidity <= 0) {
-            throw new \InvalidArgumentException(
-                'El UID y el UIDVALIDITY deben ser mayores que cero.'
-            );
+            throw new \InvalidArgumentException('El UID y el UIDVALIDITY deben ser mayores que cero.');
         }
     }
 

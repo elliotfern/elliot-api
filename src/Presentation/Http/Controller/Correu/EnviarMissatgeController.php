@@ -6,8 +6,8 @@ namespace App\Presentation\Http\Controller\Correu;
 
 use App\Application\Correu\UseCase\EnviarMissatgeUseCase;
 use App\Domain\Correu\Entity\MissatgePerEnviar;
-use App\Domain\Correu\ValueObject\AdrecaCorreu;
 use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
+use App\Domain\Correu\ValueObject\AdrecaCorreu;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -42,16 +42,16 @@ final class EnviarMissatgeController
             $contingutCitatText = $payload['contingut_citat_text'] ?? null;
             $contingutCitatHtml = $payload['contingut_citat_html'] ?? null;
 
-            if (!is_string($assumpte) || trim($assumpte) === '') {
+            if (!is_string($assumpte) || '' === trim($assumpte)) {
                 return $this->error('El asunto es obligatorio.', 400);
             }
 
             if (
-                ($contingutText !== null && !is_string($contingutText))
-                || ($contingutHtml !== null && !is_string($contingutHtml))
-                || ($contingutCitatText !== null && !is_string($contingutCitatText))
-                || ($contingutCitatHtml !== null && !is_string($contingutCitatHtml))
-                || ($inReplyTo !== null && !is_string($inReplyTo))
+                (null !== $contingutText && !is_string($contingutText))
+                || (null !== $contingutHtml && !is_string($contingutHtml))
+                || (null !== $contingutCitatText && !is_string($contingutCitatText))
+                || (null !== $contingutCitatHtml && !is_string($contingutCitatHtml))
+                || (null !== $inReplyTo && !is_string($inReplyTo))
             ) {
                 return $this->error(
                     'El contenido del mensaje no es válido.',
@@ -129,14 +129,12 @@ final class EnviarMissatgeController
     {
         $contingut = $request->request->get('missatge');
 
-        if ($contingut === null) {
+        if (null === $contingut) {
             $contingut = $request->getContent();
         }
 
-        if (!is_string($contingut) || $contingut === '') {
-            throw new \InvalidArgumentException(
-                'No se han recibido los datos del mensaje.'
-            );
+        if (!is_string($contingut) || '' === $contingut) {
+            throw new \InvalidArgumentException('No se han recibido los datos del mensaje.');
         }
 
         $payload = json_decode(
@@ -147,9 +145,7 @@ final class EnviarMissatgeController
         );
 
         if (!is_array($payload) || array_is_list($payload)) {
-            throw new \InvalidArgumentException(
-                'El contenido de la petición no es válido.'
-            );
+            throw new \InvalidArgumentException('El contenido de la petición no es válido.');
         }
 
         return $payload;
@@ -159,17 +155,13 @@ final class EnviarMissatgeController
      * Convierte los archivos recibidos en objetos de dominio.
      *
      * @param array<mixed> $fitxers
+     *
      * @return list<AdjuntPerEnviar>
      */
     private function crearAdjunts(array $fitxers): array
     {
         if (count($fitxers) > self::MAX_ADJUNTS) {
-            throw new \InvalidArgumentException(
-                sprintf(
-                    'No se pueden adjuntar más de %d archivos.',
-                    self::MAX_ADJUNTS
-                )
-            );
+            throw new \InvalidArgumentException(sprintf('No se pueden adjuntar más de %d archivos.', self::MAX_ADJUNTS));
         }
 
         $resultat = [];
@@ -177,31 +169,23 @@ final class EnviarMissatgeController
 
         foreach ($fitxers as $fitxer) {
             if (!$fitxer instanceof UploadedFile) {
-                throw new \InvalidArgumentException(
-                    'Uno de los archivos adjuntos no es válido.'
-                );
+                throw new \InvalidArgumentException('Uno de los archivos adjuntos no es válido.');
             }
 
             if (!$fitxer->isValid()) {
-                throw new \InvalidArgumentException(
-                    'No se ha podido recibir uno de los archivos adjuntos.'
-                );
+                throw new \InvalidArgumentException('No se ha podido recibir uno de los archivos adjuntos.');
             }
 
             $mida = $fitxer->getSize();
 
-            if ($mida === false || $mida > self::MAX_MIDA_ADJUNT) {
-                throw new \InvalidArgumentException(
-                    'Cada archivo adjunto debe ocupar como máximo 10 MB.'
-                );
+            if (false === $mida || $mida > self::MAX_MIDA_ADJUNT) {
+                throw new \InvalidArgumentException('Cada archivo adjunto debe ocupar como máximo 10 MB.');
             }
 
             $midaTotal += $mida;
 
             if ($midaTotal > self::MAX_MIDA_TOTAL) {
-                throw new \InvalidArgumentException(
-                    'El tamaño total de los archivos adjuntos no puede superar los 25 MB.'
-                );
+                throw new \InvalidArgumentException('El tamaño total de los archivos adjuntos no puede superar los 25 MB.');
             }
 
             $contingut = $fitxer->getContent();
@@ -209,10 +193,8 @@ final class EnviarMissatgeController
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
             $tipusMime = $finfo->buffer($contingut);
 
-            if (!is_string($tipusMime) || $tipusMime === '') {
-                throw new \InvalidArgumentException(
-                    'No se ha podido identificar el tipo de uno de los archivos adjuntos.'
-                );
+            if (!is_string($tipusMime) || '' === $tipusMime) {
+                throw new \InvalidArgumentException('No se ha podido identificar el tipo de uno de los archivos adjuntos.');
             }
 
             $nomFitxer = str_replace(
@@ -239,12 +221,7 @@ final class EnviarMissatgeController
     private function crearAdreces(mixed $adreces, string $camp): array
     {
         if (!is_array($adreces) || !array_is_list($adreces)) {
-            throw new \InvalidArgumentException(
-                sprintf(
-                    'El campo %s debe ser una lista de direcciones.',
-                    $camp
-                )
-            );
+            throw new \InvalidArgumentException(sprintf('El campo %s debe ser una lista de direcciones.', $camp));
         }
 
         $resultat = [];
@@ -255,23 +232,13 @@ final class EnviarMissatgeController
                 || !isset($adreca['email'])
                 || !is_string($adreca['email'])
             ) {
-                throw new \InvalidArgumentException(
-                    sprintf(
-                        'Una dirección del campo %s no es válida.',
-                        $camp
-                    )
-                );
+                throw new \InvalidArgumentException(sprintf('Una dirección del campo %s no es válida.', $camp));
             }
 
             $nom = $adreca['nom'] ?? null;
 
-            if ($nom !== null && !is_string($nom)) {
-                throw new \InvalidArgumentException(
-                    sprintf(
-                        'El nombre de una dirección del campo %s no es válido.',
-                        $camp
-                    )
-                );
+            if (null !== $nom && !is_string($nom)) {
+                throw new \InvalidArgumentException(sprintf('El nombre de una dirección del campo %s no es válido.', $camp));
             }
 
             $resultat[] = new AdrecaCorreu(
@@ -289,16 +256,12 @@ final class EnviarMissatgeController
     private function crearReferencies(mixed $referencies): array
     {
         if (!is_array($referencies) || !array_is_list($referencies)) {
-            throw new \InvalidArgumentException(
-                'El campo referencies debe ser una lista de identificadores.'
-            );
+            throw new \InvalidArgumentException('El campo referencies debe ser una lista de identificadores.');
         }
 
         foreach ($referencies as $referencia) {
             if (!is_string($referencia)) {
-                throw new \InvalidArgumentException(
-                    'Una referencia del mensaje no es válida.'
-                );
+                throw new \InvalidArgumentException('Una referencia del mensaje no es válida.');
             }
         }
 

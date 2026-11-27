@@ -6,9 +6,9 @@ namespace App\Domain\Correu\Repository;
 
 use App\Domain\Correu\Entity\Carpeta;
 use App\Domain\Correu\Entity\Missatge;
-use App\Domain\Correu\ValueObject\Paginacio;
-use App\Domain\Correu\ValueObject\IdentificadorMissatge;
 use App\Domain\Correu\ValueObject\ContingutAdjunt;
+use App\Domain\Correu\ValueObject\IdentificadorMissatge;
+use App\Domain\Correu\ValueObject\Paginacio;
 use App\Domain\Correu\ValueObject\ResultatLlistarMissatges;
 
 interface CorreuRepositoryInterface
@@ -18,9 +18,6 @@ interface CorreuRepositoryInterface
      */
     public function llistarCarpetes(): array;
 
-    /**
-     * @return ResultatLlistarMissatges
-     */
     public function llistarMissatges(
         string $carpeta,
         Paginacio $paginacio,

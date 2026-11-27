@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Correu\Entity;
 
-use App\Domain\Correu\ValueObject\AdrecaCorreu;
 use App\Domain\Correu\ValueObject\AdjuntPerEnviar;
+use App\Domain\Correu\ValueObject\AdrecaCorreu;
 
 final readonly class MissatgePerEnviar
 {
     /**
-     * @param list<AdrecaCorreu> $destinataris
-     * @param list<AdrecaCorreu> $copia
-     * @param list<AdrecaCorreu> $copiaOculta
-     * @param list<string> $referencies
+     * @param list<AdrecaCorreu>    $destinataris
+     * @param list<AdrecaCorreu>    $copia
+     * @param list<AdrecaCorreu>    $copiaOculta
+     * @param list<string>          $referencies
      * @param list<AdjuntPerEnviar> $adjunts
      */
     public function __construct(
@@ -29,45 +29,37 @@ final readonly class MissatgePerEnviar
         public ?string $contingutCitatHtml = null,
         public array $adjunts = [],
     ) {
-        if ($this->destinataris === []) {
-            throw new \InvalidArgumentException(
-                'El mensaje debe tener al menos un destinatario.'
-            );
+        if ([] === $this->destinataris) {
+            throw new \InvalidArgumentException('El mensaje debe tener al menos un destinatario.');
         }
 
         if (
-            $this->contingutText === null
-            && $this->contingutHtml === null
+            null === $this->contingutText
+            && null === $this->contingutHtml
         ) {
-            throw new \InvalidArgumentException(
-                'El mensaje debe tener contenido de texto o HTML.'
-            );
+            throw new \InvalidArgumentException('El mensaje debe tener contenido de texto o HTML.');
         }
 
         if (
-            $this->inReplyTo !== null
+            null !== $this->inReplyTo
             && !$this->esIdentificadorMissatgeValid($this->inReplyTo)
         ) {
-            throw new \InvalidArgumentException(
-                'El identificador del mensaje original no es válido.'
-            );
+            throw new \InvalidArgumentException('El identificador del mensaje original no es válido.');
         }
 
         foreach ($this->referencies as $referencia) {
             if (!$this->esIdentificadorMissatgeValid($referencia)) {
-                throw new \InvalidArgumentException(
-                    'Una referencia del mensaje no es válida.'
-                );
+                throw new \InvalidArgumentException('Una referencia del mensaje no es válida.');
             }
         }
     }
 
     private function esIdentificadorMissatgeValid(
-        string $identificador
+        string $identificador,
     ): bool {
-        return preg_match(
+        return 1 === preg_match(
             '/^(?:<[^<>\s]+>|[^<>\s]+)$/D',
             $identificador,
-        ) === 1;
+        );
     }
 }

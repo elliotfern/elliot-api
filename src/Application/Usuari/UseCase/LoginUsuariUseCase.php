@@ -34,7 +34,7 @@ final class LoginUsuariUseCase
             new Email($email)
         );
 
-        if ($usuari === null) {
+        if (null === $usuari) {
             throw new \RuntimeException('User not found');
         }
 
@@ -51,7 +51,7 @@ final class LoginUsuariUseCase
 
         $now = time();
 
-        $fullName = $usuari->nom() . ' ' . $usuari->cognom();
+        $fullName = $usuari->nom().' '.$usuari->cognom();
 
         $payload = [
             'user_id' => $usuari->id()->toString(),

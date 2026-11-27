@@ -12,14 +12,14 @@ use App\Domain\Pais\ValueObject\PaisId;
 final class ActualitzarPaisUseCase
 {
     public function __construct(
-        private readonly PaisRepository $repository
+        private readonly PaisRepository $repository,
     ) {}
 
     public function execute(PaisId $id, string $nom): Pais
     {
         $pais = $this->repository->findById($id);
 
-        if ($pais === null) {
+        if (null === $pais) {
             throw PaisNoTrobatException::ambId($id->toString());
         }
 

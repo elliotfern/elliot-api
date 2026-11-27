@@ -43,7 +43,7 @@ final readonly class ImapFolderReader
                 $parts = explode('.', $ruta);
                 array_pop($parts);
 
-                $rutaPare = $parts !== []
+                $rutaPare = [] !== $parts
                     ? implode('.', $parts)
                     : null;
 

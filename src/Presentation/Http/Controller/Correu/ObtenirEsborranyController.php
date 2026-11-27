@@ -51,10 +51,8 @@ final class ObtenirEsborranyController
                 );
             }
 
-            if ($esborrany->id === null) {
-                throw new \UnexpectedValueException(
-                    'El borrador recuperado no contiene identificador.'
-                );
+            if (null === $esborrany->id) {
+                throw new \UnexpectedValueException('El borrador recuperado no contiene identificador.');
             }
 
             return new JsonResponse([
@@ -68,21 +66,21 @@ final class ObtenirEsborranyController
                         'uid_validity' => $esborrany->id->uidValidity,
                     ],
                     'destinataris' => array_map(
-                        static fn($adreca): array => [
+                        static fn ($adreca): array => [
                             'nom' => $adreca->nom,
                             'email' => $adreca->email,
                         ],
                         $esborrany->destinataris,
                     ),
                     'copia' => array_map(
-                        static fn($adreca): array => [
+                        static fn ($adreca): array => [
                             'nom' => $adreca->nom,
                             'email' => $adreca->email,
                         ],
                         $esborrany->copia,
                     ),
                     'copia_oculta' => array_map(
-                        static fn($adreca): array => [
+                        static fn ($adreca): array => [
                             'nom' => $adreca->nom,
                             'email' => $adreca->email,
                         ],

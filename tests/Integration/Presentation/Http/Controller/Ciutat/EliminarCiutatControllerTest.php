@@ -7,10 +7,10 @@ namespace Tests\Integration\Presentation\Http\Controller\Ciutat;
 use App\Infrastructure\Security\FirebaseTokenService;
 use Doctrine\DBAL\Connection;
 use Ramsey\Uuid\Uuid;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 final class EliminarCiutatControllerTest extends WebTestCase
 {
@@ -52,7 +52,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         $this->client->request(
             'DELETE',
-            '/api/ciutat/' . $ciutatId
+            '/api/ciutat/'.$ciutatId
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
@@ -67,7 +67,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         $this->client->request(
             'DELETE',
-            '/api/ciutat/' . $ciutatId
+            '/api/ciutat/'.$ciutatId
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
@@ -90,7 +90,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         $this->client->request(
             'DELETE',
-            '/api/ciutat/' . $ciutatId
+            '/api/ciutat/'.$ciutatId
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -144,7 +144,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         $this->client->request(
             'DELETE',
-            '/api/ciutat/' . $ciutatId
+            '/api/ciutat/'.$ciutatId
         );
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
@@ -171,7 +171,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
             [],
             ['CONTENT_TYPE' => 'application/json'],
             json_encode([
-                'pais' => 'País test ' . bin2hex(random_bytes(4)),
+                'pais' => 'País test '.bin2hex(random_bytes(4)),
             ], JSON_THROW_ON_ERROR)
         );
 
@@ -189,7 +189,7 @@ final class EliminarCiutatControllerTest extends WebTestCase
 
         $this->connection->insert('db_geo_ciutats', [
             'id' => $id->getBytes(),
-            'ciutat' => 'Ciutat test ' . bin2hex(random_bytes(4)),
+            'ciutat' => 'Ciutat test '.bin2hex(random_bytes(4)),
             'descripcio' => 'Descripció original de prova',
             'pais_id' => Uuid::fromString($paisId)->getBytes(),
             'created_at' => $now,

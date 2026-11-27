@@ -55,8 +55,8 @@ final class GuardarEsborranyController
             }
 
             if (
-                ($contingutText !== null && !is_string($contingutText))
-                || ($contingutHtml !== null && !is_string($contingutHtml))
+                (null !== $contingutText && !is_string($contingutText))
+                || (null !== $contingutHtml && !is_string($contingutHtml))
             ) {
                 return $this->error(
                     'El contenido del borrador no es válido.',
@@ -127,7 +127,7 @@ final class GuardarEsborranyController
     private function crearIdentificador(
         mixed $identificador,
     ): ?IdentificadorMissatge {
-        if ($identificador === null) {
+        if (null === $identificador) {
             return null;
         }
 
@@ -137,9 +137,7 @@ final class GuardarEsborranyController
             || !is_int($identificador['uid'])
             || !is_int($identificador['uid_validity'])
         ) {
-            throw new \InvalidArgumentException(
-                'El identificador del borrador no es válido.'
-            );
+            throw new \InvalidArgumentException('El identificador del borrador no es válido.');
         }
 
         return new IdentificadorMissatge(
@@ -156,12 +154,7 @@ final class GuardarEsborranyController
         string $camp,
     ): array {
         if (!is_array($adreces) || !array_is_list($adreces)) {
-            throw new \InvalidArgumentException(
-                sprintf(
-                    'El campo %s debe ser una lista de direcciones.',
-                    $camp
-                )
-            );
+            throw new \InvalidArgumentException(sprintf('El campo %s debe ser una lista de direcciones.', $camp));
         }
 
         $resultat = [];
@@ -172,23 +165,13 @@ final class GuardarEsborranyController
                 || !isset($adreca['email'])
                 || !is_string($adreca['email'])
             ) {
-                throw new \InvalidArgumentException(
-                    sprintf(
-                        'Una dirección del campo %s no es válida.',
-                        $camp
-                    )
-                );
+                throw new \InvalidArgumentException(sprintf('Una dirección del campo %s no es válida.', $camp));
             }
 
             $nom = $adreca['nom'] ?? null;
 
-            if ($nom !== null && !is_string($nom)) {
-                throw new \InvalidArgumentException(
-                    sprintf(
-                        'El nombre de una dirección del campo %s no es válido.',
-                        $camp
-                    )
-                );
+            if (null !== $nom && !is_string($nom)) {
+                throw new \InvalidArgumentException(sprintf('El nombre de una dirección del campo %s no es válido.', $camp));
             }
 
             $resultat[] = new AdrecaCorreu(

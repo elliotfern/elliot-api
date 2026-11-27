@@ -25,7 +25,7 @@ final class MeUsuariUseCase
      */
     public function execute(string $token): array
     {
-        if ($token === '') {
+        if ('' === $token) {
             throw new \RuntimeException('Missing token');
         }
 

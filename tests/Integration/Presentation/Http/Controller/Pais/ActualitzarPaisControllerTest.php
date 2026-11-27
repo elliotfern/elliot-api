@@ -17,7 +17,7 @@ final class ActualitzarPaisControllerTest extends PaisControllerTestBase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pais/' . $id,
+            '/api/pais/'.$id,
             ['pais' => 'País actualizado']
         );
 
@@ -40,7 +40,7 @@ final class ActualitzarPaisControllerTest extends PaisControllerTestBase
 
         $this->client->jsonRequest(
             'PUT',
-            '/api/pais/' . $id,
+            '/api/pais/'.$id,
             ['pais' => 'País inexistente']
         );
 

@@ -41,7 +41,7 @@ final class ObtenirCiutatUseCaseTest extends TestCase
             ->expects($this->once())
             ->method('findById')
             ->with($this->callback(
-                fn(CiutatId $id): bool => $id->toString() === $ciutatId->toString()
+                fn (CiutatId $id): bool => $id->toString() === $ciutatId->toString()
             ))
             ->willReturn($ciutatEsperada);
 
@@ -67,7 +67,7 @@ final class ObtenirCiutatUseCaseTest extends TestCase
             ->expects($this->once())
             ->method('findById')
             ->with($this->callback(
-                fn(CiutatId $id): bool => $id->toString() === $ciutatId->toString()
+                fn (CiutatId $id): bool => $id->toString() === $ciutatId->toString()
             ))
             ->willReturn(null);
 

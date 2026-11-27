@@ -7,8 +7,8 @@ namespace Tests\Integration\Infrastructure\Persistence\Pais;
 use App\Domain\Pais\Entity\Pais;
 use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
-use Tests\Integration\IntegrationTestCase;
 use Ramsey\Uuid\Uuid;
+use Tests\Integration\IntegrationTestCase;
 
 final class DbalPaisRepositoryTest extends IntegrationTestCase
 {
@@ -107,7 +107,7 @@ final class DbalPaisRepositoryTest extends IntegrationTestCase
         $paises = $this->repository->findAll();
 
         $ids = array_map(
-            static fn(Pais $pais): string => $pais->id()->toString(),
+            static fn (Pais $pais): string => $pais->id()->toString(),
             $paises
         );
 

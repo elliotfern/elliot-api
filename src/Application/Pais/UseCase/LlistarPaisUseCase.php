@@ -10,7 +10,7 @@ use App\Domain\Pais\Repository\PaisRepository;
 final class LlistarPaisUseCase
 {
     public function __construct(
-        private readonly PaisRepository $repository
+        private readonly PaisRepository $repository,
     ) {}
 
     /**

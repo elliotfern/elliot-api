@@ -17,7 +17,7 @@ use Doctrine\DBAL\Connection;
 final class DbalUsuariRepository implements UsuariRepository
 {
     public function __construct(
-        private readonly Connection $connection
+        private readonly Connection $connection,
     ) {}
 
     public function save(Usuari $usuari): void
@@ -55,7 +55,7 @@ final class DbalUsuariRepository implements UsuariRepository
             ['id' => $id->value()]
         );
 
-        return $row !== false ? $this->map($row) : null;
+        return false !== $row ? $this->map($row) : null;
     }
 
     public function findByEmail(Email $email): ?Usuari
@@ -75,7 +75,7 @@ final class DbalUsuariRepository implements UsuariRepository
             ['email' => $email->value()]
         );
 
-        return $row !== false ? $this->map($row) : null;
+        return false !== $row ? $this->map($row) : null;
     }
 
     public function delete(UserId $id): void
@@ -104,17 +104,17 @@ final class DbalUsuariRepository implements UsuariRepository
             cognom: (string) $row['cognom'],
             role: UserRole::from((string) $row['role']),
             isActive: (bool) $row['isActive'],
-            usuariImgId: $row['usuari_img_id'] !== null
+            usuariImgId: null !== $row['usuari_img_id']
                 ? new UsuariImgId((string) $row['usuari_img_id'])
                 : null,
             dateCreated: new \DateTimeImmutable((string) $row['dateCreated']),
-            lastLoginAt: $row['lastLoginAt'] !== null
+            lastLoginAt: null !== $row['lastLoginAt']
                 ? new \DateTimeImmutable((string) $row['lastLoginAt'])
                 : null,
-            updatedAt: $row['updatedAt'] !== null
+            updatedAt: null !== $row['updatedAt']
                 ? new \DateTimeImmutable((string) $row['updatedAt'])
                 : null,
-            deletedAt: $row['deletedAt'] !== null
+            deletedAt: null !== $row['deletedAt']
                 ? new \DateTimeImmutable((string) $row['deletedAt'])
                 : null,
         );
