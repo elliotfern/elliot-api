@@ -27,7 +27,7 @@ final readonly class ImapMissatgeReader
     ) {}
 
     /**
-     * @return list<Missatge>
+     * @return ResultatLlistarMissatges resultado paginado de mensajes
      */
     public function llistar(
         string $carpeta,
