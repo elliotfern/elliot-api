@@ -199,7 +199,7 @@ jobs:
                   printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
                   chmod 600 ~/.ssh/id_ed25519
 
-                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+                  ssh-keyscan -H 185.207.224.45 >> ~/.ssh/known_hosts
 
                     - name: Copy build to staging server
                       run: |
@@ -210,7 +210,7 @@ jobs:
                             -o IdentitiesOnly=yes \
                             -i ~/.ssh/id_ed25519 \
                             app-staging.tar.gz \
-                            epgylzqu@87.98.230.129:/home/epgylzqu/deploy/app-staging.tar.gz
+                            epgylzqu@185.207.224.45:/home/epgylzqu/deploy/app-staging.tar.gz
 
             - name: Deploy on staging server
               run: |
@@ -220,7 +220,7 @@ jobs:
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
+                    epgylzqu@185.207.224.45 'bash -s' <<'REMOTE'
 
                   set -euo pipefail
 
@@ -347,7 +347,7 @@ jobs:
                   ssh-add -l
 
                   echo "STEP 6: Scanning SSH server key"
-                  ssh-keyscan -v -T 10 -H 87.98.230.129 2>&1 | tee -a ~/.ssh/known_hosts
+                  ssh-keyscan -v -T 10 -H 185.207.224.45 2>&1 | tee -a ~/.ssh/known_hosts
 
                   echo "STEP 7: Saving SSH agent environment"
                   echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
@@ -364,7 +364,7 @@ jobs:
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
                     app-production.tar.gz \
-                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/app-production.tar.gz
+                    epgylzqu@185.207.224.45:/home/epgylzqu/deploy/app-production.tar.gz
 
             - name: Deploy on production server
               run: |
@@ -374,7 +374,7 @@ jobs:
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
+                    epgylzqu@185.207.224.45 'bash -s' <<'REMOTE'
                   set -euo pipefail
 
                   DEPLOY_DIR="/home/epgylzqu/deploy"
