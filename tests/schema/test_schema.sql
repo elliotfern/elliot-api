@@ -1175,25 +1175,19 @@ CREATE TABLE `db_historia_sub_periode` (
 --
 
 DROP TABLE IF EXISTS `db_img`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `db_img` (
-  `id` binary(16) NOT NULL,
-  `nameImg` mediumtext NOT NULL,
-  `extension` varchar(10) NOT NULL,
-  `typeImg` int(1) NOT NULL,
-  `nom` text NOT NULL,
-  `alt` mediumtext DEFAULT NULL,
-  `dateCreated` date DEFAULT NULL,
-  `dataImatge` datetime DEFAULT NULL,
-  `any` smallint(6) DEFAULT NULL,
-  `dateModified` date DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `id_3` (`id`),
-  KEY `id` (`id`),
-  KEY `id_2` (`id`)
+    `id` BINARY(16) NOT NULL,
+    `imatge` TEXT NOT NULL,
+    `fitxer` MEDIUMTEXT NOT NULL,
+    `extension` VARCHAR(10) NOT NULL,
+    `tipus` VARCHAR(50) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    `dataImatge` DATETIME DEFAULT NULL,
+    `any` SMALLINT(6) DEFAULT NULL,
+    `dateCreated` DATE NOT NULL,
+    `dateModified` DATE DEFAULT NULL,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf32 COLLATE=utf32_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 --
 -- Table structure for table `db_img_galeries`
@@ -1234,20 +1228,6 @@ CREATE TABLE `db_img_galeries_img` (
   KEY `idx_imatge_id` (`imatge_id`),
   KEY `idx_ordre` (`galeria_id`,`ordre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `db_img_type`
---
-
-DROP TABLE IF EXISTS `db_img_type`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `db_img_type` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` mediumtext NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf32 COLLATE=utf32_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

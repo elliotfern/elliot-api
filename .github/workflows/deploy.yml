@@ -91,6 +91,9 @@ jobs:
             - name: Validate Symfony container
               run: php bin/console lint:container --env=test
 
+            - name: Prepare image storage directory
+              run: mkdir -p "$IMATGES_STORAGE_PATH"
+
             - name: Run PHPUnit tests
               env:
                   TOKEN: "test-only-secret-for-github-actions-elliot-cat-2026"
@@ -112,6 +115,7 @@ jobs:
             APP_SECRET: ci_build_secret
             TOKEN: ci_build_token
             DATABASE_URL: mysql://user:password@127.0.0.1:3306/build_db?serverVersion=mariadb-10.11.19&charset=utf8mb4
+            IMATGES_STORAGE_PATH: /tmp/elliot-api-test-images
             MESSENGER_TRANSPORT_DSN: in-memory://
 
             # Correo: valores ficticios para build
@@ -201,16 +205,16 @@ jobs:
 
                   ssh-keyscan -H 185.207.224.45 >> ~/.ssh/known_hosts
 
-                    - name: Copy build to staging server
-                      run: |
-                          set -euo pipefail
+            - name: Copy build to staging server
+              run: |
+                  set -euo pipefail
 
-                          scp \
-                            -o BatchMode=yes \
-                            -o IdentitiesOnly=yes \
-                            -i ~/.ssh/id_ed25519 \
-                            app-staging.tar.gz \
-                            epgylzqu@185.207.224.45:/home/epgylzqu/deploy/app-staging.tar.gz
+                  scp \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    app-staging.tar.gz \
+                    epgylzqu@185.207.224.45:/home/epgylzqu/deploy/app-staging.tar.gz
 
             - name: Deploy on staging server
               run: |
