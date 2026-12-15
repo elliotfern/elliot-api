@@ -43,6 +43,10 @@ services:
                 junk: "%env(default:mail.imap.folder.empty:MAIL_IMAP_JUNK_FOLDER)%"
                 archive: "%env(default:mail.imap.folder.empty:MAIL_IMAP_ARCHIVE_FOLDER)%"
 
+    App\Infrastructure\Imatge\Storage\LocalImatgeStorage:
+        arguments:
+            $rootPath: "%app.imatges_storage_path%"
+
     # Aliases de les interfícies
 
     App\Application\Security\PasswordHasher:
@@ -72,6 +76,9 @@ services:
     App\Domain\Correu\Service\EnviadorCorreuInterface:
         alias: App\Infrastructure\Correu\Smtp\SmtpEnviadorCorreu
 
+    App\Domain\Imatge\Repository\ImatgeRepository:
+        alias: App\Infrastructure\Persistence\Imatge\DbalImatgeRepository
+
 parameters:
     mail.imap.host: "%env(MAIL_IMAP_HOST)%"
     mail.imap.port: "%env(int:MAIL_IMAP_PORT)%"
@@ -80,3 +87,4 @@ parameters:
     mail.imap.encryption: "%env(MAIL_IMAP_ENCRYPTION)%"
     mail.smtp.username: "%env(MAIL_SMTP_USERNAME)%"
     mail.imap.folder.empty: ""
+    app.imatges_storage_path: "%env(resolve:IMATGES_STORAGE_PATH)%"

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Presentation\Http\Controller\Imatge;
+
+use App\Application\Imatge\UseCase\CrearImatgeUseCase;
+use App\Infrastructure\Http\Message\ApiMessages;
+use App\Infrastructure\Http\Response\ApiResponseFactory;
+use App\Presentation\Http\Dto\Imatge\CrearImatgeRequest;
+use App\Presentation\Http\Dto\Imatge\ImatgeResponse;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class CrearImatgeController
+{
+    public function __construct(
+        private readonly CrearImatgeUseCase $useCase,
+        private readonly ApiResponseFactory $responseFactory,
+    ) {}
+
+    #[Route(
+        '/api/imatge',
+        name: 'api_imatge_crear',
+        methods: ['POST'],
+    )]
+    public function __invoke(Request $request): JsonResponse
+    {
+        $fitxer = $request->files->get('fitxer');
+
+        if (!$fitxer instanceof UploadedFile) {
+            throw new \InvalidArgumentException('Cal proporcionar un fitxer d’imatge.');
+        }
+
+        if (!$fitxer->isValid()) {
+            throw new \InvalidArgumentException('No s’ha pogut rebre correctament el fitxer.');
+        }
+
+        $dto = CrearImatgeRequest::fromArray(
+            $request->request->all(),
+        );
+
+        $imatge = $this->useCase->execute(
+            sourcePath: $fitxer->getPathname(),
+            nom: $dto->imatge,
+            tipus: $dto->tipus,
+            dataImatge: $dto->dataImatge,
+            any: $dto->any,
+        );
+
+        $response = ImatgeResponse::fromEntity($imatge);
+
+        return $this->responseFactory->success(
+            message: ApiMessages::success('create'),
+            data: [
+                'imatge' => $response->toArray(),
+            ],
+            httpCode: Response::HTTP_CREATED,
+        );
+    }
+}

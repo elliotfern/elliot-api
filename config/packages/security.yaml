@@ -26,6 +26,7 @@ security:
         - { path: ^/api/pais/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/ciutat$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/ciutat/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/imatge/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
 
         # Autenticación y registro de usuarios.
         - { path: ^/api/usuaris/post/login$, roles: PUBLIC_ACCESS, methods: [POST] }
@@ -37,6 +38,10 @@ security:
         - { path: ^/api/pais/[^/]+$, roles: ROLE_ADMIN, methods: [PUT, DELETE] }
         - { path: ^/api/ciutat$, roles: ROLE_ADMIN, methods: [POST] }
         - { path: ^/api/ciutat/[^/]+$, roles: ROLE_ADMIN, methods: [PUT, DELETE] }
+
+        # Imatges.
+        - { path: ^/api/imatge$, roles: ROLE_ADMIN, methods: [POST] }
+        - { path: ^/api/imatge/[^/]+$, roles: ROLE_ADMIN, methods: [PUT, DELETE] }
 
 when@test:
     security:
