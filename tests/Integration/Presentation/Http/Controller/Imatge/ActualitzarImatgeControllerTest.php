@@ -171,20 +171,49 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
         self::assertNull($row['dataImatge']);
     }
 
-    public function testActualitzarImatgeSenseFitxerRetorna400(): void
+    public function testActualitzarImatgeSenseFitxerActualitzaLesMetadades(): void
     {
         $this->autenticar('admin');
 
+        $imatgeId = $this->crearImatgeInicial();
+
+        $fitxerOriginal = self::STORAGE_PATH
+            .DIRECTORY_SEPARATOR
+            .'persona'
+            .DIRECTORY_SEPARATOR
+            .$imatgeId
+            .'.jpg';
+
+        self::assertFileExists($fitxerOriginal);
+
         $this->client->request(
             'PUT',
-            '/api/imatge/'.Uuid::uuid7()->toString(),
+            '/api/imatge/'.$imatgeId,
             [
-                'imatge' => 'Imatge sense fitxer',
+                'imatge' => 'Imatge modificada sense fitxer',
                 'tipus' => 'persona',
+                'any' => '1940',
             ],
         );
 
-        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        $data = $this->respostaJson();
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertTrue($data['success']);
+
+        $imatge = $data['data']['imatge'] ?? null;
+
+        self::assertIsArray($imatge);
+        self::assertSame($imatgeId, $imatge['id']);
+        self::assertSame('Imatge modificada sense fitxer', $imatge['imatge']);
+        self::assertSame('persona', $imatge['tipus']);
+        self::assertSame(1940, (int) $imatge['any']);
+        self::assertNull($imatge['data_imatge']);
+
+        // El fitxer original ha de continuar intacte.
+        self::assertFileExists($fitxerOriginal);
+
+        $this->fitxersDesats[] = $fitxerOriginal;
     }
 
     public function testActualitzarImatgeInexistentRetorna404(): void

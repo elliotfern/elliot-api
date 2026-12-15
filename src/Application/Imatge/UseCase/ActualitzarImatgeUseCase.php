@@ -20,7 +20,7 @@ final readonly class ActualitzarImatgeUseCase
 
     public function execute(
         string $id,
-        string $sourcePath,
+        ?string $sourcePath,
         string $nom,
         ImatgeTipus $tipus,
         ?\DateTimeImmutable $dataImatge = null,
@@ -37,48 +37,78 @@ final readonly class ActualitzarImatgeUseCase
         $tipusOriginal = $imatge->tipus();
         $extensionOriginal = $imatge->extension();
 
-        // Substituïm el fitxer físic, conservant temporalment l'original.
-        $extensionNova = $this->imatgeStorage->replace(
-            $sourcePath,
-            $imatgeId,
-            $tipusOriginal,
-            $extensionOriginal,
-            $tipus,
-        );
+        $fitxerSubstituit = null !== $sourcePath;
+        $tipusCanviat = $tipusOriginal !== $tipus;
+
+        $extensionNova = $extensionOriginal;
+
+        if (null !== $sourcePath) {
+            $extensionNova = $this->imatgeStorage->replace(
+                $sourcePath,
+                $imatgeId,
+                $tipusOriginal,
+                $extensionOriginal,
+                $tipus,
+            );
+        } elseif ($tipusCanviat) {
+            $this->imatgeStorage->move(
+                $imatgeId,
+                $tipusOriginal,
+                $tipus,
+                $extensionOriginal,
+            );
+        }
 
         try {
-            // Actualitzem les dades de l'entitat.
             $imatge->rename($nom);
             $imatge->changeTipus($tipus);
             $imatge->changeDataImatge($dataImatge, $any);
             $imatge->changeExtension($extensionNova);
 
-            // Persistim els canvis.
             $this->imatgeRepository->update($imatge);
         } catch (\Throwable $exception) {
-            try {
-                // Si falla l'actualització, recuperem el fitxer original.
-                $this->imatgeStorage->rollbackReplacement(
-                    $imatgeId,
-                    $tipusOriginal,
-                    $extensionOriginal,
-                    $tipus,
-                    $extensionNova,
-                );
-            } catch (\Throwable $rollbackException) {
-                throw new \RuntimeException(sprintf('No s’ha pogut actualitzar la imatge ni restaurar el fitxer original. Error d’actualització: %s. Error de restauració: %s', $exception->getMessage(), $rollbackException->getMessage()), 0, $exception);
+            if ($fitxerSubstituit) {
+                try {
+                    $this->imatgeStorage->rollbackReplacement(
+                        $imatgeId,
+                        $tipusOriginal,
+                        $extensionOriginal,
+                        $tipus,
+                        $extensionNova,
+                    );
+                } catch (\Throwable $rollbackException) {
+                    throw new \RuntimeException(sprintf('No s’ha pogut actualitzar la imatge ni restaurar el fitxer original. Error d’actualització: %s. Error de restauració: %s', $exception->getMessage(), $rollbackException->getMessage()), 0, $exception);
+                }
+            } elseif ($tipusCanviat) {
+                try {
+                    $this->imatgeStorage->rollbackMove(
+                        $imatgeId,
+                        $tipusOriginal,
+                        $tipus,
+                        $extensionOriginal,
+                    );
+                } catch (\Throwable $rollbackException) {
+                    throw new \RuntimeException(sprintf('No s’ha pogut actualitzar la imatge ni restaurar el fitxer original. Error d’actualització: %s. Error de restauració: %s', $exception->getMessage(), $rollbackException->getMessage()), 0, $exception);
+                }
             }
 
             throw $exception;
         }
 
-        // La base de dades ja està actualitzada. Eliminem el respatller.
         try {
-            $this->imatgeStorage->commitReplacement(
-                $imatgeId,
-                $tipusOriginal,
-                $extensionOriginal,
-            );
+            if ($fitxerSubstituit) {
+                $this->imatgeStorage->commitReplacement(
+                    $imatgeId,
+                    $tipusOriginal,
+                    $extensionOriginal,
+                );
+            } elseif ($tipusCanviat) {
+                $this->imatgeStorage->commitMove(
+                    $imatgeId,
+                    $tipusOriginal,
+                    $extensionOriginal,
+                );
+            }
         } catch (\Throwable $exception) {
             throw new \RuntimeException('La imatge s’ha actualitzat correctament a la base de dades, però no s’ha pogut eliminar el fitxer de respatller.', 0, $exception);
         }

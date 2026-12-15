@@ -33,12 +33,14 @@ final class ActualitzarImatgeController
     ): JsonResponse {
         $fitxer = $request->files->get('fitxer');
 
-        if (!$fitxer instanceof UploadedFile) {
-            throw new \InvalidArgumentException('Cal proporcionar un fitxer d’imatge.');
-        }
+        if (null !== $fitxer) {
+            if (!$fitxer instanceof UploadedFile) {
+                throw new \InvalidArgumentException('El fitxer proporcionat no és vàlid.');
+            }
 
-        if (!$fitxer->isValid()) {
-            throw new \InvalidArgumentException('No s’ha pogut rebre correctament el fitxer.');
+            if (!$fitxer->isValid()) {
+                throw new \InvalidArgumentException('No s’ha pogut rebre correctament el fitxer.');
+            }
         }
 
         $dto = CrearImatgeRequest::fromArray(
@@ -47,7 +49,9 @@ final class ActualitzarImatgeController
 
         $imatge = $this->useCase->execute(
             id: $id,
-            sourcePath: $fitxer->getPathname(),
+            sourcePath: $fitxer instanceof UploadedFile
+                ? $fitxer->getPathname()
+                : null,
             nom: $dto->imatge,
             tipus: $dto->tipus,
             dataImatge: $dto->dataImatge,

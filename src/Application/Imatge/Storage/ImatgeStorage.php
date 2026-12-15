@@ -37,6 +37,26 @@ interface ImatgeStorage
         string $extensionNova,
     ): void;
 
+    public function move(
+        ImatgeId $id,
+        ImatgeTipus $tipusOriginal,
+        ImatgeTipus $tipusNou,
+        string $extension,
+    ): void;
+
+    public function commitMove(
+        ImatgeId $id,
+        ImatgeTipus $tipusOriginal,
+        string $extension,
+    ): void;
+
+    public function rollbackMove(
+        ImatgeId $id,
+        ImatgeTipus $tipusOriginal,
+        ImatgeTipus $tipusNou,
+        string $extension,
+    ): void;
+
     public function prepareDelete(
         ImatgeId $id,
         ImatgeTipus $tipus,

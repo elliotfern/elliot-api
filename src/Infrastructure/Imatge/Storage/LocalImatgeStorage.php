@@ -193,6 +193,106 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         }
     }
 
+    public function move(
+        ImatgeId $id,
+        ImatgeTipus $tipusOriginal,
+        ImatgeTipus $tipusNou,
+        string $extension,
+    ): void {
+        $extension = $this->normalizeExtension($extension);
+
+        $original = $this->filePath($id, $tipusOriginal, $extension);
+        $nou = $this->filePath($id, $tipusNou, $extension);
+        $backup = $this->backupPath($original);
+
+        if ($original === $nou) {
+            return;
+        }
+
+        if (!is_file($original)) {
+            throw new \RuntimeException('El fitxer original de la imatge no existeix.');
+        }
+
+        if (file_exists($backup)) {
+            throw new \RuntimeException('Ja existeix un fitxer de recuperació pendent.');
+        }
+
+        $directoryNou = $this->directoryFor($tipusNou);
+        $this->ensureDirectoryExists($directoryNou);
+
+        if (file_exists($nou)) {
+            throw new \RuntimeException('Ja existeix un fitxer amb aquest identificador al directori de destí.');
+        }
+
+        $temporaryFile = $this->createTemporaryFile($directoryNou);
+
+        try {
+            if (!copy($original, $temporaryFile)) {
+                throw new \RuntimeException('No s’ha pogut preparar el trasllat de la imatge.');
+            }
+
+            $this->setFilePermissions($temporaryFile);
+
+            if (!rename($original, $backup)) {
+                throw new \RuntimeException('No s’ha pogut protegir el fitxer original.');
+            }
+
+            if (!rename($temporaryFile, $nou)) {
+                if (!rename($backup, $original)) {
+                    throw new \RuntimeException('No s’ha pogut traslladar la imatge ni recuperar el fitxer original.');
+                }
+
+                throw new \RuntimeException('No s’ha pogut instal·lar la imatge al nou directori.');
+            }
+        } finally {
+            $this->removeTemporaryFile($temporaryFile);
+        }
+    }
+
+    public function commitMove(
+        ImatgeId $id,
+        ImatgeTipus $tipusOriginal,
+        string $extension,
+    ): void {
+        $extension = $this->normalizeExtension($extension);
+
+        $original = $this->filePath($id, $tipusOriginal, $extension);
+        $backup = $this->backupPath($original);
+
+        if (!file_exists($backup)) {
+            return;
+        }
+
+        if (!is_file($backup) || !unlink($backup)) {
+            throw new \RuntimeException('No s’ha pogut eliminar la còpia de seguretat de la imatge.');
+        }
+    }
+
+    public function rollbackMove(
+        ImatgeId $id,
+        ImatgeTipus $tipusOriginal,
+        ImatgeTipus $tipusNou,
+        string $extension,
+    ): void {
+        $extension = $this->normalizeExtension($extension);
+
+        $original = $this->filePath($id, $tipusOriginal, $extension);
+        $nou = $this->filePath($id, $tipusNou, $extension);
+        $backup = $this->backupPath($original);
+
+        if (!is_file($backup)) {
+            throw new \RuntimeException('No existeix el fitxer de recuperació de la imatge.');
+        }
+
+        if (file_exists($nou) && (!is_file($nou) || !unlink($nou))) {
+            throw new \RuntimeException('No s’ha pogut eliminar el fitxer del nou directori durant la recuperació.');
+        }
+
+        if (!rename($backup, $original)) {
+            throw new \RuntimeException('No s’ha pogut recuperar el fitxer original de la imatge.');
+        }
+    }
+
     public function prepareDelete(
         ImatgeId $id,
         ImatgeTipus $tipus,
