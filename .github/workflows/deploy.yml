@@ -45,6 +45,7 @@ jobs:
             TOKEN: ci_test_token
             DATABASE_URL: mysql://elliot_test:test_password_ci@127.0.0.1:3306/epgylzqu_elliot_cat_test?serverVersion=mariadb-10.11.19&charset=utf8mb4
             MESSENGER_TRANSPORT_DSN: in-memory://
+            IMATGES_STORAGE_PATH: /tmp/elliot-api-test-images
 
             # Correo: valores ficticios para CI
             MAIL_IMAP_HOST: 127.0.0.1
@@ -92,7 +93,9 @@ jobs:
               run: php bin/console lint:container --env=test
 
             - name: Prepare image storage directory
-              run: mkdir -p "$IMATGES_STORAGE_PATH"
+              run: |
+                  mkdir -p /tmp/elliot-api-test-images
+                  echo "IMATGES_STORAGE_PATH=/tmp/elliot-api-test-images" >> "$GITHUB_ENV"
 
             - name: Run PHPUnit tests
               env:
