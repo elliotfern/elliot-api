@@ -382,7 +382,7 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
 
     private function normalizeFitxer(string $fitxer): string
     {
-        if (1 !== preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $fitxer)) {
+        if (1 !== preg_match('/\A[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*\z/', $fitxer)) {
             throw new \RuntimeException('El nom del fitxer de la imatge no és vàlid.');
         }
 

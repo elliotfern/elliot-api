@@ -141,7 +141,7 @@ final class Imatge
 
         if (
             '' === $fitxer
-            || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $fitxer)
+            || !preg_match('/\A[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*\z/', $fitxer)
         ) {
             throw new \InvalidArgumentException('El nom físic del fitxer no és vàlid.');
         }
