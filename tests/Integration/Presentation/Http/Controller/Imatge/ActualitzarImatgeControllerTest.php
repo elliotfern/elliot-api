@@ -109,14 +109,14 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
     {
         $this->autenticar('admin');
 
-        $imatgeId = $this->crearImatgeInicial();
+        $imatgeInicial = $this->crearImatgeInicial(
+            'Imatge original administrador',
+        );
 
-        $fitxerOriginal = self::STORAGE_PATH
-            .DIRECTORY_SEPARATOR
-            .'persona'
-            .DIRECTORY_SEPARATOR
-            .$imatgeId
-            .'.jpg';
+        $imatgeId = $imatgeInicial['id'];
+        $fitxer = $imatgeInicial['fitxer'];
+
+        $fitxerOriginal = $this->rutaFitxer('persona', $fitxer);
 
         self::assertFileExists($fitxerOriginal);
 
@@ -137,20 +137,14 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
         self::assertIsArray($imatge);
         self::assertSame($imatgeId, $imatge['id']);
         self::assertSame('Imatge actualitzada', $imatge['imatge']);
-        self::assertSame($imatgeId, $imatge['fitxer']);
+        self::assertSame($fitxer, $imatge['fitxer']);
         self::assertSame('jpg', $imatge['extension']);
         self::assertSame('blog', $imatge['tipus']);
         self::assertSame('1939', (string) $imatge['any']);
         self::assertNull($imatge['data_imatge']);
 
-        $fitxerNou = self::STORAGE_PATH
-            .DIRECTORY_SEPARATOR
-            .'blog'
-            .DIRECTORY_SEPARATOR
-            .$imatgeId
-            .'.jpg';
+        $fitxerNou = $this->rutaFitxer('blog', $fitxer);
 
-        $this->fitxersDesats[] = $fitxerOriginal;
         $this->fitxersDesats[] = $fitxerNou;
 
         self::assertFileExists($fitxerNou);
@@ -165,6 +159,7 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
 
         self::assertIsArray($row);
         self::assertSame('Imatge actualitzada', $row['imatge']);
+        self::assertSame($fitxer, $row['fitxer']);
         self::assertSame('blog', $row['tipus']);
         self::assertSame('jpg', $row['extension']);
         self::assertSame(1939, (int) $row['any']);
@@ -175,14 +170,14 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
     {
         $this->autenticar('admin');
 
-        $imatgeId = $this->crearImatgeInicial();
+        $imatgeInicial = $this->crearImatgeInicial(
+            'Imatge original metadades',
+        );
 
-        $fitxerOriginal = self::STORAGE_PATH
-            .DIRECTORY_SEPARATOR
-            .'persona'
-            .DIRECTORY_SEPARATOR
-            .$imatgeId
-            .'.jpg';
+        $imatgeId = $imatgeInicial['id'];
+        $fitxer = $imatgeInicial['fitxer'];
+
+        $fitxerOriginal = $this->rutaFitxer('persona', $fitxer);
 
         self::assertFileExists($fitxerOriginal);
 
@@ -196,9 +191,15 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
             ],
         );
 
+        $response = $this->client->getResponse();
         $data = $this->respostaJson();
 
-        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) ?: '',
+        );
+
         self::assertTrue($data['success']);
 
         $imatge = $data['data']['imatge'] ?? null;
@@ -206,6 +207,7 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
         self::assertIsArray($imatge);
         self::assertSame($imatgeId, $imatge['id']);
         self::assertSame('Imatge modificada sense fitxer', $imatge['imatge']);
+        self::assertSame($fitxer, $imatge['fitxer']);
         self::assertSame('persona', $imatge['tipus']);
         self::assertSame(1940, (int) $imatge['any']);
         self::assertNull($imatge['data_imatge']);
@@ -213,7 +215,18 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
         // El fitxer original ha de continuar intacte.
         self::assertFileExists($fitxerOriginal);
 
-        $this->fitxersDesats[] = $fitxerOriginal;
+        $row = $this->connection->fetchAssociative(
+            'SELECT * FROM db_img WHERE id = :id',
+            [
+                'id' => Uuid::fromString($imatgeId)->getBytes(),
+            ],
+        );
+
+        self::assertIsArray($row);
+        self::assertSame($fitxer, $row['fitxer']);
+        self::assertSame('Imatge modificada sense fitxer', $row['imatge']);
+        self::assertSame('persona', $row['tipus']);
+        self::assertSame(1940, (int) $row['any']);
     }
 
     public function testActualitzarImatgeInexistentRetorna404(): void
@@ -231,9 +244,12 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
         self::assertNull($data['data']);
     }
 
-    private function crearImatgeInicial(): string
+    /**
+     * @return array{id: string, fitxer: string}
+     */
+    private function crearImatgeInicial(string $nom): array
     {
-        $this->enviarPeticioCrearImatge();
+        $this->enviarPeticioCrearImatge($nom);
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
@@ -242,20 +258,20 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
 
         self::assertIsArray($imatge);
         self::assertIsString($imatge['id'] ?? null);
+        self::assertIsString($imatge['fitxer'] ?? null);
 
         $imatgeId = $imatge['id'];
+        $fitxer = $imatge['fitxer'];
 
-        $this->fitxersDesats[] = self::STORAGE_PATH
-            .DIRECTORY_SEPARATOR
-            .'persona'
-            .DIRECTORY_SEPARATOR
-            .$imatgeId
-            .'.jpg';
+        $this->fitxersDesats[] = $this->rutaFitxer('persona', $fitxer);
 
-        return $imatgeId;
+        return [
+            'id' => $imatgeId,
+            'fitxer' => $fitxer,
+        ];
     }
 
-    private function enviarPeticioCrearImatge(): void
+    private function enviarPeticioCrearImatge(string $nom): void
     {
         $sourcePath = $this->crearFitxerTemporal();
 
@@ -264,7 +280,7 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
                 'POST',
                 '/api/imatge',
                 [
-                    'imatge' => 'Imatge original',
+                    'imatge' => $nom,
                     'tipus' => 'persona',
                 ],
                 [
@@ -312,6 +328,16 @@ final class ActualitzarImatgeControllerTest extends WebTestCase
                 unlink($sourcePath);
             }
         }
+    }
+
+    private function rutaFitxer(string $tipus, string $fitxer): string
+    {
+        return self::STORAGE_PATH
+            .DIRECTORY_SEPARATOR
+            .$tipus
+            .DIRECTORY_SEPARATOR
+            .$fitxer
+            .'.jpg';
     }
 
     private function crearFitxerTemporal(): string

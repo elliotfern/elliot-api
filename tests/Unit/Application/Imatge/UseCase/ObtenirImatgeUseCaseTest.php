@@ -16,6 +16,8 @@ final class ObtenirImatgeUseCaseTest extends TestCase
 {
     private const string UUID = '019b8f4a-7c2d-7a31-9b52-123456789abc';
 
+    private const string FITXER = 'barcelona';
+
     public function testObteImatgeCorrectament(): void
     {
         $imatgeId = ImatgeId::fromString(self::UUID);
@@ -37,6 +39,7 @@ final class ObtenirImatgeUseCaseTest extends TestCase
 
         self::assertSame($imatge, $resultat);
         self::assertSame(self::UUID, $resultat->id()->toString());
+        self::assertSame(self::FITXER, $resultat->fitxer());
         self::assertSame('Barcelona', $resultat->imatge());
         self::assertSame(ImatgeTipus::Persona, $resultat->tipus());
     }
@@ -81,12 +84,14 @@ final class ObtenirImatgeUseCaseTest extends TestCase
         $resultat = $useCase->execute($uuid);
 
         self::assertSame($uuid, $resultat->id()->toString());
+        self::assertSame(self::FITXER, $resultat->fitxer());
     }
 
     private function crearImatge(ImatgeId $id): Imatge
     {
         return new Imatge(
             id: $id,
+            fitxer: self::FITXER,
             imatge: 'Barcelona',
             extension: 'jpg',
             tipus: ImatgeTipus::Persona,

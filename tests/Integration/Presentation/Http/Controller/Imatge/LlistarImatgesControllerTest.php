@@ -60,6 +60,7 @@ final class LlistarImatgesControllerTest extends WebTestCase
         $this->crearImatge(
             'Imatge test',
             '2099-01-01',
+            'imatge-test',
         );
 
         $this->client->getCookieJar()->clear();
@@ -82,6 +83,11 @@ final class LlistarImatgesControllerTest extends WebTestCase
         self::assertNotEmpty($data['data']['imatges']);
 
         self::assertArrayHasKey(
+            'fitxer',
+            $data['data']['imatges'][0],
+        );
+
+        self::assertArrayHasKey(
             'pagination',
             $data['meta'],
         );
@@ -99,16 +105,19 @@ final class LlistarImatgesControllerTest extends WebTestCase
         $imatge1 = $this->crearImatge(
             'Imatge paginacio 1',
             '2099-01-01',
+            'imatge-paginacio-1',
         );
 
         $imatge2 = $this->crearImatge(
             'Imatge paginacio 2',
             '2099-01-02',
+            'imatge-paginacio-2',
         );
 
         $imatge3 = $this->crearImatge(
             'Imatge paginacio 3',
             '2099-01-03',
+            'imatge-paginacio-3',
         );
 
         $this->client->getCookieJar()->clear();
@@ -142,8 +151,18 @@ final class LlistarImatgesControllerTest extends WebTestCase
         );
 
         self::assertSame(
+            'imatge-paginacio-3',
+            $imatges[0]['fitxer'],
+        );
+
+        self::assertSame(
             $imatge2,
             $imatges[1]['id'],
+        );
+
+        self::assertSame(
+            'imatge-paginacio-2',
+            $imatges[1]['fitxer'],
         );
 
         $this->client->request(
@@ -171,6 +190,11 @@ final class LlistarImatgesControllerTest extends WebTestCase
             $imatge1,
             array_column($imatges, 'id'),
         );
+
+        self::assertContains(
+            'imatge-paginacio-1',
+            array_column($imatges, 'fitxer'),
+        );
     }
 
     public function testLlistarImatgesAmbPaginaInexistentRetornaLlistaBuida(): void
@@ -178,6 +202,7 @@ final class LlistarImatgesControllerTest extends WebTestCase
         $this->crearImatge(
             'Imatge pagina inexistent',
             '2099-01-01',
+            'imatge-pagina-inexistent',
         );
 
         $this->client->getCookieJar()->clear();
@@ -259,6 +284,7 @@ final class LlistarImatgesControllerTest extends WebTestCase
     private function crearImatge(
         string $nom,
         string $dateCreated,
+        string $fitxer,
     ): string {
         $imatgeId = ImatgeId::fromString(
             Uuid::uuid7()->toString(),
@@ -266,6 +292,7 @@ final class LlistarImatgesControllerTest extends WebTestCase
 
         $imatge = new Imatge(
             id: $imatgeId,
+            fitxer: $fitxer,
             imatge: $nom,
             extension: 'jpg',
             tipus: ImatgeTipus::Persona,

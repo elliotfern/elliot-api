@@ -402,6 +402,7 @@ final class CrearImatgeUseCaseTest extends TestCase
             ->willReturn(self::UUID_BINARY);
 
         $storage
+            ->expects(self::once())
             ->method('store')
             ->with(
                 self::SOURCE_PATH,

@@ -107,16 +107,14 @@ final class EliminarImatgeControllerTest extends WebTestCase
     {
         $this->autenticar('admin');
 
-        $imatgeId = $this->crearImatge();
+        $imatgeInicial = $this->crearImatge();
 
-        $fitxer = self::STORAGE_PATH
-            .DIRECTORY_SEPARATOR
-            .'persona'
-            .DIRECTORY_SEPARATOR
-            .$imatgeId
-            .'.jpg';
+        $imatgeId = $imatgeInicial['id'];
+        $fitxer = $imatgeInicial['fitxer'];
 
-        self::assertFileExists($fitxer);
+        $rutaFitxer = $this->rutaFitxer('persona', $fitxer);
+
+        self::assertFileExists($rutaFitxer);
 
         $this->client->request(
             'DELETE',
@@ -141,7 +139,7 @@ final class EliminarImatgeControllerTest extends WebTestCase
         );
 
         self::assertFalse($row);
-        self::assertFileDoesNotExist($fitxer);
+        self::assertFileDoesNotExist($rutaFitxer);
     }
 
     public function testEliminarImatgeInexistentRetorna404(): void
@@ -178,7 +176,10 @@ final class EliminarImatgeControllerTest extends WebTestCase
         self::assertNull($data['data']);
     }
 
-    private function crearImatge(): string
+    /**
+     * @return array{id: string, fitxer: string}
+     */
+    private function crearImatge(): array
     {
         $sourcePath = tempnam(
             sys_get_temp_dir(),
@@ -224,17 +225,30 @@ final class EliminarImatgeControllerTest extends WebTestCase
 
         self::assertIsArray($imatge);
         self::assertIsString($imatge['id'] ?? null);
+        self::assertIsString($imatge['fitxer'] ?? null);
 
         $imatgeId = $imatge['id'];
+        $fitxer = $imatge['fitxer'];
 
-        $this->fitxersDesats[] = self::STORAGE_PATH
+        $this->fitxersDesats[] = $this->rutaFitxer(
+            'persona',
+            $fitxer,
+        );
+
+        return [
+            'id' => $imatgeId,
+            'fitxer' => $fitxer,
+        ];
+    }
+
+    private function rutaFitxer(string $tipus, string $fitxer): string
+    {
+        return self::STORAGE_PATH
             .DIRECTORY_SEPARATOR
-            .'persona'
+            .$tipus
             .DIRECTORY_SEPARATOR
-            .$imatgeId
+            .$fitxer
             .'.jpg';
-
-        return $imatgeId;
     }
 
     private function autenticar(string $role): void

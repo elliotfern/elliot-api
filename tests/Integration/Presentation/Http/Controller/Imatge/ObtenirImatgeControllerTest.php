@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ObtenirImatgeControllerTest extends WebTestCase
 {
+    private const string FITXER = 'imatge-test';
+
     private KernelBrowser $client;
 
     private Connection $connection;
@@ -36,7 +38,7 @@ final class ObtenirImatgeControllerTest extends WebTestCase
         self::assertSame(
             'epgylzqu_elliot_cat_test',
             $databaseName,
-            'Los tests HTTP deben ejecutarse exclusivamente contra la base de datos de pruebas.'
+            'Los tests HTTP deben ejecutarse exclusivamente contra la base de datos de pruebas.',
         );
 
         $this->connection = $connection;
@@ -64,7 +66,7 @@ final class ObtenirImatgeControllerTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/api/imatge/'.$imatgeId
+            '/api/imatge/'.$imatgeId,
         );
 
         $response = $this->client->getResponse();
@@ -72,20 +74,21 @@ final class ObtenirImatgeControllerTest extends WebTestCase
 
         self::assertSame(
             Response::HTTP_OK,
-            $response->getStatusCode()
+            $response->getStatusCode(),
         );
 
         self::assertTrue($data['success']);
         self::assertSame(
             'Obtenció de dades correctament.',
-            $data['message']
+            $data['message'],
         );
 
         $imatge = $data['data']['imatge'];
 
         self::assertSame($imatgeId, $imatge['id']);
         self::assertSame('Imatge test', $imatge['imatge']);
-        self::assertSame($imatgeId, $imatge['fitxer']);
+        self::assertSame(self::FITXER, $imatge['fitxer']);
+        self::assertNotSame($imatgeId, $imatge['fitxer']);
         self::assertSame('jpg', $imatge['extension']);
         self::assertSame('persona', $imatge['tipus']);
         self::assertSame('2026-01-15', $imatge['data_imatge']);
@@ -98,7 +101,7 @@ final class ObtenirImatgeControllerTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/api/imatge/identificador-invalid'
+            '/api/imatge/identificador-invalid',
         );
 
         $response = $this->client->getResponse();
@@ -106,13 +109,13 @@ final class ObtenirImatgeControllerTest extends WebTestCase
 
         self::assertSame(
             Response::HTTP_BAD_REQUEST,
-            $response->getStatusCode()
+            $response->getStatusCode(),
         );
 
         self::assertFalse($data['success']);
         self::assertSame(
             'Hi ha errors de validació en les dades.',
-            $data['message']
+            $data['message'],
         );
 
         self::assertNull($data['data']);
@@ -126,7 +129,7 @@ final class ObtenirImatgeControllerTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/api/imatge/'.$imatgeId
+            '/api/imatge/'.$imatgeId,
         );
 
         $response = $this->client->getResponse();
@@ -134,13 +137,13 @@ final class ObtenirImatgeControllerTest extends WebTestCase
 
         self::assertSame(
             Response::HTTP_NOT_FOUND,
-            $response->getStatusCode()
+            $response->getStatusCode(),
         );
 
         self::assertFalse($data['success']);
         self::assertSame(
             "No s'ha trobat el registre sol·licitat.",
-            $data['message']
+            $data['message'],
         );
 
         self::assertNull($data['data']);
@@ -149,11 +152,12 @@ final class ObtenirImatgeControllerTest extends WebTestCase
     private function crearImatge(): string
     {
         $imatgeId = ImatgeId::fromString(
-            Uuid::uuid7()->toString()
+            Uuid::uuid7()->toString(),
         );
 
         $imatge = new Imatge(
             id: $imatgeId,
+            fitxer: self::FITXER,
             imatge: 'Imatge test',
             extension: 'jpg',
             tipus: ImatgeTipus::Persona,
@@ -163,12 +167,12 @@ final class ObtenirImatgeControllerTest extends WebTestCase
         );
 
         $repository = static::getContainer()->get(
-            ImatgeRepository::class
+            ImatgeRepository::class,
         );
 
         self::assertInstanceOf(
             ImatgeRepository::class,
-            $repository
+            $repository,
         );
 
         $repository->create($imatge);
@@ -189,7 +193,7 @@ final class ObtenirImatgeControllerTest extends WebTestCase
             $content,
             true,
             512,
-            JSON_THROW_ON_ERROR
+            JSON_THROW_ON_ERROR,
         );
 
         self::assertIsArray($data);
