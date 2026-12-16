@@ -67,6 +67,7 @@ final readonly class DbalImatgeRepository implements ImatgeRepository
                 'SELECT
                     id,
                     imatge,
+                    fitxer,
                     extension,
                     tipus,
                     dataImatge,
@@ -87,9 +88,18 @@ final readonly class DbalImatgeRepository implements ImatgeRepository
         return $this->map($row);
     }
 
-    /**
-     * @return list<Imatge>
-     */
+    public function existsByFitxerAndTipus(
+        string $fitxer,
+        ImatgeTipus $tipus,
+    ): bool {
+        return false !== $this->connection->fetchOne(
+            sprintf(
+                'SELECT 1 FROM %s WHERE fitxer = ? AND tipus = ? LIMIT 1',
+                Tables::IMATGES,
+            ),
+            [$fitxer, $tipus->value],
+        );
+    }
 
     /**
      * @return list<Imatge>
@@ -101,6 +111,7 @@ final readonly class DbalImatgeRepository implements ImatgeRepository
                 'SELECT
                 id,
                 imatge,
+                fitxer,
                 extension,
                 tipus,
                 dataImatge,
@@ -142,6 +153,7 @@ final readonly class DbalImatgeRepository implements ImatgeRepository
     {
         return new Imatge(
             id: new ImatgeId((string) $row['id']),
+            fitxer: (string) $row['fitxer'],
             imatge: (string) $row['imatge'],
             extension: (string) $row['extension'],
             tipus: ImatgeTipus::from((string) $row['tipus']),

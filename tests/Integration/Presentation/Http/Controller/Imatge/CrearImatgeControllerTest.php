@@ -112,12 +112,14 @@ final class CrearImatgeControllerTest extends WebTestCase
         $imatge = $data['data']['imatge'] ?? null;
 
         if (is_array($imatge) && is_string($imatge['id'] ?? null)) {
+
             $this->fitxersDesats[] = self::STORAGE_PATH
                 .DIRECTORY_SEPARATOR
                 .'persona'
                 .DIRECTORY_SEPARATOR
-                .$imatge['id']
+                .$imatge['fitxer']
                 .'.jpg';
+
         }
 
         self::assertSame(
@@ -130,7 +132,10 @@ final class CrearImatgeControllerTest extends WebTestCase
             'Imatge d’integració',
             $imatge['imatge']
         );
-        self::assertSame($imatge['id'], $imatge['fitxer']);
+
+        self::assertSame('imatge-d-integracio', $imatge['fitxer']);
+        self::assertNotSame($imatge['id'], $imatge['fitxer']);
+
         self::assertSame('jpg', $imatge['extension']);
         self::assertSame('persona', $imatge['tipus']);
         self::assertNull($imatge['data_imatge']);
@@ -149,6 +154,8 @@ final class CrearImatgeControllerTest extends WebTestCase
         self::assertSame('Imatge d’integració', $row['imatge']);
         self::assertSame('persona', $row['tipus']);
         self::assertSame('jpg', $row['extension']);
+        self::assertSame('imatge-d-integracio', $row['fitxer']);
+
     }
 
     public function testCrearImatgeSenseFitxerRetorna400(): void

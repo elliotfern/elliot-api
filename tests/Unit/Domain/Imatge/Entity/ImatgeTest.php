@@ -13,12 +13,15 @@ final class ImatgeTest extends TestCase
 {
     private const UUID = '019b8f2a-1234-7000-8000-123456789abc';
 
+    private const FITXER = 'fotografia-de-prova';
+
     private function crearImatge(
         ?\DateTimeImmutable $dataImatge = null,
         ?int $any = null,
     ): Imatge {
         return new Imatge(
             id: ImatgeId::fromString(self::UUID),
+            fitxer: self::FITXER,
             imatge: 'Fotografia de prova',
             extension: 'jpg',
             tipus: ImatgeTipus::Persona,
@@ -33,8 +36,8 @@ final class ImatgeTest extends TestCase
         $imatge = $this->crearImatge();
 
         self::assertSame(self::UUID, $imatge->id()->toString());
+        self::assertSame(self::FITXER, $imatge->fitxer());
         self::assertSame('Fotografia de prova', $imatge->imatge());
-        self::assertSame(self::UUID, $imatge->fitxer());
         self::assertSame('jpg', $imatge->extension());
         self::assertSame(ImatgeTipus::Persona, $imatge->tipus());
         self::assertNull($imatge->dataImatge());
@@ -48,10 +51,21 @@ final class ImatgeTest extends TestCase
         self::assertNull($imatge->dateModified());
     }
 
+    public function testFitxerEsIndependentDeLIdentificadorUuid(): void
+    {
+        $imatge = $this->crearImatge();
+
+        self::assertNotSame(
+            $imatge->id()->toString(),
+            $imatge->fitxer(),
+        );
+    }
+
     public function testNormalitzaElsCampsDeText(): void
     {
         $imatge = new Imatge(
             id: ImatgeId::fromString(self::UUID),
+            fitxer: '  fotografia-de-prova  ',
             imatge: '  Fotografia de prova  ',
             extension: ' JPG ',
             tipus: ImatgeTipus::Persona,
@@ -60,9 +74,76 @@ final class ImatgeTest extends TestCase
             dateCreated: new \DateTimeImmutable('2026-01-01'),
         );
 
+        self::assertSame('fotografia-de-prova', $imatge->fitxer());
         self::assertSame('Fotografia de prova', $imatge->imatge());
-        self::assertSame(self::UUID, $imatge->fitxer());
         self::assertSame('jpg', $imatge->extension());
+    }
+
+    public function testPermetUnFitxerAmbGuionsINumeros(): void
+    {
+        $imatge = new Imatge(
+            id: ImatgeId::fromString(self::UUID),
+            fitxer: 'crisi-economica-alemanya-1931',
+            imatge: 'Crisi econòmica Alemanya 1931',
+            extension: 'jpg',
+            tipus: ImatgeTipus::Persona,
+            dataImatge: null,
+            any: null,
+            dateCreated: new \DateTimeImmutable('2026-01-01'),
+        );
+
+        self::assertSame(
+            'crisi-economica-alemanya-1931',
+            $imatge->fitxer(),
+        );
+    }
+
+    public function testNoPermetUnFitxerBuit(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Imatge(
+            id: ImatgeId::fromString(self::UUID),
+            fitxer: '   ',
+            imatge: 'Fotografia de prova',
+            extension: 'jpg',
+            tipus: ImatgeTipus::Persona,
+            dataImatge: null,
+            any: null,
+            dateCreated: new \DateTimeImmutable('2026-01-01'),
+        );
+    }
+
+    public function testNoPermetUnFitxerAmbCaractersInvalids(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Imatge(
+            id: ImatgeId::fromString(self::UUID),
+            fitxer: '../fotografia',
+            imatge: 'Fotografia de prova',
+            extension: 'jpg',
+            tipus: ImatgeTipus::Persona,
+            dataImatge: null,
+            any: null,
+            dateCreated: new \DateTimeImmutable('2026-01-01'),
+        );
+    }
+
+    public function testNoPermetUnFitxerAmbEspais(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Imatge(
+            id: ImatgeId::fromString(self::UUID),
+            fitxer: 'fotografia de prova',
+            imatge: 'Fotografia de prova',
+            extension: 'jpg',
+            tipus: ImatgeTipus::Persona,
+            dataImatge: null,
+            any: null,
+            dateCreated: new \DateTimeImmutable('2026-01-01'),
+        );
     }
 
     public function testNoPermetUnNomDescriptiuBuit(): void
@@ -103,6 +184,7 @@ final class ImatgeTest extends TestCase
         $imatge->rename('Nou nom descriptiu');
 
         self::assertSame('Nou nom descriptiu', $imatge->imatge());
+        self::assertSame(self::FITXER, $imatge->fitxer());
         self::assertInstanceOf(
             \DateTimeImmutable::class,
             $imatge->dateModified(),
@@ -125,6 +207,7 @@ final class ImatgeTest extends TestCase
         $imatge->changeTipus(ImatgeTipus::Blog);
 
         self::assertSame(ImatgeTipus::Blog, $imatge->tipus());
+        self::assertSame(self::FITXER, $imatge->fitxer());
         self::assertInstanceOf(
             \DateTimeImmutable::class,
             $imatge->dateModified(),
@@ -176,7 +259,7 @@ final class ImatgeTest extends TestCase
         $imatge->changeExtension('PNG');
 
         self::assertSame('png', $imatge->extension());
-        self::assertSame(self::UUID, $imatge->fitxer());
+        self::assertSame(self::FITXER, $imatge->fitxer());
 
         self::assertInstanceOf(
             \DateTimeImmutable::class,

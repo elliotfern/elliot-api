@@ -5,32 +5,31 @@ declare(strict_types=1);
 namespace App\Application\Imatge\Storage;
 
 use App\Domain\Imatge\Enum\ImatgeTipus;
-use App\Domain\Imatge\ValueObject\ImatgeId;
 
 interface ImatgeStorage
 {
     public function store(
         string $sourcePath,
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipus,
     ): string;
 
     public function replace(
         string $sourcePath,
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         string $extensionOriginal,
         ImatgeTipus $tipusNou,
     ): string;
 
     public function commitReplacement(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         string $extensionOriginal,
     ): void;
 
     public function rollbackReplacement(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         string $extensionOriginal,
         ImatgeTipus $tipusNou,
@@ -38,45 +37,45 @@ interface ImatgeStorage
     ): void;
 
     public function move(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         ImatgeTipus $tipusNou,
         string $extension,
     ): void;
 
     public function commitMove(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         string $extension,
     ): void;
 
     public function rollbackMove(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         ImatgeTipus $tipusNou,
         string $extension,
     ): void;
 
     public function prepareDelete(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipus,
         string $extension,
     ): bool;
 
     public function commitDelete(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipus,
         string $extension,
     ): void;
 
     public function rollbackDelete(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipus,
         string $extension,
     ): void;
 
     public function delete(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipus,
         string $extension,
     ): void;

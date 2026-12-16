@@ -9,6 +9,7 @@ use App\Domain\Imatge\ValueObject\ImatgeId;
 
 final class Imatge
 {
+    private string $fitxer;
     private string $imatge;
     private string $extension;
     private ImatgeTipus $tipus;
@@ -17,6 +18,7 @@ final class Imatge
 
     public function __construct(
         private readonly ImatgeId $id,
+        string $fitxer,
         string $imatge,
         string $extension,
         ImatgeTipus $tipus,
@@ -25,6 +27,7 @@ final class Imatge
         private readonly \DateTimeImmutable $dateCreated,
         private ?\DateTimeImmutable $dateModified = null,
     ) {
+        $this->fitxer = $this->normalitzarFitxer($fitxer);
         $this->imatge = $this->normalitzarImatge($imatge);
         $this->extension = $this->normalitzarExtension($extension);
         $this->tipus = $tipus;
@@ -41,11 +44,11 @@ final class Imatge
     }
 
     /**
-     * Nom físic del fitxer, derivat de l'identificador UUID.
+     * Nom físic del fitxer, independent de l'identificador UUID.
      */
     public function fitxer(): string
     {
-        return $this->id->toString();
+        return $this->fitxer;
     }
 
     public function imatge(): string
@@ -130,6 +133,20 @@ final class Imatge
 
         $this->extension = $extension;
         $this->markAsModified();
+    }
+
+    private function normalitzarFitxer(string $fitxer): string
+    {
+        $fitxer = trim($fitxer);
+
+        if (
+            '' === $fitxer
+            || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $fitxer)
+        ) {
+            throw new \InvalidArgumentException('El nom físic del fitxer no és vàlid.');
+        }
+
+        return $fitxer;
     }
 
     private function normalitzarImatge(string $imatge): string

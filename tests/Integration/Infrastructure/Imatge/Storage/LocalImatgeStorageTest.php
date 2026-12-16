@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Integration\Infrastructure\Imatge\Storage;
 
 use App\Domain\Imatge\Enum\ImatgeTipus;
-use App\Domain\Imatge\ValueObject\ImatgeId;
 use App\Infrastructure\Imatge\Storage\LocalImatgeStorage;
 use PHPUnit\Framework\TestCase;
 
@@ -40,16 +39,16 @@ final class LocalImatgeStorageTest extends TestCase
     public function testStoreDesaUnaImatgeJpeg(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $extension = $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $destination = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -65,31 +64,31 @@ final class LocalImatgeStorageTest extends TestCase
     public function testStoreUtilitzaElMimeRealINoLextensioOriginal(): void
     {
         $sourcePath = $this->crearImatgeJpeg('imatge.png');
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $extension = $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         self::assertSame('jpg', $extension);
         self::assertFileExists(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg'),
         );
         self::assertFileDoesNotExist(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'png'),
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'png'),
         );
     }
 
     public function testStoreCreaElDirectoriSiNoExisteix(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::HistoriaImatge,
         );
 
@@ -101,11 +100,11 @@ final class LocalImatgeStorageTest extends TestCase
     public function testStoreUtilitzaElDirectoriWebIcones(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Icones,
         );
 
@@ -114,8 +113,24 @@ final class LocalImatgeStorageTest extends TestCase
             .DIRECTORY_SEPARATOR
             .'web-icones'
             .DIRECTORY_SEPARATOR
-            .$id->toString()
+            .$fitxer
             .'.jpg',
+        );
+    }
+
+    public function testStoreRebutjaUnNomDeFitxerInsegur(): void
+    {
+        $sourcePath = $this->crearImatgeJpeg();
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage(
+            'El nom del fitxer de la imatge no és vàlid.',
+        );
+
+        $this->storage->store(
+            $sourcePath,
+            '../imatge',
+            ImatgeTipus::HistoriaImatge,
         );
     }
 
@@ -125,7 +140,7 @@ final class LocalImatgeStorageTest extends TestCase
 
         $this->storage->store(
             $this->rootPath.DIRECTORY_SEPARATOR.'inexistent.jpg',
-            $this->nouImatgeId(),
+            'imatge-inexistent',
             ImatgeTipus::Persona,
         );
     }
@@ -138,7 +153,7 @@ final class LocalImatgeStorageTest extends TestCase
 
         $this->storage->store(
             $sourcePath,
-            $this->nouImatgeId(),
+            'imatge-inexistent',
             ImatgeTipus::Persona,
         );
     }
@@ -158,7 +173,7 @@ final class LocalImatgeStorageTest extends TestCase
 
         $this->storage->store(
             $sourcePath,
-            $this->nouImatgeId(),
+            'imatge-inexistent',
             ImatgeTipus::Persona,
         );
     }
@@ -166,11 +181,11 @@ final class LocalImatgeStorageTest extends TestCase
     public function testStoreRebutjaUnIdentificadorJaExistent(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
@@ -178,7 +193,7 @@ final class LocalImatgeStorageTest extends TestCase
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
     }
@@ -186,16 +201,16 @@ final class LocalImatgeStorageTest extends TestCase
     public function testDeleteEliminaUnaImatge(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $destination = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -203,7 +218,7 @@ final class LocalImatgeStorageTest extends TestCase
         self::assertFileExists($destination);
 
         $this->storage->delete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -214,29 +229,29 @@ final class LocalImatgeStorageTest extends TestCase
     public function testDeleteAcceptaUnaExtensioAmbPuntIMajuscules(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $this->storage->delete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             '.JPG',
         );
 
         self::assertFileDoesNotExist(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg'),
         );
     }
 
     public function testDeleteNoFallaSiLaImatgeNoExisteix(): void
     {
         $this->storage->delete(
-            $this->nouImatgeId(),
+            'imatge-inexistent',
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -249,7 +264,7 @@ final class LocalImatgeStorageTest extends TestCase
         $this->expectException(\RuntimeException::class);
 
         $this->storage->delete(
-            $this->nouImatgeId(),
+            'imatge-inexistent',
             ImatgeTipus::Persona,
             'svg',
         );
@@ -266,23 +281,23 @@ final class LocalImatgeStorageTest extends TestCase
         $novaPath = $this->crearImatgeJpeg('nova-real.jpg');
         file_put_contents($novaPath, file_get_contents($originalPath).'nova');
 
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $originalPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $original = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
 
         $extension = $this->storage->replace(
             $novaPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
             ImatgeTipus::Persona,
@@ -306,17 +321,17 @@ final class LocalImatgeStorageTest extends TestCase
         $originalPath = $this->crearImatgeJpeg('original.jpg');
         $novaPath = $this->crearImatgeJpeg('nova.jpg');
 
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $originalPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $extension = $this->storage->replace(
             $novaPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
             ImatgeTipus::Blog,
@@ -325,15 +340,15 @@ final class LocalImatgeStorageTest extends TestCase
         self::assertSame('jpg', $extension);
 
         self::assertFileExists(
-            $this->pathImatge($id, ImatgeTipus::Blog, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Blog, 'jpg'),
         );
 
         self::assertFileDoesNotExist(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg'),
         );
 
         self::assertFileExists(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'jpg').'.backup',
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg').'.backup',
         );
     }
 
@@ -342,17 +357,17 @@ final class LocalImatgeStorageTest extends TestCase
         $originalPath = $this->crearImatgeJpeg('original.jpg');
         $novaPath = $this->crearImatgePng();
 
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $originalPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $extension = $this->storage->replace(
             $novaPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
             ImatgeTipus::Persona,
@@ -361,15 +376,15 @@ final class LocalImatgeStorageTest extends TestCase
         self::assertSame('png', $extension);
 
         self::assertFileExists(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'png'),
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'png'),
         );
 
         self::assertFileDoesNotExist(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg'),
         );
 
         self::assertFileExists(
-            $this->pathImatge($id, ImatgeTipus::Persona, 'jpg').'.backup',
+            $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg').'.backup',
         );
     }
 
@@ -377,16 +392,16 @@ final class LocalImatgeStorageTest extends TestCase
     {
         $originalPath = $this->crearImatgeJpeg();
         $novaPath = $this->crearFitxerText();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $originalPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $original = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -396,7 +411,7 @@ final class LocalImatgeStorageTest extends TestCase
         try {
             $this->storage->replace(
                 $novaPath,
-                $id,
+                $fitxer,
                 ImatgeTipus::Persona,
                 'jpg',
                 ImatgeTipus::Blog,
@@ -417,24 +432,24 @@ final class LocalImatgeStorageTest extends TestCase
     {
         $originalPath = $this->crearImatgeJpeg('original.jpg');
         $novaPath = $this->crearImatgeJpeg('nova.jpg');
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $originalPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $this->storage->replace(
             $novaPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
             ImatgeTipus::Blog,
         );
 
         $backup = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         ).'.backup';
@@ -442,14 +457,14 @@ final class LocalImatgeStorageTest extends TestCase
         self::assertFileExists($backup);
 
         $this->storage->commitReplacement(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
 
         self::assertFileDoesNotExist($backup);
         self::assertFileExists(
-            $this->pathImatge($id, ImatgeTipus::Blog, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Blog, 'jpg'),
         );
     }
 
@@ -460,16 +475,16 @@ final class LocalImatgeStorageTest extends TestCase
 
         file_put_contents($novaPath, file_get_contents($originalPath).'nova');
 
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $originalPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $original = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -478,14 +493,14 @@ final class LocalImatgeStorageTest extends TestCase
 
         $this->storage->replace(
             $novaPath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
             ImatgeTipus::Blog,
         );
 
         $this->storage->rollbackReplacement(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
             ImatgeTipus::Blog,
@@ -499,17 +514,10 @@ final class LocalImatgeStorageTest extends TestCase
         );
 
         self::assertFileDoesNotExist(
-            $this->pathImatge($id, ImatgeTipus::Blog, 'jpg'),
+            $this->pathImatge($fitxer, ImatgeTipus::Blog, 'jpg'),
         );
 
         self::assertFileDoesNotExist($original.'.backup');
-    }
-
-    private function nouImatgeId(): ImatgeId
-    {
-        return ImatgeId::fromString(
-            \Ramsey\Uuid\Uuid::uuid7()->toString(),
-        );
     }
 
     private function crearImatgeJpeg(
@@ -575,7 +583,7 @@ final class LocalImatgeStorageTest extends TestCase
     }
 
     private function pathImatge(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipus,
         string $extension,
     ): string {
@@ -588,7 +596,7 @@ final class LocalImatgeStorageTest extends TestCase
             .DIRECTORY_SEPARATOR
             .$directori
             .DIRECTORY_SEPARATOR
-            .$id->toString()
+            .$fitxer
             .'.'
             .$extension;
     }
@@ -623,19 +631,76 @@ final class LocalImatgeStorageTest extends TestCase
         rmdir($directory);
     }
 
+    public function testMoveTraslladaLaImatgeIConservaElRespatller(): void
+    {
+        $sourcePath = $this->crearImatgeJpeg();
+        $fitxer = 'imatge-test';
+
+        $this->storage->store($sourcePath, $fitxer, ImatgeTipus::Persona);
+
+        $original = $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg');
+        $nou = $this->pathImatge($fitxer, ImatgeTipus::Blog, 'jpg');
+
+        $this->storage->move(
+            $fitxer,
+            ImatgeTipus::Persona,
+            ImatgeTipus::Blog,
+            'jpg',
+        );
+
+        self::assertFileDoesNotExist($original);
+        self::assertFileExists($original.'.backup');
+        self::assertFileExists($nou);
+    }
+
+    public function testCommitMoveEliminaElRespatller(): void
+    {
+        $sourcePath = $this->crearImatgeJpeg();
+        $fitxer = 'imatge-test';
+
+        $this->storage->store($sourcePath, $fitxer, ImatgeTipus::Persona);
+        $this->storage->move($fitxer, ImatgeTipus::Persona, ImatgeTipus::Blog, 'jpg');
+        $backup = $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg').'.backup';
+
+        self::assertFileExists($backup);
+
+        $this->storage->commitMove($fitxer, ImatgeTipus::Persona, 'jpg');
+
+        self::assertFileDoesNotExist($backup);
+        self::assertFileExists($this->pathImatge($fitxer, ImatgeTipus::Blog, 'jpg'));
+    }
+
+    public function testRollbackMoveRecuperaElFitxerOriginal(): void
+    {
+        $sourcePath = $this->crearImatgeJpeg();
+        $fitxer = 'imatge-test';
+
+        $this->storage->store($sourcePath, $fitxer, ImatgeTipus::Persona);
+        $original = $this->pathImatge($fitxer, ImatgeTipus::Persona, 'jpg');
+        $contingutOriginal = file_get_contents($original);
+
+        $this->storage->move($fitxer, ImatgeTipus::Persona, ImatgeTipus::Blog, 'jpg');
+        $this->storage->rollbackMove($fitxer, ImatgeTipus::Persona, ImatgeTipus::Blog, 'jpg');
+
+        self::assertFileExists($original);
+        self::assertSame($contingutOriginal, file_get_contents($original));
+        self::assertFileDoesNotExist($this->pathImatge($fitxer, ImatgeTipus::Blog, 'jpg'));
+        self::assertFileDoesNotExist($original.'.backup');
+    }
+
     public function testPrepareDeleteApartaElFitxerOriginal(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $original = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -645,7 +710,7 @@ final class LocalImatgeStorageTest extends TestCase
         self::assertFileExists($original);
 
         $prepared = $this->storage->prepareDelete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -658,7 +723,7 @@ final class LocalImatgeStorageTest extends TestCase
     public function testPrepareDeleteRetornaFalseSiElFitxerNoExisteix(): void
     {
         $prepared = $this->storage->prepareDelete(
-            $this->nouImatgeId(),
+            'imatge-inexistent',
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -669,28 +734,28 @@ final class LocalImatgeStorageTest extends TestCase
     public function testCommitDeleteEliminaDefinitivamentElFitxer(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $original = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
 
         $this->storage->prepareDelete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
 
         $this->storage->commitDelete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -702,16 +767,16 @@ final class LocalImatgeStorageTest extends TestCase
     public function testRollbackDeleteRecuperaElFitxerOriginal(): void
     {
         $sourcePath = $this->crearImatgeJpeg();
-        $id = $this->nouImatgeId();
+        $fitxer = 'imatge-test';
 
         $this->storage->store(
             $sourcePath,
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
         );
 
         $original = $this->pathImatge(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
@@ -719,13 +784,13 @@ final class LocalImatgeStorageTest extends TestCase
         $contingutOriginal = file_get_contents($original);
 
         $this->storage->prepareDelete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );
 
         $this->storage->rollbackDelete(
-            $id,
+            $fitxer,
             ImatgeTipus::Persona,
             'jpg',
         );

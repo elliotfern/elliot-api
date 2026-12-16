@@ -34,6 +34,7 @@ final readonly class ActualitzarImatgeUseCase
             throw new NotFoundException('La imatge indicada no existeix.');
         }
 
+        $fitxer = $imatge->fitxer();
         $tipusOriginal = $imatge->tipus();
         $extensionOriginal = $imatge->extension();
 
@@ -45,14 +46,14 @@ final readonly class ActualitzarImatgeUseCase
         if (null !== $sourcePath) {
             $extensionNova = $this->imatgeStorage->replace(
                 $sourcePath,
-                $imatgeId,
+                $fitxer,
                 $tipusOriginal,
                 $extensionOriginal,
                 $tipus,
             );
         } elseif ($tipusCanviat) {
             $this->imatgeStorage->move(
-                $imatgeId,
+                $fitxer,
                 $tipusOriginal,
                 $tipus,
                 $extensionOriginal,
@@ -70,7 +71,7 @@ final readonly class ActualitzarImatgeUseCase
             if ($fitxerSubstituit) {
                 try {
                     $this->imatgeStorage->rollbackReplacement(
-                        $imatgeId,
+                        $fitxer,
                         $tipusOriginal,
                         $extensionOriginal,
                         $tipus,
@@ -82,7 +83,7 @@ final readonly class ActualitzarImatgeUseCase
             } elseif ($tipusCanviat) {
                 try {
                     $this->imatgeStorage->rollbackMove(
-                        $imatgeId,
+                        $fitxer,
                         $tipusOriginal,
                         $tipus,
                         $extensionOriginal,
@@ -98,13 +99,13 @@ final readonly class ActualitzarImatgeUseCase
         try {
             if ($fitxerSubstituit) {
                 $this->imatgeStorage->commitReplacement(
-                    $imatgeId,
+                    $fitxer,
                     $tipusOriginal,
                     $extensionOriginal,
                 );
             } elseif ($tipusCanviat) {
                 $this->imatgeStorage->commitMove(
-                    $imatgeId,
+                    $fitxer,
                     $tipusOriginal,
                     $extensionOriginal,
                 );

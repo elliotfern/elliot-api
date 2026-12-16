@@ -27,7 +27,7 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
         $this->connection = static::getContainer()->get(Connection::class);
 
         $this->repository = new DbalImatgeRepository(
-            $this->connection
+            $this->connection,
         );
     }
 
@@ -39,7 +39,7 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
 
         $row = $this->connection->fetchAssociative(
             'SELECT * FROM db_img WHERE id = :id',
-            ['id' => $imatge->id()->value()]
+            ['id' => $imatge->id()->value()],
         );
 
         self::assertIsArray($row);
@@ -48,15 +48,9 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
         self::assertSame($imatge->fitxer(), $row['fitxer']);
         self::assertSame('jpg', $row['extension']);
         self::assertSame('persona', $row['tipus']);
-        self::assertSame(
-            '2026-01-15 12:30:00',
-            $row['dataImatge']
-        );
+        self::assertSame('2026-01-15 12:30:00', $row['dataImatge']);
         self::assertNull($row['any']);
-        self::assertSame(
-            '2026-01-01',
-            $row['dateCreated']
-        );
+        self::assertSame('2026-01-01', $row['dateCreated']);
         self::assertNull($row['dateModified']);
     }
 
@@ -71,23 +65,20 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
         self::assertInstanceOf(Imatge::class, $resultat);
         self::assertSame(
             $imatge->id()->toString(),
-            $resultat->id()->toString()
+            $resultat->id()->toString(),
         );
         self::assertSame('Barcelona', $resultat->imatge());
         self::assertSame($imatge->fitxer(), $resultat->fitxer());
         self::assertSame('jpg', $resultat->extension());
-        self::assertSame(
-            ImatgeTipus::Persona,
-            $resultat->tipus()
-        );
+        self::assertSame(ImatgeTipus::Persona, $resultat->tipus());
         self::assertSame(
             '2026-01-15 12:30:00',
-            $resultat->dataImatge()?->format('Y-m-d H:i:s')
+            $resultat->dataImatge()?->format('Y-m-d H:i:s'),
         );
         self::assertNull($resultat->any());
         self::assertSame(
             '2026-01-01',
-            $resultat->dateCreated()->format('Y-m-d')
+            $resultat->dateCreated()->format('Y-m-d'),
         );
         self::assertNull($resultat->dateModified());
     }
@@ -127,6 +118,7 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
 
         $imatgeActualitzada = new Imatge(
             id: $imatge->id(),
+            fitxer: $imatge->fitxer(),
             imatge: 'Barcelona actualitzada',
             extension: 'png',
             tipus: ImatgeTipus::Blog,
@@ -141,21 +133,19 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
         $resultat = $this->repository->findById($imatge->id());
 
         self::assertInstanceOf(Imatge::class, $resultat);
-        self::assertSame(
-            'Barcelona actualitzada',
-            $resultat->imatge()
-        );
+        self::assertSame('Barcelona actualitzada', $resultat->imatge());
+        self::assertSame($imatge->fitxer(), $resultat->fitxer());
         self::assertSame('png', $resultat->extension());
         self::assertSame(ImatgeTipus::Blog, $resultat->tipus());
         self::assertNull($resultat->dataImatge());
         self::assertSame(1939, $resultat->any());
         self::assertSame(
             $imatge->dateCreated()->format('Y-m-d'),
-            $resultat->dateCreated()->format('Y-m-d')
+            $resultat->dateCreated()->format('Y-m-d'),
         );
         self::assertSame(
             '2026-02-20',
-            $resultat->dateModified()?->format('Y-m-d')
+            $resultat->dateModified()?->format('Y-m-d'),
         );
     }
 
@@ -167,6 +157,7 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
 
         $imatgeActualitzada = new Imatge(
             id: $imatge->id(),
+            fitxer: $imatge->fitxer(),
             imatge: 'Barcelona actualitzada',
             extension: 'png',
             tipus: ImatgeTipus::Blog,
@@ -180,11 +171,39 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
 
         $row = $this->connection->fetchAssociative(
             'SELECT fitxer FROM db_img WHERE id = :id',
-            ['id' => $imatge->id()->value()]
+            ['id' => $imatge->id()->value()],
         );
 
         self::assertIsArray($row);
         self::assertSame($imatge->fitxer(), $row['fitxer']);
+    }
+
+    public function testExisteixFitxerDinsDelMateixTipus(): void
+    {
+        $imatge = $this->crearImatge();
+
+        $this->repository->create($imatge);
+
+        self::assertTrue(
+            $this->repository->existsByFitxerAndTipus(
+                $imatge->fitxer(),
+                $imatge->tipus(),
+            ),
+        );
+    }
+
+    public function testNoExisteixFitxerDinsDUnAltreTipus(): void
+    {
+        $imatge = $this->crearImatge();
+
+        $this->repository->create($imatge);
+
+        self::assertFalse(
+            $this->repository->existsByFitxerAndTipus(
+                $imatge->fitxer(),
+                ImatgeTipus::HistoriaImatge,
+            ),
+        );
     }
 
     public function testDeleteEliminaUnaImatge(): void
@@ -196,7 +215,7 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
         $this->repository->delete($imatge->id());
 
         self::assertNull(
-            $this->repository->findById($imatge->id())
+            $this->repository->findById($imatge->id()),
         );
     }
 
@@ -206,12 +225,15 @@ final class DbalImatgeRepositoryTest extends KernelTestCase
     ): Imatge {
         if (null === $dataImatge && null === $any) {
             $dataImatge = new \DateTimeImmutable(
-                '2026-01-15 12:30:00'
+                '2026-01-15 12:30:00',
             );
         }
 
+        $uuid = Uuid::uuid7();
+
         return new Imatge(
-            id: ImatgeId::fromString(Uuid::uuid7()->toString()),
+            id: ImatgeId::fromString($uuid->toString()),
+            fitxer: 'barcelona-'.$uuid->getHex(),
             imatge: 'Barcelona',
             extension: 'jpg',
             tipus: ImatgeTipus::Persona,

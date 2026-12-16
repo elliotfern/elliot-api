@@ -10,7 +10,6 @@ use App\Application\Shared\UuidGenerator;
 use App\Domain\Imatge\Entity\Imatge;
 use App\Domain\Imatge\Enum\ImatgeTipus;
 use App\Domain\Imatge\Repository\ImatgeRepository;
-use App\Domain\Imatge\ValueObject\ImatgeId;
 use PHPUnit\Framework\TestCase;
 
 final class CrearImatgeUseCaseTest extends TestCase
@@ -26,6 +25,12 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage = $this->createMock(ImatgeStorage::class);
         $uuidGenerator = $this->createMock(UuidGenerator::class);
 
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with('barcelona', ImatgeTipus::Persona)
+            ->willReturn(false);
+
         $uuidGenerator
             ->expects(self::once())
             ->method('generateBinary')
@@ -36,9 +41,7 @@ final class CrearImatgeUseCaseTest extends TestCase
             ->method('store')
             ->with(
                 self::SOURCE_PATH,
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::UUID_BINARY === $id->value(),
-                ),
+                'barcelona',
                 ImatgeTipus::Persona,
             )
             ->willReturn(self::EXTENSION);
@@ -48,12 +51,17 @@ final class CrearImatgeUseCaseTest extends TestCase
             ->method('create')
             ->with(self::callback(
                 static fn (Imatge $imatge): bool => self::NOM === $imatge->imatge()
+                    && 'barcelona' === $imatge->fitxer()
                     && self::EXTENSION === $imatge->extension()
                     && ImatgeTipus::Persona === $imatge->tipus()
                     && self::UUID_BINARY === $imatge->id()->value(),
             ));
 
-        $useCase = new CrearImatgeUseCase($repository, $storage, $uuidGenerator);
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
 
         $imatge = $useCase->execute(
             sourcePath: self::SOURCE_PATH,
@@ -63,15 +71,25 @@ final class CrearImatgeUseCaseTest extends TestCase
 
         self::assertInstanceOf(Imatge::class, $imatge);
         self::assertSame(self::NOM, $imatge->imatge());
+        self::assertSame('barcelona', $imatge->fitxer());
         self::assertSame(self::EXTENSION, $imatge->extension());
         self::assertSame(ImatgeTipus::Persona, $imatge->tipus());
     }
 
-    public function testEliminaElFitxerSiLaConstruccioDeLaEntitatFalla(): void
+    public function testGeneraFitxerSlugAmbAccents(): void
     {
         $repository = $this->createMock(ImatgeRepository::class);
         $storage = $this->createMock(ImatgeStorage::class);
         $uuidGenerator = $this->createStub(UuidGenerator::class);
+
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with(
+                'crisi-economica-alemanya-1931',
+                ImatgeTipus::HistoriaImatge,
+            )
+            ->willReturn(false);
 
         $uuidGenerator
             ->method('generateBinary')
@@ -80,15 +98,207 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'crisi-economica-alemanya-1931',
+                ImatgeTipus::HistoriaImatge,
+            )
+            ->willReturn(self::EXTENSION);
+
+        $repository
+            ->expects(self::once())
+            ->method('create')
+            ->with(self::callback(
+                static fn (Imatge $imatge): bool => 'crisi-economica-alemanya-1931'
+                    === $imatge->fitxer(),
+            ));
+
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
+
+        $imatge = $useCase->execute(
+            sourcePath: self::SOURCE_PATH,
+            nom: 'Crisi econòmica Alemanya 1931',
+            tipus: ImatgeTipus::HistoriaImatge,
+        );
+
+        self::assertSame(
+            'crisi-economica-alemanya-1931',
+            $imatge->fitxer(),
+        );
+    }
+
+    public function testGeneraSufixQuanElFitxerJaExisteix(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+        $uuidGenerator = $this->createStub(UuidGenerator::class);
+
+        $repository
+            ->expects(self::exactly(3))
+            ->method('existsByFitxerAndTipus')
+            ->with(
+                self::callback(
+                    static fn (string $fitxer): bool => in_array(
+                        $fitxer,
+                        ['barcelona', 'barcelona-2', 'barcelona-3'],
+                        true,
+                    ),
+                ),
+                ImatgeTipus::Persona,
+            )
+            ->willReturnOnConsecutiveCalls(true, true, false);
+
+        $uuidGenerator
+            ->method('generateBinary')
+            ->willReturn(self::UUID_BINARY);
+
+        $storage
+            ->expects(self::once())
+            ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'barcelona-3',
+                ImatgeTipus::Persona,
+            )
+            ->willReturn(self::EXTENSION);
+
+        $repository
+            ->expects(self::once())
+            ->method('create')
+            ->with(self::callback(
+                static fn (Imatge $imatge): bool => 'barcelona-3'
+                    === $imatge->fitxer(),
+            ));
+
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
+
+        $imatge = $useCase->execute(
+            sourcePath: self::SOURCE_PATH,
+            nom: self::NOM,
+            tipus: ImatgeTipus::Persona,
+        );
+
+        self::assertSame('barcelona-3', $imatge->fitxer());
+    }
+
+    public function testPermetElMateixFitxerEnTipusDiferents(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+        $uuidGenerator = $this->createStub(UuidGenerator::class);
+
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with('barcelona', ImatgeTipus::HistoriaImatge)
+            ->willReturn(false);
+
+        $uuidGenerator
+            ->method('generateBinary')
+            ->willReturn(self::UUID_BINARY);
+
+        $storage
+            ->expects(self::once())
+            ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'barcelona',
+                ImatgeTipus::HistoriaImatge,
+            )
+            ->willReturn(self::EXTENSION);
+
+        $repository
+            ->expects(self::once())
+            ->method('create');
+
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
+
+        $imatge = $useCase->execute(
+            sourcePath: self::SOURCE_PATH,
+            nom: self::NOM,
+            tipus: ImatgeTipus::HistoriaImatge,
+        );
+
+        self::assertSame('barcelona', $imatge->fitxer());
+        self::assertSame(ImatgeTipus::HistoriaImatge, $imatge->tipus());
+    }
+
+    public function testRebutjaUnNomQueNoGeneraUnSlugValid(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+        $uuidGenerator = $this->createMock(UuidGenerator::class);
+
+        $repository
+            ->expects(self::never())
+            ->method('existsByFitxerAndTipus');
+
+        $storage
+            ->expects(self::never())
+            ->method('store');
+
+        $uuidGenerator
+            ->expects(self::never())
+            ->method('generateBinary');
+
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $useCase->execute(
+            sourcePath: self::SOURCE_PATH,
+            nom: '!!!',
+            tipus: ImatgeTipus::Persona,
+        );
+    }
+
+    public function testEliminaElFitxerSiLaConstruccioDeLaEntitatFalla(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+        $uuidGenerator = $this->createStub(UuidGenerator::class);
+
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with('barcelona', ImatgeTipus::Persona)
+            ->willReturn(false);
+
+        $uuidGenerator
+            ->method('generateBinary')
+            ->willReturn(self::UUID_BINARY);
+
+        $storage
+            ->expects(self::once())
+            ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'barcelona',
+                ImatgeTipus::Persona,
+            )
             ->willReturn(self::EXTENSION);
 
         $storage
             ->expects(self::once())
             ->method('delete')
             ->with(
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::UUID_BINARY === $id->value(),
-                ),
+                'barcelona',
                 ImatgeTipus::Persona,
                 self::EXTENSION,
             );
@@ -97,7 +307,11 @@ final class CrearImatgeUseCaseTest extends TestCase
             ->expects(self::never())
             ->method('create');
 
-        $useCase = new CrearImatgeUseCase($repository, $storage, $uuidGenerator);
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
 
         $this->expectException(\InvalidArgumentException::class);
 
@@ -116,6 +330,12 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage = $this->createMock(ImatgeStorage::class);
         $uuidGenerator = $this->createStub(UuidGenerator::class);
 
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with('barcelona', ImatgeTipus::Persona)
+            ->willReturn(false);
+
         $uuidGenerator
             ->method('generateBinary')
             ->willReturn(self::UUID_BINARY);
@@ -123,15 +343,18 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'barcelona',
+                ImatgeTipus::Persona,
+            )
             ->willReturn(self::EXTENSION);
 
         $storage
             ->expects(self::once())
             ->method('delete')
             ->with(
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::UUID_BINARY === $id->value(),
-                ),
+                'barcelona',
                 ImatgeTipus::Persona,
                 self::EXTENSION,
             );
@@ -143,7 +366,11 @@ final class CrearImatgeUseCaseTest extends TestCase
             ->method('create')
             ->willThrowException($originalException);
 
-        $useCase = new CrearImatgeUseCase($repository, $storage, $uuidGenerator);
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
 
         try {
             $useCase->execute(
@@ -164,12 +391,23 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage = $this->createMock(ImatgeStorage::class);
         $uuidGenerator = $this->createStub(UuidGenerator::class);
 
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with('barcelona', ImatgeTipus::Persona)
+            ->willReturn(false);
+
         $uuidGenerator
             ->method('generateBinary')
             ->willReturn(self::UUID_BINARY);
 
         $storage
             ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'barcelona',
+                ImatgeTipus::Persona,
+            )
             ->willReturn(self::EXTENSION);
 
         $originalException = new \RuntimeException('Error de persistència.');
@@ -183,9 +421,18 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('delete')
+            ->with(
+                'barcelona',
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willThrowException($cleanupException);
 
-        $useCase = new CrearImatgeUseCase($repository, $storage, $uuidGenerator);
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
 
         try {
             $useCase->execute(
@@ -210,6 +457,12 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage = $this->createMock(ImatgeStorage::class);
         $uuidGenerator = $this->createStub(UuidGenerator::class);
 
+        $repository
+            ->expects(self::once())
+            ->method('existsByFitxerAndTipus')
+            ->with('barcelona', ImatgeTipus::Persona)
+            ->willReturn(false);
+
         $uuidGenerator
             ->method('generateBinary')
             ->willReturn(self::UUID_BINARY);
@@ -217,6 +470,11 @@ final class CrearImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('store')
+            ->with(
+                self::SOURCE_PATH,
+                'barcelona',
+                ImatgeTipus::Persona,
+            )
             ->willThrowException(
                 new \RuntimeException('Error emmagatzemant el fitxer.'),
             );
@@ -229,7 +487,11 @@ final class CrearImatgeUseCaseTest extends TestCase
             ->expects(self::never())
             ->method('create');
 
-        $useCase = new CrearImatgeUseCase($repository, $storage, $uuidGenerator);
+        $useCase = new CrearImatgeUseCase(
+            $repository,
+            $storage,
+            $uuidGenerator,
+        );
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Error emmagatzemant el fitxer.');

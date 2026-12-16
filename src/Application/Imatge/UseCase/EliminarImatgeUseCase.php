@@ -25,11 +25,12 @@ final readonly class EliminarImatgeUseCase
             throw new NotFoundException('La imatge indicada no existeix.');
         }
 
+        $fitxer = $imatge->fitxer();
         $tipus = $imatge->tipus();
         $extension = $imatge->extension();
 
         $fitxerPreparat = $this->imatgeStorage->prepareDelete(
-            $imatgeId,
+            $fitxer,
             $tipus,
             $extension,
         );
@@ -40,7 +41,7 @@ final readonly class EliminarImatgeUseCase
             if ($fitxerPreparat) {
                 try {
                     $this->imatgeStorage->rollbackDelete(
-                        $imatgeId,
+                        $fitxer,
                         $tipus,
                         $extension,
                     );
@@ -58,7 +59,7 @@ final readonly class EliminarImatgeUseCase
 
         try {
             $this->imatgeStorage->commitDelete(
-                $imatgeId,
+                $fitxer,
                 $tipus,
                 $extension,
             );

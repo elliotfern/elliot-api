@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class ActualitzarImatgeUseCaseTest extends TestCase
 {
     private const string ID = '019b2f3a-7c4d-7abc-8def-0123456789ab';
+    private const string FITXER = 'barcelona';
     private const string SOURCE_PATH = '/tmp/foto-nova.png';
     private const string NOM = 'Barcelona actualitzada';
     private const string EXTENSION_ORIGINAL = 'jpg';
@@ -27,7 +28,6 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage = $this->createMock(ImatgeStorage::class);
 
         $imatge = $this->crearImatge();
-
         $novaDataImatge = new \DateTimeImmutable('2026-06-15');
 
         $repository
@@ -43,9 +43,7 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
             ->method('replace')
             ->with(
                 self::SOURCE_PATH,
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::ID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
                 self::EXTENSION_ORIGINAL,
                 ImatgeTipus::Blog,
@@ -57,6 +55,7 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
             ->method('update')
             ->with(self::callback(
                 static fn (Imatge $imatgeActualitzada): bool => self::NOM === $imatgeActualitzada->imatge()
+                    && self::FITXER === $imatgeActualitzada->fitxer()
                     && ImatgeTipus::Blog === $imatgeActualitzada->tipus()
                     && self::EXTENSION_NOVA === $imatgeActualitzada->extension()
                     && $novaDataImatge == $imatgeActualitzada->dataImatge()
@@ -68,9 +67,7 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
             ->expects(self::once())
             ->method('commitReplacement')
             ->with(
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::ID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
                 self::EXTENSION_ORIGINAL,
             );
@@ -91,6 +88,7 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
 
         self::assertSame($imatge, $resultat);
         self::assertSame(self::NOM, $resultat->imatge());
+        self::assertSame(self::FITXER, $resultat->fitxer());
         self::assertSame(ImatgeTipus::Blog, $resultat->tipus());
         self::assertSame(self::EXTENSION_NOVA, $resultat->extension());
         self::assertSame($novaDataImatge, $resultat->dataImatge());
@@ -154,6 +152,13 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('replace')
+            ->with(
+                self::SOURCE_PATH,
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+                ImatgeTipus::Blog,
+            )
             ->willThrowException($originalException);
 
         $storage
@@ -198,15 +203,20 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('replace')
+            ->with(
+                self::SOURCE_PATH,
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+                ImatgeTipus::Blog,
+            )
             ->willReturn(self::EXTENSION_NOVA);
 
         $storage
             ->expects(self::once())
             ->method('rollbackReplacement')
             ->with(
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::ID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
                 self::EXTENSION_ORIGINAL,
                 ImatgeTipus::Blog,
@@ -247,6 +257,13 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('replace')
+            ->with(
+                self::SOURCE_PATH,
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+                ImatgeTipus::Blog,
+            )
             ->willReturn(self::EXTENSION_NOVA);
 
         $originalException = new \RuntimeException(
@@ -262,9 +279,7 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
             ->expects(self::once())
             ->method('rollbackReplacement')
             ->with(
-                self::callback(
-                    static fn (ImatgeId $id): bool => self::ID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
                 self::EXTENSION_ORIGINAL,
                 ImatgeTipus::Blog,
@@ -303,7 +318,15 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
             ->willReturn($imatge);
 
         $storage
+            ->expects(self::once())
             ->method('replace')
+            ->with(
+                self::SOURCE_PATH,
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+                ImatgeTipus::Blog,
+            )
             ->willReturn(self::EXTENSION_NOVA);
 
         $originalException = new \RuntimeException(
@@ -322,6 +345,13 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('rollbackReplacement')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+                ImatgeTipus::Blog,
+                self::EXTENSION_NOVA,
+            )
             ->willThrowException($rollbackException);
 
         $storage
@@ -368,6 +398,13 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('replace')
+            ->with(
+                self::SOURCE_PATH,
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+                ImatgeTipus::Blog,
+            )
             ->willReturn(self::EXTENSION_NOVA);
 
         $repository
@@ -381,6 +418,11 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         $storage
             ->expects(self::once())
             ->method('commitReplacement')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+            )
             ->willThrowException($commitException);
 
         $storage
@@ -408,11 +450,208 @@ final class ActualitzarImatgeUseCaseTest extends TestCase
         }
     }
 
+    public function testCanviaElTipusMoventElFitxerCorrectament(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+
+        $imatge = $this->crearImatge();
+
+        $repository
+            ->expects(self::once())
+            ->method('findById')
+            ->willReturn($imatge);
+
+        $storage
+            ->expects(self::once())
+            ->method('move')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                ImatgeTipus::Blog,
+                self::EXTENSION_ORIGINAL,
+            );
+
+        $repository
+            ->expects(self::once())
+            ->method('update')
+            ->with(self::callback(
+                static fn (Imatge $imatgeActualitzada): bool => self::NOM === $imatgeActualitzada->imatge()
+                    && self::FITXER === $imatgeActualitzada->fitxer()
+                    && ImatgeTipus::Blog === $imatgeActualitzada->tipus()
+                    && self::EXTENSION_ORIGINAL === $imatgeActualitzada->extension()
+                    && self::ID === $imatgeActualitzada->id()->toString(),
+            ));
+
+        $storage
+            ->expects(self::once())
+            ->method('commitMove')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+            );
+
+        $storage
+            ->expects(self::never())
+            ->method('rollbackMove');
+
+        $storage
+            ->expects(self::never())
+            ->method('replace');
+
+        $useCase = new ActualitzarImatgeUseCase($repository, $storage);
+
+        $resultat = $useCase->execute(
+            id: self::ID,
+            sourcePath: null,
+            nom: self::NOM,
+            tipus: ImatgeTipus::Blog,
+        );
+
+        self::assertSame($imatge, $resultat);
+        self::assertSame(self::FITXER, $resultat->fitxer());
+        self::assertSame(ImatgeTipus::Blog, $resultat->tipus());
+        self::assertSame(self::EXTENSION_ORIGINAL, $resultat->extension());
+    }
+
+    public function testRestauraElFitxerOriginalSiFallaLaPersistenciaDespresDelMoviment(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+
+        $imatge = $this->crearImatge();
+
+        $repository
+            ->expects(self::once())
+            ->method('findById')
+            ->willReturn($imatge);
+
+        $storage
+            ->expects(self::once())
+            ->method('move')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                ImatgeTipus::Blog,
+                self::EXTENSION_ORIGINAL,
+            );
+
+        $originalException = new \RuntimeException(
+            'Error de persistència.',
+        );
+
+        $repository
+            ->expects(self::once())
+            ->method('update')
+            ->willThrowException($originalException);
+
+        $storage
+            ->expects(self::once())
+            ->method('rollbackMove')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                ImatgeTipus::Blog,
+                self::EXTENSION_ORIGINAL,
+            );
+
+        $storage
+            ->expects(self::never())
+            ->method('commitMove');
+
+        $useCase = new ActualitzarImatgeUseCase($repository, $storage);
+
+        try {
+            $useCase->execute(
+                id: self::ID,
+                sourcePath: null,
+                nom: self::NOM,
+                tipus: ImatgeTipus::Blog,
+            );
+
+            self::fail('S’esperava una excepció de persistència.');
+        } catch (\RuntimeException $exception) {
+            self::assertSame($originalException, $exception);
+        }
+
+        self::assertSame(self::FITXER, $imatge->fitxer());
+    }
+
+    public function testInformaSiNoPotEliminarElRespatllerDespresDePersistirElMoviment(): void
+    {
+        $repository = $this->createMock(ImatgeRepository::class);
+        $storage = $this->createMock(ImatgeStorage::class);
+
+        $imatge = $this->crearImatge();
+
+        $repository
+            ->expects(self::once())
+            ->method('findById')
+            ->willReturn($imatge);
+
+        $storage
+            ->expects(self::once())
+            ->method('move')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                ImatgeTipus::Blog,
+                self::EXTENSION_ORIGINAL,
+            );
+
+        $repository
+            ->expects(self::once())
+            ->method('update');
+
+        $exceptionCommit = new \RuntimeException(
+            'Error en eliminar el fitxer de respatller.',
+        );
+
+        $storage
+            ->expects(self::once())
+            ->method('commitMove')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION_ORIGINAL,
+            )
+            ->willThrowException($exceptionCommit);
+
+        $storage
+            ->expects(self::never())
+            ->method('rollbackMove');
+
+        $useCase = new ActualitzarImatgeUseCase($repository, $storage);
+
+        try {
+            $useCase->execute(
+                id: self::ID,
+                sourcePath: null,
+                nom: self::NOM,
+                tipus: ImatgeTipus::Blog,
+            );
+
+            self::fail('S’esperava una excepció en eliminar el fitxer de respatller.');
+        } catch (\RuntimeException $exception) {
+            self::assertSame(
+                'La imatge s’ha actualitzat correctament a la base de dades, però no s’ha pogut eliminar el fitxer de respatller.',
+                $exception->getMessage(),
+            );
+
+            self::assertSame($exceptionCommit, $exception->getPrevious());
+        }
+
+        self::assertSame(self::FITXER, $imatge->fitxer());
+        self::assertSame(ImatgeTipus::Blog, $imatge->tipus());
+    }
+
     private function crearImatge(): Imatge
     {
         return new Imatge(
             id: ImatgeId::fromString(self::ID),
             imatge: 'Barcelona',
+            fitxer: self::FITXER,
             extension: self::EXTENSION_ORIGINAL,
             tipus: ImatgeTipus::Persona,
             dataImatge: null,

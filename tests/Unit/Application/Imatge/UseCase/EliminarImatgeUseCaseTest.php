@@ -16,6 +16,8 @@ use PHPUnit\Framework\TestCase;
 final class EliminarImatgeUseCaseTest extends TestCase
 {
     private const string UUID = '019b0000-0000-7000-8000-000000000001';
+    private const string FITXER = 'imatge-de-prova';
+    private const string EXTENSION = 'jpg';
 
     /** @var ImatgeRepository&\PHPUnit\Framework\MockObject\MockObject */
     private ImatgeRepository $imatgeRepository;
@@ -46,7 +48,8 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatge = new Imatge(
             id: $this->imatgeId,
             imatge: 'Imatge de prova',
-            extension: 'jpg',
+            fitxer: self::FITXER,
+            extension: self::EXTENSION,
             tipus: ImatgeTipus::Persona,
             dataImatge: null,
             any: null,
@@ -65,11 +68,9 @@ final class EliminarImatgeUseCaseTest extends TestCase
             ->expects(self::once())
             ->method('prepareDelete')
             ->with(
-                self::callback(
-                    fn (ImatgeId $id): bool => self::UUID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
-                'jpg',
+                self::EXTENSION,
             )
             ->willReturn(true);
 
@@ -81,11 +82,9 @@ final class EliminarImatgeUseCaseTest extends TestCase
             ->expects(self::once())
             ->method('commitDelete')
             ->with(
-                self::callback(
-                    fn (ImatgeId $id): bool => self::UUID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
-                'jpg',
+                self::EXTENSION,
             );
 
         $this->imatgeStorage
@@ -132,6 +131,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('prepareDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willThrowException($exception);
 
         $this->imatgeRepository
@@ -164,6 +168,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('prepareDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willReturn(true);
 
         $exception = new \RuntimeException(
@@ -179,11 +188,9 @@ final class EliminarImatgeUseCaseTest extends TestCase
             ->expects(self::once())
             ->method('rollbackDelete')
             ->with(
-                self::callback(
-                    fn (ImatgeId $id): bool => self::UUID === $id->toString(),
-                ),
+                self::FITXER,
                 ImatgeTipus::Persona,
-                'jpg',
+                self::EXTENSION,
             );
 
         $this->imatgeStorage
@@ -208,6 +215,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('prepareDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willReturn(true);
 
         $deleteException = new \RuntimeException(
@@ -226,6 +238,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('rollbackDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willThrowException($rollbackException);
 
         $this->expectException(\RuntimeException::class);
@@ -252,6 +269,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('prepareDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willReturn(true);
 
         $this->imatgeRepository
@@ -265,6 +287,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('commitDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willThrowException($exception);
 
         $this->imatgeStorage
@@ -295,6 +322,11 @@ final class EliminarImatgeUseCaseTest extends TestCase
         $this->imatgeStorage
             ->expects(self::once())
             ->method('prepareDelete')
+            ->with(
+                self::FITXER,
+                ImatgeTipus::Persona,
+                self::EXTENSION,
+            )
             ->willReturn(false);
 
         $this->imatgeRepository

@@ -6,7 +6,6 @@ namespace App\Infrastructure\Imatge\Storage;
 
 use App\Application\Imatge\Storage\ImatgeStorage;
 use App\Domain\Imatge\Enum\ImatgeTipus;
-use App\Domain\Imatge\ValueObject\ImatgeId;
 
 final readonly class LocalImatgeStorage implements ImatgeStorage
 {
@@ -55,17 +54,12 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         $this->rootPath = $rootPath;
     }
 
-    public function store(
-        string $sourcePath,
-        ImatgeId $id,
-        ImatgeTipus $tipus,
-    ): string {
+    public function store(string $sourcePath, string $fitxer, ImatgeTipus $tipus): string
+    {
         $extension = $this->validateSource($sourcePath);
-
         $directory = $this->directoryFor($tipus);
         $this->ensureDirectoryExists($directory);
-
-        $destination = $this->filePath($id, $tipus, $extension);
+        $destination = $this->filePath($fitxer, $tipus, $extension);
 
         if (file_exists($destination)) {
             throw new \RuntimeException('Ja existeix un fitxer amb aquest identificador.');
@@ -92,15 +86,14 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
 
     public function replace(
         string $sourcePath,
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         string $extensionOriginal,
         ImatgeTipus $tipusNou,
     ): string {
         $extensionOriginal = $this->normalizeExtension($extensionOriginal);
         $extensionNova = $this->validateSource($sourcePath);
-
-        $original = $this->filePath($id, $tipusOriginal, $extensionOriginal);
+        $original = $this->filePath($fitxer, $tipusOriginal, $extensionOriginal);
         $backup = $this->backupPath($original);
 
         if (!is_file($original)) {
@@ -113,8 +106,7 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
 
         $directoryNou = $this->directoryFor($tipusNou);
         $this->ensureDirectoryExists($directoryNou);
-
-        $nou = $this->filePath($id, $tipusNou, $extensionNova);
+        $nou = $this->filePath($fitxer, $tipusNou, $extensionNova);
 
         if ($original !== $nou && file_exists($nou)) {
             throw new \RuntimeException('Ja existeix un fitxer amb aquest identificador al directori de destí.');
@@ -147,14 +139,10 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         return $extensionNova;
     }
 
-    public function commitReplacement(
-        ImatgeId $id,
-        ImatgeTipus $tipusOriginal,
-        string $extensionOriginal,
-    ): void {
+    public function commitReplacement(string $fitxer, ImatgeTipus $tipusOriginal, string $extensionOriginal): void
+    {
         $extensionOriginal = $this->normalizeExtension($extensionOriginal);
-
-        $original = $this->filePath($id, $tipusOriginal, $extensionOriginal);
+        $original = $this->filePath($fitxer, $tipusOriginal, $extensionOriginal);
         $backup = $this->backupPath($original);
 
         if (!file_exists($backup)) {
@@ -167,7 +155,7 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
     }
 
     public function rollbackReplacement(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         string $extensionOriginal,
         ImatgeTipus $tipusNou,
@@ -175,9 +163,8 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
     ): void {
         $extensionOriginal = $this->normalizeExtension($extensionOriginal);
         $extensionNova = $this->normalizeExtension($extensionNova);
-
-        $original = $this->filePath($id, $tipusOriginal, $extensionOriginal);
-        $nou = $this->filePath($id, $tipusNou, $extensionNova);
+        $original = $this->filePath($fitxer, $tipusOriginal, $extensionOriginal);
+        $nou = $this->filePath($fitxer, $tipusNou, $extensionNova);
         $backup = $this->backupPath($original);
 
         if (!is_file($backup)) {
@@ -194,15 +181,14 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
     }
 
     public function move(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         ImatgeTipus $tipusNou,
         string $extension,
     ): void {
         $extension = $this->normalizeExtension($extension);
-
-        $original = $this->filePath($id, $tipusOriginal, $extension);
-        $nou = $this->filePath($id, $tipusNou, $extension);
+        $original = $this->filePath($fitxer, $tipusOriginal, $extension);
+        $nou = $this->filePath($fitxer, $tipusNou, $extension);
         $backup = $this->backupPath($original);
 
         if ($original === $nou) {
@@ -249,14 +235,10 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         }
     }
 
-    public function commitMove(
-        ImatgeId $id,
-        ImatgeTipus $tipusOriginal,
-        string $extension,
-    ): void {
+    public function commitMove(string $fitxer, ImatgeTipus $tipusOriginal, string $extension): void
+    {
         $extension = $this->normalizeExtension($extension);
-
-        $original = $this->filePath($id, $tipusOriginal, $extension);
+        $original = $this->filePath($fitxer, $tipusOriginal, $extension);
         $backup = $this->backupPath($original);
 
         if (!file_exists($backup)) {
@@ -269,15 +251,14 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
     }
 
     public function rollbackMove(
-        ImatgeId $id,
+        string $fitxer,
         ImatgeTipus $tipusOriginal,
         ImatgeTipus $tipusNou,
         string $extension,
     ): void {
         $extension = $this->normalizeExtension($extension);
-
-        $original = $this->filePath($id, $tipusOriginal, $extension);
-        $nou = $this->filePath($id, $tipusNou, $extension);
+        $original = $this->filePath($fitxer, $tipusOriginal, $extension);
+        $nou = $this->filePath($fitxer, $tipusNou, $extension);
         $backup = $this->backupPath($original);
 
         if (!is_file($backup)) {
@@ -293,14 +274,10 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         }
     }
 
-    public function prepareDelete(
-        ImatgeId $id,
-        ImatgeTipus $tipus,
-        string $extension,
-    ): bool {
+    public function prepareDelete(string $fitxer, ImatgeTipus $tipus, string $extension): bool
+    {
         $extension = $this->normalizeExtension($extension);
-
-        $original = $this->filePath($id, $tipus, $extension);
+        $original = $this->filePath($fitxer, $tipus, $extension);
         $backup = $this->deleteBackupPath($original);
 
         if (file_exists($backup)) {
@@ -322,14 +299,10 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         return true;
     }
 
-    public function commitDelete(
-        ImatgeId $id,
-        ImatgeTipus $tipus,
-        string $extension,
-    ): void {
+    public function commitDelete(string $fitxer, ImatgeTipus $tipus, string $extension): void
+    {
         $extension = $this->normalizeExtension($extension);
-
-        $original = $this->filePath($id, $tipus, $extension);
+        $original = $this->filePath($fitxer, $tipus, $extension);
         $backup = $this->deleteBackupPath($original);
 
         if (!is_file($backup)) {
@@ -341,14 +314,10 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         }
     }
 
-    public function rollbackDelete(
-        ImatgeId $id,
-        ImatgeTipus $tipus,
-        string $extension,
-    ): void {
+    public function rollbackDelete(string $fitxer, ImatgeTipus $tipus, string $extension): void
+    {
         $extension = $this->normalizeExtension($extension);
-
-        $original = $this->filePath($id, $tipus, $extension);
+        $original = $this->filePath($fitxer, $tipus, $extension);
         $backup = $this->deleteBackupPath($original);
 
         if (!is_file($backup)) {
@@ -360,32 +329,28 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         }
 
         if (!rename($backup, $original)) {
-            throw new \RuntimeException('No s\'ha pogut restaurar el fitxer original de la imatge.');
+            throw new \RuntimeException('No s’ha pogut restaurar el fitxer original de la imatge.');
         }
     }
 
-    public function delete(
-        ImatgeId $id,
-        ImatgeTipus $tipus,
-        string $extension,
-    ): void {
+    public function delete(string $fitxer, ImatgeTipus $tipus, string $extension): void
+    {
         $extension = $this->normalizeExtension($extension);
-
-        $filePath = $this->filePath($id, $tipus, $extension);
+        $filePath = $this->filePath($fitxer, $tipus, $extension);
 
         if (!file_exists($filePath)) {
             return;
         }
 
         if (!is_file($filePath) || !unlink($filePath)) {
-            throw new \RuntimeException('No s\'ha pogut eliminar el fitxer de la imatge.');
+            throw new \RuntimeException('No s’ha pogut eliminar el fitxer de la imatge.');
         }
     }
 
     private function validateSource(string $sourcePath): string
     {
         if (!is_file($sourcePath) || !is_readable($sourcePath)) {
-            throw new \RuntimeException('El fitxer d\'origen no existeix o no es pot llegir.');
+            throw new \RuntimeException('El fitxer d’origen no existeix o no es pot llegir.');
         }
 
         $fileSize = filesize($sourcePath);
@@ -409,10 +374,19 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         $extension = strtolower(ltrim($extension, '.'));
 
         if (!in_array($extension, self::ALLOWED_MIME_TYPES, true)) {
-            throw new \RuntimeException('L\'extensió de la imatge no és vàlida.');
+            throw new \RuntimeException('L’extensió de la imatge no és vàlida.');
         }
 
         return $extension;
+    }
+
+    private function normalizeFitxer(string $fitxer): string
+    {
+        if (1 !== preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $fitxer)) {
+            throw new \RuntimeException('El nom del fitxer de la imatge no és vàlid.');
+        }
+
+        return $fitxer;
     }
 
     private function createTemporaryFile(string $directory): string
@@ -420,7 +394,7 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
         $temporaryFile = tempnam($directory, '.imatge-');
 
         if (false === $temporaryFile) {
-            throw new \RuntimeException('No s\'ha pogut crear el fitxer temporal.');
+            throw new \RuntimeException('No s’ha pogut crear el fitxer temporal.');
         }
 
         return $temporaryFile;
@@ -429,14 +403,14 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
     private function setFilePermissions(string $filePath): void
     {
         if (!chmod($filePath, self::FILE_PERMISSIONS)) {
-            throw new \RuntimeException('No s\'han pogut establir els permisos del fitxer d\'imatge.');
+            throw new \RuntimeException('No s’han pogut establir els permisos del fitxer d’imatge.');
         }
     }
 
     private function removeTemporaryFile(string $temporaryFile): void
     {
         if (file_exists($temporaryFile) && !unlink($temporaryFile)) {
-            throw new \RuntimeException('No s\'ha pogut eliminar el fitxer temporal.');
+            throw new \RuntimeException('No s’ha pogut eliminar el fitxer temporal.');
         }
     }
 
@@ -452,14 +426,13 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
             .self::DIRECTORIS[$tipus->value];
     }
 
-    private function filePath(
-        ImatgeId $id,
-        ImatgeTipus $tipus,
-        string $extension,
-    ): string {
+    private function filePath(string $fitxer, ImatgeTipus $tipus, string $extension): string
+    {
+        $fitxer = $this->normalizeFitxer($fitxer);
+
         return $this->directoryFor($tipus)
             .DIRECTORY_SEPARATOR
-            .$id->toString()
+            .$fitxer
             .'.'
             .$extension;
     }
@@ -468,12 +441,12 @@ final readonly class LocalImatgeStorage implements ImatgeStorage
     {
         if (!is_dir($directory)) {
             if (!mkdir($directory, 0750, true) && !is_dir($directory)) {
-                throw new \RuntimeException('No s\'ha pogut crear el directori de les imatges.');
+                throw new \RuntimeException('No s’ha pogut crear el directori de les imatges.');
             }
         }
 
         if (!is_writable($directory)) {
-            throw new \RuntimeException('El directori de les imatges no té permisos d\'escriptura.');
+            throw new \RuntimeException('El directori de les imatges no té permisos d’escriptura.');
         }
     }
 
