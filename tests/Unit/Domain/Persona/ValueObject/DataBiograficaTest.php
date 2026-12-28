@@ -103,7 +103,23 @@ final class DataBiograficaTest extends TestCase
         new DataBiografica(31, 4, 1936);
     }
 
-    public function testRejectsNonPositiveYear(): void
+    public function testAcceptsYearBeforeChrist(): void
+    {
+        $data = new DataBiografica(null, null, -428);
+
+        self::assertSame(-428, $data->any());
+    }
+
+    public function testAcceptsCompleteDateBeforeChrist(): void
+    {
+        $data = new DataBiografica(15, 3, -428);
+
+        self::assertSame(15, $data->dia());
+        self::assertSame(3, $data->mes());
+        self::assertSame(-428, $data->any());
+    }
+
+    public function testRejectsYearZero(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 

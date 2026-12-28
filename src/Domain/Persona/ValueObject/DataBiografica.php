@@ -38,8 +38,8 @@ final readonly class DataBiografica
 
     private function validar(): void
     {
-        if (null !== $this->any && $this->any < 1) {
-            throw new \InvalidArgumentException('El año debe ser un número positivo.');
+        if (null !== $this->any && 0 === $this->any) {
+            throw new \InvalidArgumentException('El año no puede ser cero.');
         }
 
         if (null !== $this->mes && (
@@ -70,7 +70,6 @@ final readonly class DataBiografica
         ) {
             throw new \InvalidArgumentException('El día no es válido para el mes y el año indicados.');
         }
-
     }
 
     private function diesDelMes(int $mes, int $any): int

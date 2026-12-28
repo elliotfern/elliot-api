@@ -79,6 +79,9 @@ services:
     App\Domain\Imatge\Repository\ImatgeRepository:
         alias: App\Infrastructure\Persistence\Imatge\DbalImatgeRepository
 
+    App\Domain\Persona\Repository\PersonaRepository:
+        alias: App\Infrastructure\Persistence\Persona\DbalPersonaRepository
+
 parameters:
     mail.imap.host: "%env(MAIL_IMAP_HOST)%"
     mail.imap.port: "%env(int:MAIL_IMAP_PORT)%"

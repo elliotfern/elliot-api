@@ -28,6 +28,10 @@ security:
         - { path: ^/api/ciutat/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api/imatge/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
 
+          # Personas.
+        - { path: ^/api/persones$, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/persona/[^/]+$, roles: PUBLIC_ACCESS, methods: [GET] }
+
         # Autenticación y registro de usuarios.
         - { path: ^/api/usuaris/post/login$, roles: PUBLIC_ACCESS, methods: [POST] }
         - { path: ^/api/usuaris/post/registre$, roles: PUBLIC_ACCESS, methods: [POST] }
@@ -42,6 +46,9 @@ security:
         # Imatges.
         - { path: ^/api/imatge$, roles: ROLE_ADMIN, methods: [POST] }
         - { path: ^/api/imatge/[^/]+$, roles: ROLE_ADMIN, methods: [PUT, DELETE] }
+
+        - { path: ^/api/persona$, roles: ROLE_ADMIN, methods: [POST] }
+        - { path: ^/api/persona/[^/]+$, roles: ROLE_ADMIN, methods: [PUT, DELETE] }
 
 when@test:
     security:

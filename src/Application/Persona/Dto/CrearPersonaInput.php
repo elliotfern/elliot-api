@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\Persona\Dto;
+
+final readonly class CrearPersonaInput
+{
+    public function __construct(
+        public string $sexe,
+        public string $imatgeId,
+        public ?string $nom = null,
+        public ?string $cognoms = null,
+        public ?string $slug = null,
+        public ?int $diaNaixement = null,
+        public ?int $mesNaixement = null,
+        public ?int $anyNaixement = null,
+        public ?int $diaDefuncio = null,
+        public ?int $mesDefuncio = null,
+        public ?int $anyDefuncio = null,
+        public ?string $paisAutorId = null,
+        public ?string $ciutatNaixementId = null,
+        public ?string $ciutatDefuncioId = null,
+        public ?string $web = null,
+        public ?string $descripcio = null,
+    ) {}
+}

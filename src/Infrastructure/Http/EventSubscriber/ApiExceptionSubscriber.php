@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Http\EventSubscriber;
 
 use App\Application\Pais\Exception\PaisNoTrobatException;
+use App\Application\Shared\Exception\ValidationException;
 use App\Domain\Correu\Exception\MissatgeJaEnPapereraException;
 use App\Domain\Shared\Exception\NotFoundException;
 use App\Infrastructure\Http\Message\ApiMessages;
@@ -12,10 +13,11 @@ use App\Infrastructure\Http\Response\ApiResponseFactory;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 
 final class ApiExceptionSubscriber implements EventSubscriberInterface
@@ -83,6 +85,18 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
                     ApiMessages::error('missatge_ja_paperera'),
                     [],
                     409,
+                )
+            );
+
+            return;
+        }
+
+        if ($exception instanceof ValidationException) {
+            $event->setResponse(
+                $this->responseFactory->error(
+                    $exception->getMessage(),
+                    $exception->errors(),
+                    422,
                 )
             );
 

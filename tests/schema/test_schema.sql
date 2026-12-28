@@ -1506,12 +1506,13 @@ CREATE TABLE `db_openhistory_articles_topics` (
 DROP TABLE IF EXISTS `db_persones`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
+
 CREATE TABLE `db_persones` (
-  `id` binary(16) DEFAULT NULL,
+  `id` binary(16) NOT NULL,
   `nom` varchar(255) DEFAULT NULL,
   `cognoms` varchar(255) DEFAULT NULL,
   `slug` varchar(255) DEFAULT NULL,
-  `sexe_id` smallint(5) unsigned DEFAULT NULL,
+  `sexe` enum('home','dona') NOT NULL,
   `any_naixement` int(2) DEFAULT NULL,
   `mes_naixement` int(1) DEFAULT NULL,
   `dia_naixement` int(1) DEFAULT NULL,
@@ -1526,14 +1527,11 @@ CREATE TABLE `db_persones` (
   `descripcio` text DEFAULT NULL,
   `created_at` datetime(6) DEFAULT NULL,
   `updated_at` datetime(6) DEFAULT NULL,
-  UNIQUE KEY `id2_2` (`id`),
-  UNIQUE KEY `id2_3` (`id`),
-  UNIQUE KEY `slug_2` (`slug`),
-  KEY `slug` (`slug`),
-  KEY `id2` (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 
+/*!40101 SET character_set_client = @saved_cs_client */;
 --
 -- Table structure for table `db_persones_carrecs`
 --

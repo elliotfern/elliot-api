@@ -15,4 +15,7 @@ final class Tables
 
     // Imatges
     public const IMATGES = 'db_img';
+
+    // Personas
+    public const PERSONES = 'db_persones';
 }
