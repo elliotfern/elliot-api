@@ -8,6 +8,7 @@ use App\Application\Persona\UseCase\LlistarPersonesUseCase;
 use App\Domain\Imatge\ValueObject\ImatgeId;
 use App\Domain\Persona\Entity\Persona;
 use App\Domain\Persona\Enum\Sexe;
+use App\Domain\Persona\Repository\PersonaGrupRepository;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Persona\ValueObject\DataBiografica;
 use App\Domain\Persona\ValueObject\PersonaUuid;
@@ -22,6 +23,7 @@ final class LlistarPersonesUseCaseTest extends TestCase
         $persona = $this->crearPersona();
 
         $repository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
 
         $repository
             ->expects(self::once())
@@ -34,12 +36,22 @@ final class LlistarPersonesUseCaseTest extends TestCase
             ->with(20, 0)
             ->willReturn([$persona]);
 
-        $useCase = new LlistarPersonesUseCase($repository);
+        $grupRepository
+            ->expects(self::once())
+            ->method('findByPersonaIds')
+            ->with([$persona->id()])
+            ->willReturn([]);
+
+        $useCase = new LlistarPersonesUseCase(
+            $repository,
+            $grupRepository,
+        );
 
         $resultat = $useCase->execute();
 
         self::assertCount(1, $resultat['persones']);
         self::assertSame($persona, $resultat['persones'][0]);
+        self::assertSame([], $resultat['grups']);
         self::assertSame(1, $resultat['page']);
         self::assertSame(20, $resultat['limit']);
         self::assertSame(45, $resultat['total']);
@@ -51,6 +63,7 @@ final class LlistarPersonesUseCaseTest extends TestCase
         $persona = $this->crearPersona();
 
         $repository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
 
         $repository
             ->expects(self::once())
@@ -63,12 +76,22 @@ final class LlistarPersonesUseCaseTest extends TestCase
             ->with(10, 20)
             ->willReturn([$persona]);
 
-        $useCase = new LlistarPersonesUseCase($repository);
+        $grupRepository
+            ->expects(self::once())
+            ->method('findByPersonaIds')
+            ->with([$persona->id()])
+            ->willReturn([]);
+
+        $useCase = new LlistarPersonesUseCase(
+            $repository,
+            $grupRepository,
+        );
 
         $resultat = $useCase->execute(3, 10);
 
         self::assertCount(1, $resultat['persones']);
         self::assertSame($persona, $resultat['persones'][0]);
+        self::assertSame([], $resultat['grups']);
         self::assertSame(3, $resultat['page']);
         self::assertSame(10, $resultat['limit']);
         self::assertSame(50, $resultat['total']);
@@ -78,6 +101,7 @@ final class LlistarPersonesUseCaseTest extends TestCase
     public function testRetornaLlistaBuidaQuanNoHiHaPersones(): void
     {
         $repository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
 
         $repository
             ->expects(self::once())
@@ -90,11 +114,19 @@ final class LlistarPersonesUseCaseTest extends TestCase
             ->with(20, 0)
             ->willReturn([]);
 
-        $useCase = new LlistarPersonesUseCase($repository);
+        $grupRepository
+            ->expects(self::never())
+            ->method('findByPersonaIds');
+
+        $useCase = new LlistarPersonesUseCase(
+            $repository,
+            $grupRepository,
+        );
 
         $resultat = $useCase->execute();
 
         self::assertSame([], $resultat['persones']);
+        self::assertSame([], $resultat['grups']);
         self::assertSame(1, $resultat['page']);
         self::assertSame(20, $resultat['limit']);
         self::assertSame(0, $resultat['total']);
@@ -104,6 +136,7 @@ final class LlistarPersonesUseCaseTest extends TestCase
     public function testLlanaExcepcioSiLaPaginaEsInferiorAU(): void
     {
         $repository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
 
         $repository
             ->expects(self::never())
@@ -113,7 +146,14 @@ final class LlistarPersonesUseCaseTest extends TestCase
             ->expects(self::never())
             ->method('findAllPaginated');
 
-        $useCase = new LlistarPersonesUseCase($repository);
+        $grupRepository
+            ->expects(self::never())
+            ->method('findByPersonaIds');
+
+        $useCase = new LlistarPersonesUseCase(
+            $repository,
+            $grupRepository,
+        );
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(
@@ -126,6 +166,7 @@ final class LlistarPersonesUseCaseTest extends TestCase
     public function testLlanaExcepcioSiElLimitEsInferiorAU(): void
     {
         $repository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
 
         $repository
             ->expects(self::never())
@@ -135,7 +176,14 @@ final class LlistarPersonesUseCaseTest extends TestCase
             ->expects(self::never())
             ->method('findAllPaginated');
 
-        $useCase = new LlistarPersonesUseCase($repository);
+        $grupRepository
+            ->expects(self::never())
+            ->method('findByPersonaIds');
+
+        $useCase = new LlistarPersonesUseCase(
+            $repository,
+            $grupRepository,
+        );
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(
@@ -148,6 +196,7 @@ final class LlistarPersonesUseCaseTest extends TestCase
     public function testLlanaExcepcioSiElLimitSuperaElMaximPermes(): void
     {
         $repository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
 
         $repository
             ->expects(self::never())
@@ -157,7 +206,14 @@ final class LlistarPersonesUseCaseTest extends TestCase
             ->expects(self::never())
             ->method('findAllPaginated');
 
-        $useCase = new LlistarPersonesUseCase($repository);
+        $grupRepository
+            ->expects(self::never())
+            ->method('findByPersonaIds');
+
+        $useCase = new LlistarPersonesUseCase(
+            $repository,
+            $grupRepository,
+        );
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(

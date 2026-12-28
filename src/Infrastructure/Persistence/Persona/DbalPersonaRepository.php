@@ -11,6 +11,7 @@ use App\Domain\Persona\Entity\Persona;
 use App\Domain\Persona\Enum\Sexe;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Persona\ValueObject\DataBiografica;
+use App\Domain\Persona\ValueObject\PersonaGrupId;
 use App\Domain\Persona\ValueObject\PersonaUuid;
 use App\Infrastructure\Persistence\Database\Tables;
 use Doctrine\DBAL\Connection;
@@ -126,18 +127,41 @@ final readonly class DbalPersonaRepository implements PersonaRepository
     /**
      * @return list<Persona>
      */
-    public function findAllPaginated(int $limit, int $offset): array
-    {
+    public function findAllPaginated(
+        int $limit,
+        int $offset,
+        ?PersonaGrupId $grupId = null,
+    ): array {
+        $where = '';
+        $params = [];
+
+        if (null !== $grupId) {
+            $where = sprintf(
+                'WHERE EXISTS (
+                    SELECT 1
+                    FROM %s pgr
+                    WHERE pgr.persona_id = p.id
+                    AND pgr.grup_id = ?
+                )',
+                Tables::PERSONES_GRUPS_RELACIONS,
+            );
+
+            $params[] = $grupId->toBytes();
+        }
+
         $rows = $this->connection->fetchAllAssociative(
             sprintf(
-                'SELECT *
-                FROM %s
-                ORDER BY nom ASC, cognoms ASC, id ASC
+                'SELECT p.*
+                FROM %s p
+                %s
+                ORDER BY p.nom ASC, p.cognoms ASC, p.id ASC
                 LIMIT %d OFFSET %d',
                 Tables::PERSONES,
+                $where,
                 $limit,
                 $offset,
             ),
+            $params,
         );
 
         $persones = [];
@@ -149,14 +173,34 @@ final readonly class DbalPersonaRepository implements PersonaRepository
         return $persones;
     }
 
-    public function countAll(): int
+    public function countAll(?PersonaGrupId $grupId = null): int
     {
+        $where = '';
+        $params = [];
+
+        if (null !== $grupId) {
+            $where = sprintf(
+                'WHERE EXISTS (
+                    SELECT 1
+                    FROM %s pgr
+                    WHERE pgr.persona_id = p.id
+                    AND pgr.grup_id = ?
+                )',
+                Tables::PERSONES_GRUPS_RELACIONS,
+            );
+
+            $params[] = $grupId->toBytes();
+        }
+
         return (int) $this->connection->fetchOne(
             sprintf(
                 'SELECT COUNT(*)
-                FROM %s',
+                FROM %s p
+                %s',
                 Tables::PERSONES,
+                $where,
             ),
+            $params,
         );
     }
 

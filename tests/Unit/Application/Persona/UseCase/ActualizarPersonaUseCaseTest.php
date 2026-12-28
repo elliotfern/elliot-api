@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Application\Persona\UseCase;
 use App\Application\Persona\Dto\ActualizarPersonaInput;
 use App\Application\Persona\UseCase\ActualizarPersonaUseCase;
 use App\Application\Shared\Exception\ValidationException;
+use App\Application\Shared\TransactionManager;
 use App\Domain\Ciutat\Entity\Ciutat;
 use App\Domain\Ciutat\Repository\CiutatRepository;
 use App\Domain\Ciutat\ValueObject\CiutatId;
@@ -19,6 +20,7 @@ use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
 use App\Domain\Persona\Entity\Persona;
 use App\Domain\Persona\Enum\Sexe;
+use App\Domain\Persona\Repository\PersonaGrupRepository;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Persona\ValueObject\DataBiografica;
 use App\Domain\Persona\ValueObject\PersonaUuid;
@@ -81,9 +83,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $input = new ActualizarPersonaInput(
@@ -171,9 +175,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $resultado = $useCase->execute(self::PERSONA_ID, $input);
@@ -214,9 +220,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -250,9 +258,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -291,9 +301,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -341,9 +353,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -389,9 +403,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -408,9 +424,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $this->createStub(PersonaRepository::class),
+            $this->crearPersonaGrupRepository(),
             $this->createStub(PaisRepository::class),
             $this->createStub(CiutatRepository::class),
             $this->createStub(ImatgeRepository::class),
+            $this->crearTransactionManager(),
         );
 
         $useCase->execute(
@@ -425,9 +443,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $this->createStub(PersonaRepository::class),
+            $this->crearPersonaGrupRepository(),
             $this->createStub(PaisRepository::class),
             $this->createStub(CiutatRepository::class),
             $this->createStub(ImatgeRepository::class),
+            $this->crearTransactionManager(),
         );
 
         $input = new ActualizarPersonaInput(
@@ -444,9 +464,11 @@ final class ActualizarPersonaUseCaseTest extends TestCase
 
         $useCase = new ActualizarPersonaUseCase(
             $this->createStub(PersonaRepository::class),
+            $this->crearPersonaGrupRepository(),
             $this->createStub(PaisRepository::class),
             $this->createStub(CiutatRepository::class),
             $this->createStub(ImatgeRepository::class),
+            $this->crearTransactionManager(),
         );
 
         $input = new ActualizarPersonaInput(
@@ -458,6 +480,16 @@ final class ActualizarPersonaUseCaseTest extends TestCase
         );
 
         $useCase->execute(self::PERSONA_ID, $input);
+    }
+
+    private function crearPersonaGrupRepository(): PersonaGrupRepository
+    {
+        return $this->createStub(PersonaGrupRepository::class);
+    }
+
+    private function crearTransactionManager(): TransactionManager
+    {
+        return $this->createStub(TransactionManager::class);
     }
 
     private function crearPersonaInicial(): Persona

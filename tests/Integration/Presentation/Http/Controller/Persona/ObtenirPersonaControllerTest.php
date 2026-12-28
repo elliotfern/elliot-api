@@ -69,7 +69,7 @@ final class ObtenirPersonaControllerTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/api/persona/'.$personaId,
+            '/api/persona/persona-consulta-test',
         );
 
         $response = $this->client->getResponse();
@@ -116,13 +116,11 @@ final class ObtenirPersonaControllerTest extends WebTestCase
 
     public function testObtenirPersonaInexistentRetorna404(): void
     {
-        $personaId = Uuid::uuid7()->toString();
-
         $this->client->getCookieJar()->clear();
 
         $this->client->request(
             'GET',
-            '/api/persona/'.$personaId,
+            '/api/persona/persona-inexistent-test',
         );
 
         $response = $this->client->getResponse();
@@ -130,27 +128,6 @@ final class ObtenirPersonaControllerTest extends WebTestCase
 
         self::assertSame(
             Response::HTTP_NOT_FOUND,
-            $response->getStatusCode(),
-        );
-
-        self::assertFalse($data['success']);
-        self::assertNull($data['data']);
-    }
-
-    public function testObtenirPersonaAmbUuidInvalidRetorna400(): void
-    {
-        $this->client->getCookieJar()->clear();
-
-        $this->client->request(
-            'GET',
-            '/api/persona/uuid-invalid',
-        );
-
-        $response = $this->client->getResponse();
-        $data = $this->respostaJson();
-
-        self::assertSame(
-            Response::HTTP_BAD_REQUEST,
             $response->getStatusCode(),
         );
 

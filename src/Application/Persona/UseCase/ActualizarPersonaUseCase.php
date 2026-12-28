@@ -6,6 +6,7 @@ namespace App\Application\Persona\UseCase;
 
 use App\Application\Persona\Dto\ActualizarPersonaInput;
 use App\Application\Shared\Exception\ValidationException;
+use App\Application\Shared\TransactionManager;
 use App\Domain\Ciutat\Repository\CiutatRepository;
 use App\Domain\Ciutat\ValueObject\CiutatId;
 use App\Domain\Imatge\Repository\ImatgeRepository;
@@ -14,8 +15,10 @@ use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
 use App\Domain\Persona\Entity\Persona;
 use App\Domain\Persona\Enum\Sexe;
+use App\Domain\Persona\Repository\PersonaGrupRepository;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Persona\ValueObject\DataBiografica;
+use App\Domain\Persona\ValueObject\PersonaGrupId;
 use App\Domain\Persona\ValueObject\PersonaUuid;
 use App\Domain\Shared\Exception\NotFoundException;
 
@@ -23,9 +26,11 @@ final readonly class ActualizarPersonaUseCase
 {
     public function __construct(
         private PersonaRepository $personaRepository,
+        private PersonaGrupRepository $personaGrupRepository,
         private PaisRepository $paisRepository,
         private CiutatRepository $ciutatRepository,
         private ImatgeRepository $imatgeRepository,
+        private TransactionManager $transactionManager,
     ) {}
 
     public function execute(
@@ -62,6 +67,13 @@ final readonly class ActualizarPersonaUseCase
             $ciutatDefuncioId = null !== $input->ciutatDefuncioId
                 ? CiutatId::fromString($input->ciutatDefuncioId)
                 : null;
+
+            $grupIds = null !== $input->grupIds
+                ? array_map(
+                    static fn (string $grupId): PersonaGrupId => PersonaGrupId::fromString($grupId),
+                    array_values(array_unique($input->grupIds)),
+                )
+                : null;
         } catch (\ValueError|\InvalidArgumentException $exception) {
             throw new ValidationException('Les dades de la persona no són vàlides.', [$exception->getMessage()]);
         }
@@ -97,6 +109,13 @@ final readonly class ActualizarPersonaUseCase
             throw new NotFoundException('La imagen indicada no existe.');
         }
 
+        if (
+            null !== $grupIds
+            && !$this->personaGrupRepository->existsAll($grupIds)
+        ) {
+            throw new NotFoundException('Un o més grups indicats no existeixen.');
+        }
+
         $persona->changeNom($input->nom);
         $persona->changeCognoms($input->cognoms);
         $persona->changeSlug($input->slug);
@@ -110,7 +129,24 @@ final readonly class ActualizarPersonaUseCase
         $persona->changeWeb($input->web);
         $persona->changeDescripcio($input->descripcio);
 
-        $this->personaRepository->update($persona);
+        $this->transactionManager->beginTransaction();
+
+        try {
+            $this->personaRepository->update($persona);
+
+            if (null !== $grupIds) {
+                $this->personaGrupRepository->replaceForPersona(
+                    $personaId,
+                    $grupIds,
+                );
+            }
+
+            $this->transactionManager->commit();
+        } catch (\Throwable $exception) {
+            $this->transactionManager->rollBack();
+
+            throw $exception;
+        }
 
         return $persona;
     }

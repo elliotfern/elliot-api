@@ -6,6 +6,7 @@ namespace App\Presentation\Http\Controller\Persona;
 
 use App\Application\Persona\UseCase\LlistarPersonesUseCase;
 use App\Domain\Persona\Entity\Persona;
+use App\Domain\Persona\Entity\PersonaGrup;
 use App\Infrastructure\Http\Message\ApiMessages;
 use App\Infrastructure\Http\Response\ApiResponseFactory;
 use App\Presentation\Http\Dto\Persona\LlistarPersonesRequest;
@@ -30,10 +31,25 @@ final readonly class LlistarPersonesController
         $result = $this->useCase->execute(
             $dto->page,
             $dto->limit,
+            $dto->grupId,
         );
 
         $persones = array_map(
-            static fn (Persona $persona): array => PersonaResponse::fromEntity($persona)->toArray(),
+            static function (Persona $persona) use ($result): array {
+                $personaData = PersonaResponse::fromEntity($persona)->toArray();
+
+                $grups = $result['grups'][$persona->id()->toString()] ?? [];
+
+                $personaData['grups'] = array_map(
+                    static fn (PersonaGrup $grup): array => [
+                        'id' => $grup->id()->toString(),
+                        'nom' => $grup->nom(),
+                    ],
+                    $grups,
+                );
+
+                return $personaData;
+            },
             $result['persones'],
         );
 

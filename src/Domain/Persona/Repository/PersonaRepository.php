@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Persona\Repository;
 
 use App\Domain\Persona\Entity\Persona;
+use App\Domain\Persona\ValueObject\PersonaGrupId;
 use App\Domain\Persona\ValueObject\PersonaUuid;
 
 interface PersonaRepository
@@ -22,7 +23,11 @@ interface PersonaRepository
     /**
      * @return list<Persona>
      */
-    public function findAllPaginated(int $limit, int $offset): array;
+    public function findAllPaginated(
+        int $limit,
+        int $offset,
+        ?PersonaGrupId $grupId = null,
+    ): array;
 
-    public function countAll(): int;
+    public function countAll(?PersonaGrupId $grupId = null): int;
 }

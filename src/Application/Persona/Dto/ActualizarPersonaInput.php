@@ -23,5 +23,8 @@ final readonly class ActualizarPersonaInput
         public ?string $ciutatDefuncioId = null,
         public ?string $web = null,
         public ?string $descripcio = null,
+
+        /** @var list<string>|null */
+        public ?array $grupIds = null,
     ) {}
 }

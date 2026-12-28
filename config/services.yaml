@@ -82,6 +82,15 @@ services:
     App\Domain\Persona\Repository\PersonaRepository:
         alias: App\Infrastructure\Persistence\Persona\DbalPersonaRepository
 
+    App\Domain\Persona\Repository\PersonaGrupRepository:
+        alias: App\Infrastructure\Persistence\Persona\DbalPersonaGrupRepository
+
+    App\Application\Shared\TransactionManager:
+        alias: App\Infrastructure\Persistence\Shared\DbalTransactionManager
+
+    App\Command\:
+        resource: "../src/Command/"
+
 parameters:
     mail.imap.host: "%env(MAIL_IMAP_HOST)%"
     mail.imap.port: "%env(int:MAIL_IMAP_PORT)%"

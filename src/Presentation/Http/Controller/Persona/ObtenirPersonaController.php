@@ -19,14 +19,14 @@ final readonly class ObtenirPersonaController
         private ApiResponseFactory $responseFactory,
     ) {}
 
-    #[Route('/api/persona/{id}', name: 'api_persona_obtenir', methods: ['GET'])]
-    public function __invoke(string $id): JsonResponse
+    #[Route('/api/persona/{slug}', name: 'api_persona_obtenir', methods: ['GET'])]
+    public function __invoke(string $slug): JsonResponse
     {
-        $persona = $this->useCase->execute($id);
+        $persona = $this->useCase->execute($slug);
 
         return $this->responseFactory->success(
             message: ApiMessages::success('get'),
-            data: PersonaResponse::fromEntity($persona)->toArray(),
+            data: PersonaResponse::fromReadModel($persona)->toArray(),
             httpCode: Response::HTTP_OK,
         );
     }

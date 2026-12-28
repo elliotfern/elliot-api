@@ -18,4 +18,6 @@ final class Tables
 
     // Personas
     public const PERSONES = 'db_persones';
+    public const PERSONES_GRUPS = 'db_persones_grups';
+    public const PERSONES_GRUPS_RELACIONS = 'db_persones_grups_relacions';
 }

@@ -23,5 +23,8 @@ final readonly class CrearPersonaInput
         public ?string $ciutatDefuncioId = null,
         public ?string $web = null,
         public ?string $descripcio = null,
+
+        /** @var list<string> */
+        public array $grupIds = [],
     ) {}
 }

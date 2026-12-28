@@ -7,6 +7,7 @@ namespace Tests\Unit\Application\Persona\UseCase;
 use App\Application\Persona\Dto\CrearPersonaInput;
 use App\Application\Persona\UseCase\CrearPersonaUseCase;
 use App\Application\Shared\Exception\ValidationException;
+use App\Application\Shared\TransactionManager;
 use App\Application\Shared\UuidGenerator;
 use App\Domain\Ciutat\Entity\Ciutat;
 use App\Domain\Ciutat\Repository\CiutatRepository;
@@ -20,6 +21,7 @@ use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
 use App\Domain\Persona\Entity\Persona;
 use App\Domain\Persona\Enum\Sexe;
+use App\Domain\Persona\Repository\PersonaGrupRepository;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Persona\ValueObject\PersonaUuid;
 use App\Domain\Shared\Exception\NotFoundException;
@@ -183,10 +185,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $persona = $useCase->execute(
@@ -272,10 +276,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $input = new CrearPersonaInput(
@@ -323,10 +329,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -367,10 +375,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -414,10 +424,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -460,10 +472,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $paisRepository,
             $ciutatRepository,
             $imatgeRepository,
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $this->expectException(NotFoundException::class);
@@ -487,10 +501,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $this->createStub(PaisRepository::class),
             $this->createStub(CiutatRepository::class),
             $this->createStub(ImatgeRepository::class),
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $input = new CrearPersonaInput(
@@ -519,10 +535,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $this->createStub(PaisRepository::class),
             $this->createStub(CiutatRepository::class),
             $this->createStub(ImatgeRepository::class),
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $input = new CrearPersonaInput(
@@ -554,10 +572,12 @@ final class CrearPersonaUseCaseTest extends TestCase
 
         $useCase = new CrearPersonaUseCase(
             $personaRepository,
+            $this->crearPersonaGrupRepository(),
             $this->createStub(PaisRepository::class),
             $this->createStub(CiutatRepository::class),
             $this->createStub(ImatgeRepository::class),
             $uuidGenerator,
+            $this->crearTransactionManager(),
         );
 
         $input = new CrearPersonaInput(
@@ -568,5 +588,21 @@ final class CrearPersonaUseCaseTest extends TestCase
         $this->expectException(ValidationException::class);
 
         $useCase->execute($input);
+    }
+
+    private function crearPersonaGrupRepository(): PersonaGrupRepository
+    {
+        $repository = $this->createStub(PersonaGrupRepository::class);
+
+        $repository
+            ->method('existsAll')
+            ->willReturn(true);
+
+        return $repository;
+    }
+
+    private function crearTransactionManager(): TransactionManager
+    {
+        return $this->createStub(TransactionManager::class);
     }
 }
