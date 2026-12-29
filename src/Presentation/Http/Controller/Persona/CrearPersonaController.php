@@ -23,7 +23,7 @@ final readonly class CrearPersonaController
     #[Route('/api/persona', name: 'api_persona_crear', methods: ['POST'])]
     public function __invoke(Request $request): JsonResponse
     {
-        $dto = PersonaRequest::fromArray($request->toArray());
+        $dto = PersonaRequest::fromArray($request->getPayload()->all());
 
         $persona = $this->useCase->execute($dto->toCreateInput());
 

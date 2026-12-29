@@ -20,10 +20,11 @@ final readonly class ActualizarPersonaController
         private ApiResponseFactory $responseFactory,
     ) {}
 
-    #[Route('/api/persona/{id}', name: 'api_persona_actualitzar', methods: ['PUT'])]
+    #[Route('/api/persona/{id}', name: 'api_persona_actualitzar', methods: ['PUT', 'POST'])]
     public function __invoke(string $id, Request $request): JsonResponse
     {
-        $dto = PersonaRequest::fromArray($request->toArray());
+
+        $dto = PersonaRequest::fromArray($request->getPayload()->all());
 
         $persona = $this->useCase->execute(
             $id,
