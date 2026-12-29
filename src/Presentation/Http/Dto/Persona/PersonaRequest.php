@@ -107,7 +107,13 @@ final readonly class PersonaRequest
     {
         $value = $data[$key] ?? null;
 
-        return is_string($value) ? $value : null;
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return '' !== $value ? $value : null;
     }
 
     /** @param array<string, mixed> $data */
