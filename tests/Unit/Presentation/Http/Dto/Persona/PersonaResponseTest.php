@@ -71,6 +71,8 @@ final class PersonaResponseTest extends TestCase
         self::assertNull($data['imatge']);
         self::assertNull($data['ciutat_naixement']);
         self::assertNull($data['ciutat_defuncio']);
+
+        self::assertSame([], $data['grups']);
     }
 
     public function testFromReadModelTransformaTotesLesRelacions(): void
@@ -139,6 +141,7 @@ final class PersonaResponseTest extends TestCase
             paisNaixement: $paisNaixement,
             ciutatDefuncio: $ciutatDefuncio,
             paisDefuncio: $paisDefuncio,
+            grups: [],
         );
 
         $data = PersonaResponse::fromReadModel($readModel)->toArray();
@@ -183,6 +186,8 @@ final class PersonaResponseTest extends TestCase
                 'pais' => 'País de defunció',
             ],
         ], $data['ciutat_defuncio']);
+
+        self::assertSame([], $data['grups']);
     }
 
     public function testFromReadModelGestionaRelacionsInexistents(): void
@@ -197,6 +202,7 @@ final class PersonaResponseTest extends TestCase
             paisNaixement: null,
             ciutatDefuncio: null,
             paisDefuncio: null,
+            grups: [],
         );
 
         $data = PersonaResponse::fromReadModel($readModel)->toArray();
@@ -205,6 +211,7 @@ final class PersonaResponseTest extends TestCase
         self::assertNull($data['imatge']);
         self::assertNull($data['ciutat_naixement']);
         self::assertNull($data['ciutat_defuncio']);
+        self::assertSame([], $data['grups']);
     }
 
     private function crearPersona(): Persona

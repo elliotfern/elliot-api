@@ -9,6 +9,7 @@ use App\Domain\Ciutat\Entity\Ciutat;
 use App\Domain\Ciutat\Repository\CiutatRepository;
 use App\Domain\Imatge\Repository\ImatgeRepository;
 use App\Domain\Pais\Repository\PaisRepository;
+use App\Domain\Persona\Repository\PersonaGrupRepository;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Shared\Exception\NotFoundException;
 
@@ -16,6 +17,7 @@ final readonly class ObtenirPersonaUseCase
 {
     public function __construct(
         private PersonaRepository $personaRepository,
+        private PersonaGrupRepository $grupRepository,
         private ImatgeRepository $imatgeRepository,
         private PaisRepository $paisRepository,
         private CiutatRepository $ciutatRepository,
@@ -28,6 +30,8 @@ final readonly class ObtenirPersonaUseCase
         if (null === $persona) {
             throw new NotFoundException('La persona indicada no existeix.');
         }
+
+        $grups = $this->grupRepository->findByPersonaId($persona->id());
 
         $imatge = $this->imatgeRepository->findById($persona->imatgeId());
 
@@ -54,6 +58,7 @@ final readonly class ObtenirPersonaUseCase
             paisNaixement: $paisNaixement,
             ciutatDefuncio: $ciutatDefuncio,
             paisDefuncio: $paisDefuncio,
+            grups: $grups,
         );
     }
 

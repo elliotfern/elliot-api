@@ -115,7 +115,7 @@
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
         "friendsofphp/php-cs-fixer": "^3.95.33",
         "phpstan/phpstan": "^2.4.1",
-        "phpunit/phpunit": "^13.5.6",
+        "phpunit/phpunit": "^13.5.7",
         "symfony/browser-kit": "8.1.*",
         "symfony/css-selector": "8.1.*",
         "symfony/debug-bundle": "8.1.*",

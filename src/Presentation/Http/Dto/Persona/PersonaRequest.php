@@ -9,6 +9,9 @@ use App\Application\Persona\Dto\CrearPersonaInput;
 
 final readonly class PersonaRequest
 {
+    /**
+     * @param list<string>|null $grupIds
+     */
     public function __construct(
         public string $sexe,
         public string $imatgeId,
@@ -26,6 +29,7 @@ final readonly class PersonaRequest
         public ?string $ciutatDefuncioId,
         public ?string $web,
         public ?string $descripcio,
+        public ?array $grupIds = null,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -48,6 +52,7 @@ final readonly class PersonaRequest
             ciutatDefuncioId: self::stringValue($data, 'ciutat_defuncio_id'),
             web: self::stringValue($data, 'web'),
             descripcio: self::stringValue($data, 'descripcio'),
+            grupIds: self::stringListValue($data, 'grup_ids'),
         );
     }
 
@@ -70,6 +75,7 @@ final readonly class PersonaRequest
             ciutatDefuncioId: $this->ciutatDefuncioId,
             web: $this->web,
             descripcio: $this->descripcio,
+            grupIds: $this->grupIds ?? [],
         );
     }
 
@@ -92,6 +98,7 @@ final readonly class PersonaRequest
             ciutatDefuncioId: $this->ciutatDefuncioId,
             web: $this->web,
             descripcio: $this->descripcio,
+            grupIds: $this->grupIds,
         );
     }
 
@@ -109,5 +116,25 @@ final readonly class PersonaRequest
         $value = $data[$key] ?? null;
 
         return is_int($value) ? $value : null;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return list<string>|null
+     */
+    private static function stringListValue(array $data, string $key): ?array
+    {
+        if (!isset($data[$key]) || !is_array($data[$key]) || !array_is_list($data[$key])) {
+            return null;
+        }
+
+        foreach ($data[$key] as $value) {
+            if (!is_string($value)) {
+                return null;
+            }
+        }
+
+        return $data[$key];
     }
 }

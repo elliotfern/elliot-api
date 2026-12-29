@@ -17,9 +17,12 @@ use App\Domain\Pais\Entity\Pais;
 use App\Domain\Pais\Repository\PaisRepository;
 use App\Domain\Pais\ValueObject\PaisId;
 use App\Domain\Persona\Entity\Persona;
+use App\Domain\Persona\Entity\PersonaGrup;
 use App\Domain\Persona\Enum\Sexe;
+use App\Domain\Persona\Repository\PersonaGrupRepository;
 use App\Domain\Persona\Repository\PersonaRepository;
 use App\Domain\Persona\ValueObject\DataBiografica;
+use App\Domain\Persona\ValueObject\PersonaGrupId;
 use App\Domain\Persona\ValueObject\PersonaUuid;
 use App\Domain\Shared\Exception\NotFoundException;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +39,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         );
 
         $personaRepository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
         $imatgeRepository = $this->createMock(ImatgeRepository::class);
         $paisRepository = $this->createMock(PaisRepository::class);
         $ciutatRepository = $this->createMock(CiutatRepository::class);
@@ -45,6 +49,12 @@ final class ObtenirPersonaUseCaseTest extends TestCase
             ->method('findBySlug')
             ->with(self::SLUG)
             ->willReturn($persona);
+
+        $grupRepository
+            ->expects(self::once())
+            ->method('findByPersonaId')
+            ->with($persona->id())
+            ->willReturn([]);
 
         $imatgeRepository
             ->expects(self::once())
@@ -62,6 +72,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
 
         $useCase = new ObtenirPersonaUseCase(
             $personaRepository,
+            $grupRepository,
             $imatgeRepository,
             $paisRepository,
             $ciutatRepository,
@@ -83,11 +94,13 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         self::assertNull($resultat->paisNaixement);
         self::assertNull($resultat->ciutatDefuncio);
         self::assertNull($resultat->paisDefuncio);
+        self::assertSame([], $resultat->grups);
     }
 
     public function testLlanaExcepcioSiLaPersonaNoExisteix(): void
     {
         $personaRepository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
         $imatgeRepository = $this->createMock(ImatgeRepository::class);
         $paisRepository = $this->createMock(PaisRepository::class);
         $ciutatRepository = $this->createMock(CiutatRepository::class);
@@ -97,6 +110,10 @@ final class ObtenirPersonaUseCaseTest extends TestCase
             ->method('findBySlug')
             ->with(self::SLUG)
             ->willReturn(null);
+
+        $grupRepository
+            ->expects(self::never())
+            ->method('findByPersonaId');
 
         $imatgeRepository
             ->expects(self::never())
@@ -112,6 +129,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
 
         $useCase = new ObtenirPersonaUseCase(
             $personaRepository,
+            $grupRepository,
             $imatgeRepository,
             $paisRepository,
             $ciutatRepository,
@@ -126,12 +144,14 @@ final class ObtenirPersonaUseCaseTest extends TestCase
     public function testRetornaLaPersonaIdentificadaPelSlugRebut(): void
     {
         $slug = 'albert-einstein';
+
         $persona = $this->crearPersona(
             PersonaUuid::fromString(self::UUID),
             $slug,
         );
 
         $personaRepository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
         $imatgeRepository = $this->createMock(ImatgeRepository::class);
         $paisRepository = $this->createStub(PaisRepository::class);
         $ciutatRepository = $this->createStub(CiutatRepository::class);
@@ -142,6 +162,12 @@ final class ObtenirPersonaUseCaseTest extends TestCase
             ->with($slug)
             ->willReturn($persona);
 
+        $grupRepository
+            ->expects(self::once())
+            ->method('findByPersonaId')
+            ->with($persona->id())
+            ->willReturn([]);
+
         $imatgeRepository
             ->expects(self::once())
             ->method('findById')
@@ -150,6 +176,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
 
         $useCase = new ObtenirPersonaUseCase(
             $personaRepository,
+            $grupRepository,
             $imatgeRepository,
             $paisRepository,
             $ciutatRepository,
@@ -161,11 +188,13 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         self::assertSame($persona, $resultat->persona);
         self::assertSame($slug, $resultat->persona->slug());
         self::assertSame(self::UUID, $resultat->persona->id()->toString());
+        self::assertSame([], $resultat->grups);
     }
 
     public function testObteTotesLesRelacionsDeLaPersona(): void
     {
         $personaId = PersonaUuid::fromString(self::UUID);
+
         $imatgeId = ImatgeId::fromString(
             '019b8f4a-7c2d-7a31-9b52-123456789abe',
         );
@@ -173,9 +202,11 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         $paisAutorId = PaisId::fromString(
             '019b8f4a-7c2d-7a31-9b52-123456789ab1',
         );
+
         $paisNaixementId = PaisId::fromString(
             '019b8f4a-7c2d-7a31-9b52-123456789ab2',
         );
+
         $paisDefuncioId = PaisId::fromString(
             '019b8f4a-7c2d-7a31-9b52-123456789ab3',
         );
@@ -183,6 +214,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         $ciutatNaixementId = CiutatId::fromString(
             '019b8f4a-7c2d-7a31-9b52-123456789ab4',
         );
+
         $ciutatDefuncioId = CiutatId::fromString(
             '019b8f4a-7c2d-7a31-9b52-123456789ab5',
         );
@@ -194,6 +226,15 @@ final class ObtenirPersonaUseCaseTest extends TestCase
             $ciutatNaixementId,
             $ciutatDefuncioId,
             $imatgeId,
+        );
+
+        $grupId = PersonaGrupId::fromString(
+            '019b8f4a-7c2d-7a31-9b52-123456789ab6',
+        );
+
+        $grup = new PersonaGrup(
+            id: $grupId,
+            nom: 'Actors',
         );
 
         $createdAt = new \DateTimeImmutable('2026-01-01');
@@ -251,6 +292,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         );
 
         $personaRepository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
         $imatgeRepository = $this->createMock(ImatgeRepository::class);
         $paisRepository = $this->createMock(PaisRepository::class);
         $ciutatRepository = $this->createMock(CiutatRepository::class);
@@ -260,6 +302,12 @@ final class ObtenirPersonaUseCaseTest extends TestCase
             ->method('findBySlug')
             ->with(self::SLUG)
             ->willReturn($persona);
+
+        $grupRepository
+            ->expects(self::once())
+            ->method('findByPersonaId')
+            ->with($personaId)
+            ->willReturn([$grup]);
 
         $imatgeRepository
             ->expects(self::once())
@@ -319,6 +367,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
 
         $useCase = new ObtenirPersonaUseCase(
             $personaRepository,
+            $grupRepository,
             $imatgeRepository,
             $paisRepository,
             $ciutatRepository,
@@ -333,6 +382,14 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         self::assertSame($paisNaixement, $resultat->paisNaixement);
         self::assertSame($ciutatDefuncio, $resultat->ciutatDefuncio);
         self::assertSame($paisDefuncio, $resultat->paisDefuncio);
+
+        self::assertCount(1, $resultat->grups);
+        self::assertSame($grup, $resultat->grups[0]);
+        self::assertSame('Actors', $resultat->grups[0]->nom());
+        self::assertSame(
+            $grupId->toString(),
+            $resultat->grups[0]->id()->toString(),
+        );
     }
 
     public function testNoObteElPaisSiLaCiutatDeNaixementNoExisteix(): void
@@ -348,6 +405,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         );
 
         $personaRepository = $this->createMock(PersonaRepository::class);
+        $grupRepository = $this->createMock(PersonaGrupRepository::class);
         $imatgeRepository = $this->createMock(ImatgeRepository::class);
         $paisRepository = $this->createMock(PaisRepository::class);
         $ciutatRepository = $this->createMock(CiutatRepository::class);
@@ -357,6 +415,12 @@ final class ObtenirPersonaUseCaseTest extends TestCase
             ->method('findBySlug')
             ->with(self::SLUG)
             ->willReturn($persona);
+
+        $grupRepository
+            ->expects(self::once())
+            ->method('findByPersonaId')
+            ->with($persona->id())
+            ->willReturn([]);
 
         $imatgeRepository
             ->expects(self::once())
@@ -376,6 +440,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
 
         $useCase = new ObtenirPersonaUseCase(
             $personaRepository,
+            $grupRepository,
             $imatgeRepository,
             $paisRepository,
             $ciutatRepository,
@@ -388,6 +453,7 @@ final class ObtenirPersonaUseCaseTest extends TestCase
         self::assertNull($resultat->ciutatDefuncio);
         self::assertNull($resultat->paisDefuncio);
         self::assertNull($resultat->paisAutor);
+        self::assertSame([], $resultat->grups);
     }
 
     private function crearPersona(

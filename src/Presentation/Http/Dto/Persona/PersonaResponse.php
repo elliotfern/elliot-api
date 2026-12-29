@@ -9,9 +9,13 @@ use App\Domain\Ciutat\Entity\Ciutat;
 use App\Domain\Imatge\Entity\Imatge;
 use App\Domain\Pais\Entity\Pais;
 use App\Domain\Persona\Entity\Persona;
+use App\Domain\Persona\Entity\PersonaGrup;
 
 final readonly class PersonaResponse
 {
+    /**
+     * @param list<PersonaGrup> $grups
+     */
     public function __construct(
         public string $id,
         public ?string $nom,
@@ -38,6 +42,7 @@ final readonly class PersonaResponse
         private ?Pais $paisNaixement = null,
         private ?Ciutat $ciutatDefuncio = null,
         private ?Pais $paisDefuncio = null,
+        private array $grups = [],
     ) {}
 
     public static function fromEntity(Persona $persona): self
@@ -62,6 +67,7 @@ final readonly class PersonaResponse
             descripcio: $persona->descripcio(),
             createdAt: $persona->createdAt(),
             updatedAt: $persona->updatedAt(),
+            grups: [],
         );
     }
 
@@ -95,6 +101,7 @@ final readonly class PersonaResponse
             paisNaixement: $readModel->paisNaixement,
             ciutatDefuncio: $readModel->ciutatDefuncio,
             paisDefuncio: $readModel->paisDefuncio,
+            grups: $readModel->grups,
         );
     }
 
@@ -131,6 +138,7 @@ final readonly class PersonaResponse
                 $this->ciutatDefuncio,
                 $this->paisDefuncio,
             ),
+            'grups' => self::grupsToArray($this->grups),
         ];
     }
 
@@ -180,5 +188,21 @@ final readonly class PersonaResponse
             'descripcio' => $ciutat->descripcio(),
             'pais' => self::paisToArray($pais),
         ];
+    }
+
+    /**
+     * @param list<PersonaGrup> $grups
+     *
+     * @return list<array{id: string, nom: string}>
+     */
+    private static function grupsToArray(array $grups): array
+    {
+        return array_map(
+            static fn (PersonaGrup $grup): array => [
+                'id' => $grup->id()->toString(),
+                'nom' => $grup->nom(),
+            ],
+            $grups,
+        );
     }
 }
