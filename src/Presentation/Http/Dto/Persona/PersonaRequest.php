@@ -121,7 +121,23 @@ final readonly class PersonaRequest
     {
         $value = $data[$key] ?? null;
 
-        return is_int($value) ? $value : null;
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        if ('' === $value || !preg_match('/\A-?\d+\z/', $value)) {
+            return null;
+        }
+
+        $result = filter_var($value, FILTER_VALIDATE_INT);
+
+        return false !== $result ? $result : null;
     }
 
     /**
