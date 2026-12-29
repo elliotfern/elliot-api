@@ -27,4 +27,27 @@ final readonly class CrearPersonaInput
         /** @var list<string> */
         public array $grupIds = [],
     ) {}
+
+    public function withImatgeId(string $imatgeId): self
+    {
+        return new self(
+            sexe: $this->sexe,
+            imatgeId: $imatgeId,
+            nom: $this->nom,
+            cognoms: $this->cognoms,
+            slug: $this->slug,
+            diaNaixement: $this->diaNaixement,
+            mesNaixement: $this->mesNaixement,
+            anyNaixement: $this->anyNaixement,
+            diaDefuncio: $this->diaDefuncio,
+            mesDefuncio: $this->mesDefuncio,
+            anyDefuncio: $this->anyDefuncio,
+            paisAutorId: $this->paisAutorId,
+            ciutatNaixementId: $this->ciutatNaixementId,
+            ciutatDefuncioId: $this->ciutatDefuncioId,
+            web: $this->web,
+            descripcio: $this->descripcio,
+            grupIds: $this->grupIds,
+        );
+    }
 }

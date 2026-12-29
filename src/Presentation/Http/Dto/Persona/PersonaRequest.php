@@ -15,6 +15,7 @@ final readonly class PersonaRequest
     public function __construct(
         public string $sexe,
         public string $imatgeId,
+        public ?string $imatge,
         public ?string $nom,
         public ?string $cognoms,
         public ?string $slug,
@@ -38,6 +39,7 @@ final readonly class PersonaRequest
         return new self(
             sexe: self::stringValue($data, 'sexe') ?? '',
             imatgeId: self::stringValue($data, 'imatge_id') ?? '',
+            imatge: self::stringValue($data, 'imatge'),
             nom: self::stringValue($data, 'nom'),
             cognoms: self::stringValue($data, 'cognoms'),
             slug: self::stringValue($data, 'slug'),

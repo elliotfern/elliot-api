@@ -14,13 +14,19 @@ use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
 final class CrearPersonaControllerTest extends WebTestCase
 {
+    private const string STORAGE_PATH = '/tmp/elliot-api-imatges-test';
+
     private KernelBrowser $client;
 
     private Connection $connection;
+
+    /** @var list<string> */
+    private array $fitxersDesats = [];
 
     protected function setUp(): void
     {
@@ -47,6 +53,26 @@ final class CrearPersonaControllerTest extends WebTestCase
 
     protected function tearDown(): void
     {
+        foreach ($this->fitxersDesats as $fitxer) {
+            if (is_file($fitxer)) {
+                unlink($fitxer);
+            }
+        }
+
+        $directoriPersona = self::STORAGE_PATH
+            .DIRECTORY_SEPARATOR
+            .'persona';
+
+        if (
+            is_dir($directoriPersona)
+            && [] === array_diff(
+                scandir($directoriPersona) ?: [],
+                ['.', '..'],
+            )
+        ) {
+            rmdir($directoriPersona);
+        }
+
         if (
             isset($this->connection)
             && $this->connection->isTransactionActive()
@@ -149,6 +175,79 @@ final class CrearPersonaControllerTest extends WebTestCase
         );
     }
 
+    public function testCrearPersonaAmbImatgePujada(): void
+    {
+        $this->autenticar('admin');
+
+        $imatgeNom = 'Imatge pujada per Persona';
+
+        $this->enviarPeticioCrearPersonaAmbImatge(
+            [
+                'sexe' => 'home',
+                'imatge' => $imatgeNom,
+                'nom' => 'Persona amb imatge nova',
+                'cognoms' => 'Prova',
+                'slug' => 'persona-amb-imatge-nova',
+            ],
+        );
+
+        $response = $this->client->getResponse();
+        $data = $this->respostaJson();
+
+        self::assertSame(
+            Response::HTTP_CREATED,
+            $response->getStatusCode(),
+        );
+
+        self::assertTrue($data['success']);
+
+        $persona = $data['data']['persona'];
+
+        self::assertIsArray($persona);
+        self::assertIsString($persona['id']);
+        self::assertIsString($persona['imatge_id']);
+
+        $imatgeId = $persona['imatge_id'];
+
+        $imatge = $this->connection->fetchAssociative(
+            'SELECT * FROM db_img WHERE id = :id',
+            [
+                'id' => Uuid::fromString($imatgeId)->getBytes(),
+            ],
+        );
+
+        self::assertIsArray($imatge);
+        self::assertSame($imatgeNom, $imatge['imatge']);
+        self::assertSame('persona', $imatge['tipus']);
+        self::assertSame('jpg', $imatge['extension']);
+        self::assertSame('imatge-pujada-per-persona', $imatge['fitxer']);
+
+        $fitxerFisic = self::STORAGE_PATH
+            .DIRECTORY_SEPARATOR
+            .'persona'
+            .DIRECTORY_SEPARATOR
+            .$imatge['fitxer']
+            .'.'
+            .$imatge['extension'];
+
+        $this->fitxersDesats[] = $fitxerFisic;
+
+        self::assertFileExists($fitxerFisic);
+
+        $personaRow = $this->connection->fetchAssociative(
+            'SELECT img_id FROM db_persones WHERE id = :id',
+            [
+                'id' => Uuid::fromString($persona['id'])->getBytes(),
+            ],
+        );
+
+        self::assertIsArray($personaRow);
+        self::assertSame(
+            Uuid::fromString($imatgeId)->getBytes(),
+            $personaRow['img_id'],
+        );
+    }
+
     public function testCrearPersonaAmbSexeInvalidRetorna422(): void
     {
         $imatgeId = $this->crearImatge();
@@ -233,6 +332,47 @@ final class CrearPersonaControllerTest extends WebTestCase
                 JSON_THROW_ON_ERROR,
             ),
         );
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function enviarPeticioCrearPersonaAmbImatge(
+        array $payload,
+    ): void {
+        $sourcePath = tempnam(
+            sys_get_temp_dir(),
+            'elliot-api-persona-test-',
+        );
+
+        self::assertNotFalse($sourcePath);
+
+        // JPEG mínim identificable per finfo.
+        $jpeg = "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01"
+            ."\x00\x00\x01\x00\x01\x00\x00\xFF\xD9";
+
+        file_put_contents($sourcePath, $jpeg);
+
+        try {
+            $this->client->request(
+                'POST',
+                '/api/persona',
+                $payload,
+                [
+                    'img_upload' => new UploadedFile(
+                        $sourcePath,
+                        'persona.jpg',
+                        'image/jpeg',
+                        null,
+                        true,
+                    ),
+                ],
+            );
+        } finally {
+            if (is_file($sourcePath)) {
+                unlink($sourcePath);
+            }
+        }
     }
 
     private function crearImatge(): string
